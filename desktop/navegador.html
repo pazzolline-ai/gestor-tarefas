@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Navegador</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#0e1014;color:#e8e8e8;font:13px "Segoe UI",system-ui,sans-serif}
+#top{display:flex;flex-direction:column;background:#15181e;border-bottom:1px solid #262a33}
+#tabs{display:flex;gap:2px;padding:6px 6px 0;overflow-x:auto}
+.tab{display:flex;align-items:center;gap:6px;max-width:220px;min-width:120px;padding:7px 10px;border-radius:8px 8px 0 0;background:#1c2028;color:#aab;cursor:pointer;white-space:nowrap}
+.tab.on{background:#0e1014;color:#fff}.tab span{overflow:hidden;text-overflow:ellipsis;flex:1}.tab b{opacity:.6;font-weight:400;padding:0 3px;border-radius:4px}.tab b:hover{opacity:1;background:#333}
+#nova{background:none;border:0;color:#aab;font-size:18px;padding:0 10px;cursor:pointer}
+#bar{display:flex;gap:6px;align-items:center;padding:6px 8px}
+#bar button{background:#1c2028;border:1px solid #2a2f3a;color:#ddd;border-radius:8px;width:34px;height:32px;cursor:pointer;font-size:15px}
+#bar button:hover{background:#242935}
+#url{flex:1;height:32px;border-radius:16px;border:1px solid #2a2f3a;background:#0e1014;color:#fff;padding:0 14px;font-size:13px;outline:none}
+#url:focus{border-color:#C8F23C}
+#views{position:absolute;top:84px;left:0;right:0;bottom:0}
+webview{position:absolute;inset:0;width:100%;height:100%;display:none}webview.on{display:flex}
+</style></head><body>
+<div id="top"><div id="tabs"><button id="nova" title="Nova aba (Ctrl+T)">+</button></div>
+<div id="bar"><button id="voltar" title="Voltar">‹</button><button id="avancar" title="Avançar">›</button><button id="recarregar" title="Recarregar (F5)">⟳</button><button id="inicio" title="Início">⌂</button>
+<input id="url" placeholder="Pesquise no Google ou digite um endereço" spellcheck="false"></div></div>
+<div id="views"></div>
+<script>
+const INICIO='https://www.google.com/';let abas=[],atual=null;
+const $=s=>document.querySelector(s);
+function normal(t){t=t.trim();if(!t)return INICIO;if(/^[a-z]+:\/\//i.test(t))return t;if(/^[^\s]+\.[a-z]{2,}(\/.*)?$/i.test(t))return 'https://'+t;return 'https://www.google.com/search?q='+encodeURIComponent(t)}
+function nova(url){const w=document.createElement('webview');w.setAttribute('partition','persist:navegador');w.setAttribute('allowpopups','');w.src=url||INICIO;$('#views').appendChild(w);
+  const t=document.createElement('div');t.className='tab';t.innerHTML='<span>Nova aba</span><b title="Fechar">✕</b>';$('#tabs').insertBefore(t,$('#nova'));
+  const a={w,t};abas.push(a);t.onclick=e=>{if(e.target.tagName==='B'){fechar(a);return}ver(a)};
+  w.addEventListener('page-title-updated',e=>{t.querySelector('span').textContent=e.title;if(a===atual)document.title=e.title});
+  w.addEventListener('did-navigate',e=>{if(a===atual)$('#url').value=e.url});w.addEventListener('did-navigate-in-page',e=>{if(a===atual&&e.isMainFrame)$('#url').value=e.url});
+  ver(a);return a}
+function ver(a){atual=a;abas.forEach(x=>{x.w.classList.toggle('on',x===a);x.t.classList.toggle('on',x===a)});try{$('#url').value=a.w.getURL()}catch(e){$('#url').value=''}}
+function fechar(a){const i=abas.indexOf(a);a.w.remove();a.t.remove();abas.splice(i,1);if(!abas.length){nova();return}if(atual===a)ver(abas[Math.max(0,i-1)])}
+$('#nova').onclick=()=>{nova();$('#url').focus()};
+$('#voltar').onclick=()=>{if(atual.w.canGoBack())atual.w.goBack()};$('#avancar').onclick=()=>{if(atual.w.canGoForward())atual.w.goForward()};
+$('#recarregar').onclick=()=>atual.w.reload();$('#inicio').onclick=()=>atual.w.loadURL(INICIO);
+$('#url').addEventListener('keydown',e=>{if(e.key==='Enter'){atual.w.loadURL(normal(e.target.value));atual.w.focus()}});
+document.addEventListener('keydown',e=>{if(e.ctrlKey&&e.key.toLowerCase()==='t'){e.preventDefault();nova();$('#url').focus()}if(e.ctrlKey&&e.key.toLowerCase()==='w'){e.preventDefault();fechar(atual)}if(e.key==='F5'){e.preventDefault();atual.w.reload()}});
+const q=new URLSearchParams(location.search).get('u');nova(q||INICIO);
+</script></body></html>

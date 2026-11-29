@@ -1,7 +1,7 @@
 {
   "name": "gestor-de-tarefas",
   "productName": "Gestor de Tarefas",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Gestor de Tarefas - Londe & Rodrigues",
   "author": "Londe & Rodrigues",
   "main": "main.js",
@@ -22,7 +22,8 @@
     "files": [
       "main.js",
       "offline.html",
-      "build/icon.png"
+      "build/icon.png",
+      "navegador.html"
     ],
     "win": {
       "target": "nsis",

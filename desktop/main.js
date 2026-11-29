@@ -20,7 +20,7 @@ function criar() {
   Menu.setApplicationMenu(null);
   win.loadURL(URL_SISTEMA);
   // Links externos (WhatsApp, mapas, e-mail) abrem no navegador padrão
-  win.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\/web\.whatsapp\.com/.test(url)) { abrirWhats(); return { action: 'deny' }; } if (/^(https?:|mailto:|webcal:)/.test(url)) shell.openExternal(url); return { action: 'deny' }; });
+  win.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\/web\.whatsapp\.com/.test(url)) { abrirWhats(); return { action: 'deny' }; } if (/^https:\/\/navegador\.painel\//.test(url)) { let u = ''; try { u = new URL(url).searchParams.get('u') || ''; } catch (_) {} abrirNavegador(u); return { action: 'deny' }; } if (/^(https?:|mailto:|webcal:)/.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   win.webContents.on('will-navigate', (e, url) => {
     try { const h = new URL(url).host; if (h && h !== HOST) { e.preventDefault(); if (/^(https?:|mailto:|webcal:)/.test(url)) shell.openExternal(url); } } catch (_) {}
   });
@@ -58,6 +58,24 @@ function abrirWhats() {
   whats.on('close', (e) => { if (!saindo) { e.preventDefault(); whats.hide(); } });
   whats.loadURL('https://web.whatsapp.com/', { userAgent: UA_CHROME });
 }
+
+// Navegador dentro do programa: abas, endereço, voltar/avançar; logins ficam salvos
+let nav = null;
+function abrirNavegador(u) {
+  if (nav && !nav.isDestroyed()) { if (u) nav.webContents.executeJavaScript('nova(' + JSON.stringify(String(u)) + ')').catch(() => {}); if (nav.isMinimized()) nav.restore(); nav.show(); nav.focus(); return; }
+  const b = win ? win.getBounds() : { x: 80, y: 40, width: 1400, height: 900 };
+  nav = new BrowserWindow({ width: b.width, height: b.height, x: b.x, y: b.y, title: 'Navegador', backgroundColor: '#0e1014', autoHideMenuBar: true,
+    icon: path.join(__dirname, 'build', 'icon.png'),
+    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, webviewTag: true, spellcheck: true } });
+  nav.loadFile(path.join(__dirname, 'navegador.html'), u ? { query: { u: String(u) } } : undefined);
+  nav.on('close', (e) => { if (!saindo) { e.preventDefault(); nav.hide(); } });
+}
+app.on('web-contents-created', (_e, wc) => {
+  if (wc.getType() !== 'webview') return;
+  wc.setUserAgent(UA_CHROME);
+  wc.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url) && nav && !nav.isDestroyed()) nav.webContents.executeJavaScript('nova(' + JSON.stringify(url) + ')').catch(() => {}); else if (/^(mailto:|webcal:)/.test(url)) shell.openExternal(url); return { action: 'deny' }; });
+  wc.session.setPermissionRequestHandler((w, perm, cb) => cb(['notifications', 'media', 'clipboard-sanitized-write', 'fullscreen'].includes(perm)));
+});
 app.on('second-instance', mostrar);
 app.setAppUserModelId('br.com.londerodrigues.gestor');
 function mostrar() { if (!win) return; if (win.isMinimized()) win.restore(); win.show(); win.focus(); }
@@ -67,6 +85,7 @@ function criarBandeja() {
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: 'Abrir', click: mostrar },
     { label: 'WhatsApp', click: abrirWhats },
+    { label: 'Navegador', click: () => abrirNavegador('') },
     { label: 'Iniciar junto com o Windows', type: 'checkbox', checked: app.getLoginItemSettings().openAtLogin,
       click: (it) => app.setLoginItemSettings({ openAtLogin: it.checked, args: ['--oculto'] }) },
     { type: 'separator' },

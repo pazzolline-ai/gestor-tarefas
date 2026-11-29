@@ -1535,6 +1535,7 @@ html[data-cad='0'] [data-eq-edit],html[data-cad='0'] [data-eq-desl],html[data-ca
       <select class="sel mod-sel" id="modFilter" aria-label="Módulo"></select>
       <select class="sel" id="respFilter" aria-label="Filtrar por responsável"></select>
       <span class="me-chip" id="meChip"></span><button class="btn icon tema-tg" id="btnTemaTop" aria-label="Alternar tema claro/escuro" title="Tema claro / escuro"><svg class="ic-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="ic-lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4 6.5 6.5 0 0 0 20 14.5z"/></svg></button>
+      <button class="btn" id="btnNav" hidden aria-label="Navegador" title="Navegador"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></button>
       <button class="btn" id="btnAs" hidden aria-label="Abrir assistente" title="Assistente (Ctrl+J)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/></svg><span class="hide-m">Assistente</span></button>
       <button class="btn ia" id="btnIA" hidden aria-label="Lançar com IA"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><span class="hide-m">IA</span></button>
       <div class="menu-wrap"><button class="btn icon" id="btnMais" aria-label="Mais ações" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button>
@@ -1711,6 +1712,12 @@ async function verAtualizacao(){if(Date.now()-verUlt<5*60e3)return;verUlt=Date.n
   if(v.site&&BUILD!=='__BUILD__'&&v.site!==BUILD&&!visto('gt.faixa.site.'+v.site))faixa('site',v.site,'🔄 Saiu uma atualização do sistema. Nada do que foi lançado se perde.','Atualizar agora',()=>{const u=location.href.split('#')[0].split('?')[0];location.replace(u+'?v='+v.site.slice(0,7)+location.hash)});
   else if(NO_APP&&v.android&&verNum(v.android)>verNum((navigator.userAgent.match(/GestorApp\/([\d.]+)/)||[])[1])&&!visto('gt.faixa.apk.'+v.android))faixa('apk',v.android,`⬇️ Nova versão do app (${esc(v.android)}). Instale por cima: seus dados continuam.`,'Baixar',()=>{abrirNoChrome(LINK_APK)});
   else if(NO_PC&&v.programa&&(!pc||verNum(v.programa)>verNum(pc))&&!visto('gt.faixa.pc.'+v.programa))faixa('pc',v.programa,`⬇️ Nova versão do programa do PC (${esc(v.programa)}). Instale por cima: seus dados continuam.`,'Baixar',()=>{window.open(LINK_PC,'_blank')})}
+function abrirNavegador(url){const u=url||'https://www.google.com/';
+  if(NO_PC){window.open('https://navegador.painel/?u='+encodeURIComponent(u),'_blank');return}
+  const B=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Browser;
+  if(B&&B.open){B.open({url:u,presentationStyle:'popover',toolbarColor:'#0A0A0A'}).catch(()=>window.open(u,'_blank'));return}
+  if(NO_APP){toast('Atualize o app do celular para usar o navegador dentro dele.');}
+  window.open(u,'_blank')}
 function podeRecarregar(){try{const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return false;const m=document.getElementById('modalRoot');if(m&&m.innerHTML.trim())return false;if(document.getElementById('asPanel')&&!document.getElementById('asPanel').hidden)return false;return true}catch(e){return false}}
 function abrirNoChrome(url){const ua=navigator.userAgent;if(/Android/i.test(ua)){let saiu=false;const h=()=>{if(document.hidden)saiu=true};document.addEventListener('visibilitychange',h);try{location.href='googlechrome://navigate?url='+encodeURIComponent(url)}catch(e){}setTimeout(()=>{document.removeEventListener('visibilitychange',h);if(!saiu)window.open(url,'_blank')},1800);return}window.open(url,'_blank')}
 function faixa(tipo,ver,txt,bt,fn){const k='gt.faixa.'+tipo+'.'+ver;let el=document.getElementById('gtFaixa');if(el&&el.dataset.k===k)return;
@@ -4770,6 +4777,7 @@ document.addEventListener('click',e=>{const pop=document.getElementById('agPop')
 
 /* ---------- Novidades (o que mudou em cada atualização) ---------- */
 const NOVIDADES=[
+ {id:'2026-11-29a',data:'29/11/2026',itens:['🌐 Navegador dentro do sistema: botão do globo no topo. No PC abre uma janela com abas e barra de endereço (logins ficam salvos); no celular abre por cima do app.']},
  {id:'2026-11-27h',data:'27/11/2026',itens:['🔄 O sistema se atualiza sozinho quando sai versão nova (se você não estiver digitando). No celular, o botão Baixar do app abre no Google Chrome.']},
  {id:'2026-11-27g',data:'27/11/2026',itens:['🎙️ Assistente por voz: botão ✨ no topo (ou Ctrl+J). Toque no microfone, fale a pergunta e ele responde falando. O botão 🔊 deixa todas as respostas faladas.']},
  {id:'2026-11-27f',data:'27/11/2026',itens:['🔗 Imposto de Renda → Financeiro: o valor lançado no IR passa a entrar no Financeiro mesmo que só o pagamento tenha sido preenchido, e aceita valores digitados com “R$”.']},
@@ -6583,6 +6591,7 @@ document.addEventListener('click',ev=>{if(!menuM.hidden&&!ev.target.closest('.me
 menuM.addEventListener('click',ev=>{if(ev.target.closest('.btn')){menuM.hidden=true;btnM.setAttribute('aria-expanded','false')}});
 $('#btnIA').addEventListener('click',()=>iaModal());
 $('#btnAs').addEventListener('click',()=>{AS.open?asFechar():asAbrir()});
+{const bn=$('#btnNav');if(bn&&(NO_PC||NO_APP)){bn.hidden=false;bn.addEventListener('click',()=>abrirNavegador())}}
 $('#btnWA').addEventListener('click',()=>iaModal('whatsapp'));
 document.addEventListener('click',ev=>{if(ev.target.closest&&ev.target.closest('#gNow'))gcalSync(true)});
 $('#btnImport').addEventListener('click',importModal);
