@@ -1,7 +1,7 @@
 {
   "name": "gestor-de-tarefas",
   "productName": "Gestor de Tarefas",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Gestor de Tarefas - Londe & Rodrigues",
   "author": "Londe & Rodrigues",
   "main": "main.js",

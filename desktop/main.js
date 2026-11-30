@@ -57,6 +57,8 @@ function abrirWhats() {
   whats.webContents.setWindowOpenHandler(({ url }) => { if (/^(https?:|mailto:)/.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   whats.on('close', (e) => { if (!saindo) { e.preventDefault(); whats.hide(); } });
   whats.loadURL('https://web.whatsapp.com/', { userAgent: UA_CHROME });
+  whats.webContents.on('dom-ready', () => { whats.webContents.executeJavaScript(VIGIA_MENCAO).catch(() => {}); });
+  whats.webContents.on('console-message', (e, _lv, msg) => { const t = typeof msg === 'string' ? msg : (e && e.message) || ''; if (t.startsWith('__GTMENCAO__')) { try { mencaoParaTarefa(JSON.parse(t.slice(12))); } catch (_) {} } });
 }
 
 // Navegador dentro do programa: abas, endereço, voltar/avançar; logins ficam salvos
@@ -76,6 +78,21 @@ app.on('web-contents-created', (_e, wc) => {
   wc.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url) && nav && !nav.isDestroyed()) nav.webContents.executeJavaScript('nova(' + JSON.stringify(url) + ')').catch(() => {}); else if (/^(mailto:|webcal:)/.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   wc.session.setPermissionRequestHandler((w, perm, cb) => cb(['notifications', 'media', 'clipboard-sanitized-write', 'fullscreen'].includes(perm)));
 });
+// Marcaram você num grupo? A notificação do WhatsApp é lida e vira tarefa no sistema
+const VIGIA_MENCAO = `(()=>{if(window.__gtMen)return;window.__gtMen=1;const RX=/@\\u2068?\\s?(lucas|voc[eê]|you\\b|pazz)/i;const buf={};
+ const cap=(t,o)=>{try{const b=String((o&&o.body)||'');const k=String(t||'');if(!b)return;(buf[k]=buf[k]||[]).push(b);if(buf[k].length>20)buf[k].shift();if(RX.test(b))console.log('__GTMENCAO__'+JSON.stringify({chat:k,msg:b,ctx:buf[k].slice(-15)}))}catch(e){}};
+ const N=window.Notification;if(N){const W=function(t,o){cap(t,o);return new N(t,o)};W.prototype=N.prototype;Object.defineProperty(W,'permission',{get:()=>N.permission});W.requestPermission=(...a)=>N.requestPermission(...a);window.Notification=W}
+ if(window.ServiceWorkerRegistration){const sp=ServiceWorkerRegistration.prototype.showNotification;ServiceWorkerRegistration.prototype.showNotification=function(t,o){cap(t,o);return sp.call(this,t,o)}}})()`;
+const vistos = new Map();
+function mencaoParaTarefa(o) {
+  const k = (o.chat || '') + '|' + (o.msg || ''); const ag = Date.now();
+  for (const [x, t] of vistos) if (ag - t > 15 * 60e3) vistos.delete(x);
+  if (vistos.has(k)) return; vistos.set(k, ag);
+  if (!win || win.isDestroyed()) return;
+  win.webContents.executeJavaScript('window.GT_mencaoWhats?window.GT_mencaoWhats(' + JSON.stringify(o) + '):false').then((tit) => {
+    if (tit) { try { const { Notification } = require('electron'); new Notification({ title: 'Tarefa criada do WhatsApp', body: String(tit) + ' · ' + (o.chat || '') }).show(); } catch (_) {} }
+  }).catch(() => {});
+}
 app.on('second-instance', mostrar);
 app.setAppUserModelId('br.com.londerodrigues.gestor');
 function mostrar() { if (!win) return; if (win.isMinimized()) win.restore(); win.show(); win.focus(); }
