@@ -4806,7 +4806,7 @@ document.addEventListener('click',e=>{const pop=document.getElementById('agPop')
 
 /* ---------- Novidades (o que mudou em cada atualização) ---------- */
 const NOVIDADES=[
- {id:'2026-11-30b',data:'30/11/2026',itens:['🔐 Tempo da senha: no menu ⋯, escolha por quanto tempo o sistema não pede a senha de novo (padrão 8 horas). Vale para o programa do PC, o Espaço do Lucas e a chave mestre.']},
+ {id:'2026-11-30b',data:'30/11/2026',itens:['🔐 Tempo da senha: ao abrir, o sistema pede para cada pessoa escolher; depois dá para mudar no menu ⋯. Escolha por quanto tempo o sistema não pede a senha de novo (padrão 8 horas). Vale para o programa do PC, o Espaço do Lucas e a chave mestre.']},
  {id:'2026-11-30',data:'30/11/2026',itens:['📖 Versículo bíblico ao abrir o Gestor: aparece no topo do Dashboard (↻ troca, × esconde até amanhã) e o versículo do dia vem na mensagem de bom dia.']},
  {id:'2026-11-29a',data:'29/11/2026',itens:['🌐 Navegador dentro do sistema: botão do globo no topo. No PC abre uma janela com abas e barra de endereço (logins ficam salvos); no celular abre por cima do app.']},
  {id:'2026-11-27h',data:'27/11/2026',itens:['🔄 O sistema se atualiza sozinho quando sai versão nova (se você não estiver digitando). No celular, o botão Baixar do app abre no Google Chrome.']},
@@ -7589,12 +7589,20 @@ $('#btnSkin').addEventListener('click',()=>{fecharMenu();skinModal()});
 (function(){const sk=document.getElementById('btnSkin');if(!sk||document.getElementById('btnSenhaT'))return;
   const b=document.createElement('button');b.className='btn';b.id='btnSenhaT';b.type='button';b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>Tempo da senha';
   sk.insertAdjacentElement('afterend',b);
-  b.addEventListener('click',()=>{fecharMenu();const at=GT_SENHA.min();
-    openModal(`${mh('Tempo da senha')}<div class="mb"><div class="sub" style="margin-bottom:12px">Depois de digitar a senha, o sistema não pede de novo por este tempo, mesmo fechando e abrindo o programa. O tempo conta a partir do último uso. Vale para o programa do PC, o Espaço do Lucas e a chave mestre, só neste aparelho.</div>
+  b.addEventListener('click',()=>{fecharMenu();tempoSenhaModal(false)});
+  function tempoSenhaModal(primeira){let at=GT_SENHA.min();try{if(primeira&&localStorage.getItem('gt.senhaTempo')==null)at=480}catch(e){}
+    openModal(`${mh(primeira?'🔐 Defina o tempo da sua senha':'Tempo da senha')}<div class="mb"><div class="sub" style="margin-bottom:12px">${primeira?'Novidade: você escolhe por quanto tempo o sistema não pede a senha de novo. ':''}Depois de digitar a senha, o sistema não pede de novo por este tempo, mesmo fechando e abrindo o programa. O tempo conta a partir do último uso. Vale para o programa do PC, o Espaço do Lucas e a chave mestre, só neste aparelho.</div>
       <div class="st-op">${GT_SENHA.OP.map(([v,l])=>`<label class="chk"><input type="radio" name="stT" value="${v}" ${v===at?'checked':''}> <span>${l}</span></label>`).join('')}</div>
-      <div style="font-size:12px;color:var(--dim);margin-top:12px">Em computador que outras pessoas usam, prefira um tempo curto. Ao clicar em Sair, a senha volta a ser pedida.</div></div>
-      <div class="mf"><button class="btn" data-close>Cancelar</button><button class="btn pri" id="stOk">Salvar</button></div>`);
-    $('#stOk').onclick=()=>{const r=document.querySelector('input[name=stT]:checked');if(r){GT_SENHA.set(+r.value);if(+r.value){if(LOCK.ok)GT_SENHA.marcar('esp');if(MESTRE.ok)GT_SENHA.marcar('mestre');GT_SENHA.marcar('pc')}}closeModal();toast('Tempo da senha: '+(GT_SENHA.OP.find(o=>o[0]===GT_SENHA.min())||['',''])[1])}})})();
+      <div style="font-size:12px;color:var(--dim);margin-top:12px">Em computador que outras pessoas usam, prefira um tempo curto. Ao clicar em Sair, a senha volta a ser pedida. Para mudar depois: menu ⋯ → Tempo da senha.</div></div>
+      <div class="mf"><button class="btn" id="stNo">${primeira?'Agora não':'Cancelar'}</button><button class="btn pri" id="stOk">Salvar</button></div>`);
+    $('#stNo').onclick=()=>{if(primeira){try{localStorage.setItem('gt.senhaTempo.adiado',hoje())}catch(e){}}closeModal()};
+    $('#stOk').onclick=()=>{const r=document.querySelector('input[name=stT]:checked');if(r){GT_SENHA.set(+r.value);if(+r.value){if(LOCK.ok)GT_SENHA.marcar('esp');if(MESTRE.ok)GT_SENHA.marcar('mestre');GT_SENHA.marcar('pc')}}closeModal();toast('Tempo da senha: '+(GT_SENHA.OP.find(o=>o[0]===GT_SENHA.min())||['',''])[1])}}
+  let tent=0;function tempoSenhaPrimeira(){try{if(localStorage.getItem('gt.senhaTempo')!=null||localStorage.getItem('gt.senhaTempo.adiado')===hoje())return}catch(e){return}
+    if(document.getElementById('sbLogin')||(GT&&GT.travado)||(mode==='db'&&!GT.membro)){if(++tent<20)setTimeout(tempoSenhaPrimeira,3000);return}
+    if(document.querySelector('#modalRoot .ov')||document.getElementById('bomDia')){if(++tent<20)setTimeout(tempoSenhaPrimeira,4000);return}
+    tempoSenhaModal(true)}
+  window.addEventListener('gt-liberado',()=>{tent=0;setTimeout(tempoSenhaPrimeira,3500)});setTimeout(tempoSenhaPrimeira,5000);
+})();
 
 
 boot();
