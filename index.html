@@ -2390,6 +2390,8 @@ function vDashboard(){
   </div>`;
 }
 
+/* Arquivo: concluídas há mais de 30 dias saem das listas (continuam no banco, nos relatórios e na ficha da empresa) */
+const ARQ_DIAS=30;function arquivada(t){return t.status==='concluida'&&!!t.concluidoEm&&dias(t.concluidoEm.slice(0,10),hoje())>ARQ_DIAS}
 function filtrar(list){
   const h=hoje();let a=list;
   if(UI.q){const q=UI.q.toLowerCase();a=a.filter(t=>[t.titulo,t.categoria,empNome(t.empresaId),(empresa(t.empresaId)||{}).razao,(empresa(t.empresaId)||{}).cnpj,t.descricao,t.solicitante,t.departamento,t.responsavel].join(' ').toLowerCase().includes(q))}
@@ -2402,6 +2404,7 @@ function filtrar(list){
   if(UI.fPrazo==='proximas')a=a.filter(t=>t.status!=='concluida'&&t.prazo&&t.prazo>h&&dias(h,t.prazo)<=PROX);
   if(UI.fPrazo==='mes')a=a.filter(t=>t.status==='concluida'&&(t.concluidoEm||'').slice(0,7)===h.slice(0,7));
   if(!UI.concl&&!UI.fStatus&&UI.fPrazo!=='mes'&&UI.modo!=='kanban')a=a.filter(t=>t.status!=='concluida');
+  a=UI.arq?a.filter(arquivada):a.filter(t=>!arquivada(t));
   return a;
 }
 function vTarefas(){
@@ -2412,7 +2415,7 @@ function vTarefas(){
   if(UI.modo==='lista'){
     const rows=list.sort((a,b)=>{const ia=info(a),ib=info(b);return (ib.atraso-ia.atraso)||byPrazo(a,b)});
     body=`<section class="panel"><div class="tw"><table class="tlist"><thead><tr><th>Tarefa</th><th>Empresa</th><th class="hide-m">Responsável / Solicitante</th><th>Prazo</th><th>Status</th><th class="hide-m">Atualizada</th><th></th></tr></thead><tbody>
-      ${rows.map(t=>{const i=info(t);return `<tr class="click" data-open="${t.id}"><td><div class="tt">${t.status!=='concluida'?`<button class="qd" data-qdone="${t.id}" title="Concluir" aria-label="Concluir tarefa">${svg('ok',2.6)}</button> `:''}${esc(t.titulo)} ${prio(t.prioridade)}${UI.mod?'':' '+modTag(t)}</div>${t.categoria&&norm(t.categoria)!==norm(t.titulo)?`<div class="cat">${esc(t.categoria)}</div>`:''}${protAbertos(t).map(p=>`<div class="pmini" style="color:${protCor(p)}">${esc(orgCurto(p.orgao))}${p.numero?' '+esc(p.numero):''} · ${protDias(p)}d</div>`).join('')}</td><td>${esc(empNome(t.empresaId))}${donoTagId(t.empresaId)?'<div>'+donoTagId(t.empresaId)+'</div>':''}</td><td class="hide-m">${esc(t.responsavel||'—')}${solTxt(t)?`<div class="cat">Solic.: ${esc(solTxt(t))}</div>`:''}</td><td>${prazoTxt(t,i)}</td><td>${pill(t.status)}</td><td class="num hide-m" style="${i.parado?'color:var(--amb)':''}">${i.aberta?(i.semUpd===0?'hoje':plural(i.semUpd,'dia','dias')):'—'}</td><td style="width:70px;white-space:nowrap">${waBtn(t)} <button class="xbtn" data-del-task="${t.id}" aria-label="Excluir tarefa" title="Excluir tarefa">${svg('x',2.2)}</button></td></tr>`}).join('')}
+      ${rows.map(t=>{const i=info(t);return `<tr class="click" data-open="${t.id}"><td><div class="tt">${arquivada(t)?'<span class="flag" title="Concluída há mais de 30 dias">Arquivada</span> ':''}${t.status!=='concluida'?`<button class="qd" data-qdone="${t.id}" title="Concluir" aria-label="Concluir tarefa">${svg('ok',2.6)}</button> `:''}${esc(t.titulo)} ${prio(t.prioridade)}${UI.mod?'':' '+modTag(t)}</div>${t.categoria&&norm(t.categoria)!==norm(t.titulo)?`<div class="cat">${esc(t.categoria)}</div>`:''}${protAbertos(t).map(p=>`<div class="pmini" style="color:${protCor(p)}">${esc(orgCurto(p.orgao))}${p.numero?' '+esc(p.numero):''} · ${protDias(p)}d</div>`).join('')}</td><td>${esc(empNome(t.empresaId))}${donoTagId(t.empresaId)?'<div>'+donoTagId(t.empresaId)+'</div>':''}</td><td class="hide-m">${esc(t.responsavel||'—')}${solTxt(t)?`<div class="cat">Solic.: ${esc(solTxt(t))}</div>`:''}</td><td>${prazoTxt(t,i)}</td><td>${pill(t.status)}</td><td class="num hide-m" style="${i.parado?'color:var(--amb)':''}">${i.aberta?(i.semUpd===0?'hoje':plural(i.semUpd,'dia','dias')):'—'}</td><td style="width:70px;white-space:nowrap">${waBtn(t)} <button class="xbtn" data-del-task="${t.id}" aria-label="Excluir tarefa" title="Excluir tarefa">${svg('x',2.2)}</button></td></tr>`}).join('')}
       </tbody></table></div>${rows.length?'':empty('Nenhuma tarefa com esses filtros.','<button class="btn pri sm" data-nova>Nova tarefa</button>')}</section>`;
   }else if(UI.modo==='kanban'){
     const h=hoje(),mes=h.slice(0,7);
@@ -2429,7 +2432,7 @@ function vTarefas(){
     <select class="sel" id="fCat">${opt(categorias().map(c=>[c,c]),UI.fCat,'Todas as categorias')}</select>
     <select class="sel" id="fPri">${opt(Object.entries(PRI),UI.fPri,'Prioridade')}</select>
     <select class="sel" id="fDep">${opt(departamentos().map(d=>[d,d]),UI.fDep,'Todos os departamentos')}</select>
-    <label class="chk"><input type="checkbox" id="fConcl" ${UI.concl?'checked':''}> Mostrar concluídas</label>
+    <label class="chk"><input type="checkbox" id="fConcl" ${UI.concl?'checked':''}> Mostrar concluídas</label>${(()=>{const n=tarefas().filter(arquivada).length;return n||UI.arq?`<label class="chk" title="Concluídas há mais de ${ARQ_DIAS} dias"><input type="checkbox" id="fArq" ${UI.arq?'checked':''}> Arquivadas (${n})</label>`:''})()}
     ${UI.fPrazo?`<button class="btn sm" data-clear-prazo>${prazoLbl[UI.fPrazo]} ${svg('x',2.4)}</button>`:''}
     <span style="flex:1"></span><button class="btn sm" data-txt-lista>${svg('wa',2)}Texto / WhatsApp</button><button class="btn sm" data-pdf="lista">${svg('pdf')}PDF da lista</button>
   </div>${body}`;
@@ -4806,6 +4809,7 @@ document.addEventListener('click',e=>{const pop=document.getElementById('agPop')
 
 /* ---------- Novidades (o que mudou em cada atualização) ---------- */
 const NOVIDADES=[
+ {id:'2026-11-30c',data:'30/11/2026',itens:['🗄️ Tarefas concluídas há mais de 30 dias são arquivadas: saem das listas para não poluir. Para ver, marque “Arquivadas” na tela Tarefas. Continuam nos relatórios e na ficha da empresa.']},
  {id:'2026-11-30b',data:'30/11/2026',itens:['🔐 Tempo da senha: ao abrir, o sistema pede para cada pessoa escolher; depois dá para mudar no menu ⋯. Escolha por quanto tempo o sistema não pede a senha de novo (padrão 8 horas). Vale para o programa do PC, o Espaço do Lucas e a chave mestre.']},
  {id:'2026-11-30',data:'30/11/2026',itens:['📖 Versículo bíblico ao abrir o Gestor: aparece no topo do Dashboard (↻ troca, × esconde até amanhã) e o versículo do dia vem na mensagem de bom dia.']},
  {id:'2026-11-29a',data:'29/11/2026',itens:['🌐 Navegador dentro do sistema: botão do globo no topo. No PC abre uma janela com abas e barra de endereço (logins ficam salvos); no celular abre por cima do app.']},
@@ -5434,7 +5438,7 @@ async function gerarPDF(kind){
     nome=`acompanhamento-${hoje()}.pdf`;
   }else if(kind==='lista'){
     const list=filtrar(tarefas()).sort(byPrazo);
-    const f=[UI.resp&&'Responsável: '+UI.resp,UI.fStatus&&'Status: '+ST[UI.fStatus].l,UI.fCat&&'Categoria: '+UI.fCat,UI.fPri&&'Prioridade: '+PRI[UI.fPri],UI.fDep&&'Departamento: '+UI.fDep,UI.q&&'Busca: "'+UI.q+'"',UI.concl?'Inclui concluídas':'Somente abertas'].filter(Boolean).join('  |  ');
+    const f=[UI.resp&&'Responsável: '+UI.resp,UI.fStatus&&'Status: '+ST[UI.fStatus].l,UI.fCat&&'Categoria: '+UI.fCat,UI.fPri&&'Prioridade: '+PRI[UI.fPri],UI.fDep&&'Departamento: '+UI.fDep,UI.q&&'Busca: "'+UI.q+'"',UI.arq?'Somente arquivadas':UI.concl?'Inclui concluídas':'Somente abertas'].filter(Boolean).join('  |  ');
     c=pdfNovo('Lista de tarefas',`${plural(list.length,'tarefa','tarefas')}  |  ${f}`);
     pdfTab(c,['Tarefa','Categoria','Empresa','Solicitante','Responsável','Prazo','Status','Protocolo'],list.map(t=>[t.titulo+(t.prioridade&&t.prioridade!=='normal'?` [${PRI[t.prioridade]}]`:''),t.categoria||'-',empNome(t.empresaId),solTxt(t)||'-',t.responsavel||'-',t.status==='concluida'?'Concl. '+fmt(t.concluidoEm):prazoPdf(t),stTxt(t),protTxt(t)||'-']));
     nome=`tarefas-${hoje()}.pdf`;
@@ -6598,7 +6602,8 @@ document.addEventListener('change',ev=>{
   if(id==='fCat'){UI.fCat=v;render()}
   if(id==='fPri'){UI.fPri=v;render()}
   if(id==='fDep'){UI.fDep=v;render()}
-  if(id==='fConcl'){UI.concl=ev.target.checked;render()}
+  if(id==='fConcl'){UI.concl=ev.target.checked;if(!UI.concl)UI.arq=false;render()}
+  if(id==='fArq'){UI.arq=ev.target.checked;if(UI.arq)UI.concl=true;render()}
   if(id==='crmTipo'){UI.crmTipo=v;render()}
   if(id==='gAuto'){G.auto=ev.target.checked;lsSet('cs.gcal.auto',G.auto);renderGBar();if(G.auto)gcalSync(true)}
 });
