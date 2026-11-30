@@ -1516,6 +1516,15 @@ html[data-cad='0'] [data-eq-edit],html[data-cad='0'] [data-eq-desl],html[data-ca
 @keyframes versIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 @media (max-width:560px){.vers{padding:12px 14px;gap:10px}.vers-t q{font-size:13.5px}}
 .st-op{display:grid;gap:8px}.st-op .chk{padding:10px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer}.st-op .chk:has(input:checked){border-color:var(--acc,var(--blu));background:var(--panel2)}
+.irlist{padding:0 12px 12px}.irh,.irrow{display:grid;grid-template-columns:minmax(180px,2fr) 140px minmax(190px,1.4fr) 170px 150px;gap:10px;align-items:center;padding:10px 6px}
+.irh{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--dim);padding-top:2px;padding-bottom:4px;border-bottom:1px solid var(--bd,#2a2f3a)}
+.irrow{border-bottom:1px solid var(--bd,#2a2f3a)}.irrow:hover{background:rgba(255,255,255,.02)}
+.irnm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.irc1 .sub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.irc2,.irc3{display:flex;flex-direction:column;align-items:flex-start;gap:4px}.irc4,.irc5{display:flex;gap:6px;align-items:center}.irc5{justify-content:flex-end}.irc5 .btn.pri{min-width:104px;justify-content:center}
+.irc4 .btn.icon{width:34px;height:32px;padding:0;justify-content:center}.irc4 .irwa{background:#25D366;border-color:#25D366;color:#fff}
+.irsenha{grid-column:1/-1;font-size:13px;color:var(--mut)}
+@media(max-width:820px){.irh{display:none}.irrow{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'a b' 'c c' 'd e';row-gap:10px}.irc1{grid-area:a;min-width:0}.irc2{grid-area:b;align-items:flex-end}.irc3{grid-area:c;flex-direction:row;flex-wrap:wrap;align-items:center}.irc4{grid-area:d}.irc5{grid-area:e;justify-content:flex-end}}
+.irc1{min-width:0}
 .irst{display:inline-flex;gap:3px;align-items:center}.irst i{width:9px;height:9px;border-radius:50%;background:var(--bd,#2a2f3a);font-style:normal;font-size:0}.irst i.on{background:var(--acc,#C8F23C)}.irst i.pg{background:#3ecf6e}
 </style>
 
@@ -4822,6 +4831,7 @@ const NOVIDADES=[
  {id:'2026-11-30c',data:'30/11/2026',itens:['🗄️ Tarefas concluídas há mais de 30 dias são arquivadas: saem das listas para não poluir. Para ver, marque “Arquivadas” na tela Tarefas. Continuam nos relatórios e na ficha da empresa.']},
  {id:'2026-11-30b',data:'30/11/2026',itens:['🔐 Tempo da senha: ao abrir, o sistema pede para cada pessoa escolher; depois dá para mudar no menu ⋯. Escolha por quanto tempo o sistema não pede a senha de novo (padrão 8 horas). Vale para o programa do PC, o Espaço do Lucas e a chave mestre.']},
  {id:'2026-11-30',data:'30/11/2026',itens:['📖 Versículo bíblico ao abrir o Gestor: aparece no topo do Dashboard (↻ troca, × esconde até amanhã) e o versículo do dia vem na mensagem de bom dia.']},
+ {id:'2026-11-30b',data:'30/11/2026',itens:['📐 Lista do Imposto de Renda alinhada em colunas (cliente, valor, etapa, ações).','💸 Financeiro: cliente sem “Cobrar a partir de” agora só é cobrado a partir do mês em que foi cadastrado, e não do ano inteiro.']},
  {id:'2026-11-30a',data:'30/11/2026',itens:['🧾 Imposto de Renda com etapas: Aguardando documentos → Documentos recebidos → Em elaboração → Transmitida → Pago (bolinhas na lista).','📲 Botão do WhatsApp no IR com mensagens prontas: pedir documentos (com a lista), lembrar, avisar transmitida e cobrar com Pix.','⚡ Cadastro de IR mais rápido: só nome, WhatsApp, CPF e valor; CPF formata e confere sozinho e avisa se já está cadastrado; “Salvar e adicionar outra”.','🤖 No programa do PC: quando te marcarem num grupo do WhatsApp, a conversa é lida e vira tarefa sozinha.']},
  {id:'2026-11-29a',data:'29/11/2026',itens:['🌐 Navegador dentro do sistema: botão do globo no topo. No PC abre uma janela com abas e barra de endereço (logins ficam salvos); no celular abre por cima do app.']},
  {id:'2026-11-27h',data:'27/11/2026',itens:['🔄 O sistema se atualiza sozinho quando sai versão nova (se você não estiver digitando). No celular, o botão Baixar do app abre no Google Chrome.']},
@@ -5111,7 +5121,7 @@ function empForm(id){
     <div class="fd"><label for="e_hon">Honorário mensal (R$)</label><input class="inp mono" id="e_hon" inputmode="decimal" value="${e.honorario!=null?String(e.honorario).replace('.',','):''}" placeholder="0,00"></div>
     <div class="fd"><label for="e_dia">Dia do pagamento</label><input class="inp mono" id="e_dia" type="number" min="1" max="31" value="${esc(e.diaPagamento||'')}" placeholder="Ex.: 10"></div>
     <div class="fd"><label for="e_forma">Forma de pagamento</label><select class="sel" id="e_forma">${['Pix','Boleto','Transferência','Dinheiro'].map(f=>`<option ${e.formaPagamento===f?'selected':''}>${f}</option>`).join('')}</select></div>
-    <div class="fd"><label for="e_ini">Cobrar a partir de</label><input class="inp" type="month" id="e_ini" value="${esc(e.inicioCobranca||hoje().slice(0,7))}"></div>
+    <div class="fd"><label for="e_ini">Cobrar a partir de</label><input class="inp" type="month" id="e_ini" value="${esc(finIni(e)||hoje().slice(0,7))}"></div>
     <div class="fd"><label for="e_abert">Data de abertura</label><input class="inp" type="date" id="e_abert" value="${esc(e.dataAbertura||'')}"></div>
     <div class="fd"><label for="e_base">Mês do reajuste (data-base)</label><select class="sel" id="e_base"><option value="">—</option>${MESES.map((mn,i)=>`<option value="${pad(i+1)}" ${e.contratoBase===pad(i+1)?'selected':''}>${mn}</option>`).join('')}</select></div>
     <div class="fd"><label for="e_fatmei">Faturamento MEI no ano (acumulado)</label><input class="inp mono" id="e_fatmei" inputmode="decimal" value="${e.faturMEI!=null?String(e.faturMEI).replace('.',','):''}" placeholder="R$ no ano"></div>`:''}
@@ -5747,9 +5757,10 @@ ${txt.slice(0,60000)}`,{modelTier:'quick'});
 /* ---------- Financeiro (espaço Lucas) ---------- */
 const brl=v=>(+v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const compTxt=c=>{const [y,m]=c.split('-');return MESES[+m-1]+' de '+y};
+function finIni(e){return e.inicioCobranca||(e.criadoEm?String(e.criadoEm).slice(0,7):'')}
 function finLinhas(comp){
   const [y,m]=comp.split('-').map(Number);const ult=new Date(y,m,0).getDate();const h=hoje();
-  return [...D.empresas.entries()].filter(([id,e])=>e.honorario>0&&(!e.inicioCobranca||e.inicioCobranca<=comp)).map(([id,e])=>{
+  return [...D.empresas.entries()].filter(([id,e])=>e.honorario>0&&(!finIni(e)||finIni(e)<=comp)).map(([id,e])=>{
     const p=D.pagamentos&&D.pagamentos.get(id+'_'+comp);const dia=Math.min(e.diaPagamento||10,ult);const venc=`${comp}-${pad(dia)}`;
     const pago=!!(p&&p.pagoEm);const atraso=!pago&&venc<h?dias(venc,h):0;
     return {id,e,p,venc,valor:p&&p.valor!=null?p.valor:e.honorario,forma:(p&&p.forma)||e.formaPagamento||'Pix',pago,atraso,hoje:!pago&&venc===h};
@@ -7144,13 +7155,13 @@ function vIrpf(){
    <div style="padding:0 16px 10px;font-size:12.5px;color:var(--mut)">Clientes de IRPF do ano, com CPF, senha do gov.br e quem indicou. A senha fica oculta — toque em “Senha” para mostrar.</div>
    <div style="display:flex;gap:6px;flex-wrap:wrap;padding:0 16px 10px;align-items:center">${ch('','Todas',l.length)}${ch('pendente','Aguardando docs',n('pendente'))}${ch('docs','Docs recebidos',n('docs'))}${ch('elaborando','Em elaboração',n('elaborando'))}${ch('entregue','Transmitidas',n('entregue'))}${ch('apagar','A receber',l.filter(x=>+x.r.valor>0&&!x.r.pago).length)}<span class="sp"></span><input class="inp" id="irQ" placeholder="Buscar nome, CPF ou indicação" value="${esc(UI.irQ||'')}" style="max-width:240px"></div>
    ${topInd.length?`<div style="padding:0 16px 10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span style="font-size:12px;color:var(--dim)">Indicações:</span>${topInd.map(([k,c])=>`<span class="flag">${esc(k)} · ${c}</span>`).join('')}</div>`:''}
-   ${vis.length?`<div class="rows">${vis.map(x=>{const s=st(x),r=x.r,c=soNum(r.cpf),res=IRPF_RES[r.resultado];return `<div class="row" style="cursor:default;flex-wrap:wrap;gap:8px"><div class="main-t" style="min-width:200px"><div>${esc(r.nome||'—')}</div><div class="sub mono">${esc(maskCPF(r.cpf)||'CPF não informado')}${r.indicacao?' · '+esc(r.indicacao):''}</div></div>
-     ${r.valor!=null?`<b class="mono" title="Valor cobrado">${brl(r.valor)}</b>${r.pago?`<span class="flag grn" title="${esc((r.formaPag||'')+(r.valorPago!=null&&r.valorPago!==''?' · '+brl(+r.valorPago):''))}">Pago${r.pagoEm?' '+esc(fmt(r.pagoEm)):''}${r.formaPag?' · '+esc(r.formaPag):''}</span>`:`<button class="btn sm" data-irreceber="${x.id}" title="Registrar pagamento (vai para o Financeiro)">💰 Receber</button>`}`:''}
-     ${irSteps(r)}<span class="flag ${IRPF_ST[s]?IRPF_ST[s][1]:''}">${IRPF_ST[s]?IRPF_ST[s][0]:esc(s)}</span>${r.docsPedidoEm&&s==='pendente'?`<span class="flag" title="Documentos pedidos">pedido ${esc(fmt(String(r.docsPedidoEm).slice(0,10)))}</span>`:''}${s==='entregue'&&res?`<span class="flag ${res[1]}">${res[0]}</span>`:''}
-     ${c?`<button class="btn ghost sm" data-copy="${c}">CPF</button>`:''}${r.senhaGov?`<button class="btn ghost sm" data-irsenha="${x.id}">${UI.irV===x.id?'🙈 '+esc(r.senhaGov):'👁 Senha'}</button>`:''}
-     ${r.telefone?`<a class="wabtn" href="#" data-irwa="${x.id}" title="Mensagens: pedir documentos, avisar, cobrar">${svg('wa',2)}</a>`:''}
-     ${s!=='entregue'?`<button class="btn sm pri" data-irav="${x.id}">→ ${IRPF_ST[IR_ORD[Math.min(3,IR_ORD.indexOf(s)+1)]][0]}</button>`:''}${s!=='pendente'?`<button class="btn ghost sm" data-irav="${x.id}|voltar" title="Voltar uma etapa">↩</button>`:''}
-     <button class="btn ghost sm" data-ired="${x.id}">Editar</button></div>`}).join('')}</div>`:`<div style="padding:0 16px 16px">${empty(l.length?'Nenhuma pessoa neste filtro.':'Nenhum cliente de IRPF em '+esc(a)+'. Toque em “+ Nova pessoa”.')}</div>`}
+   ${vis.length?`<div class="irlist"><div class="irh"><span>Cliente</span><span>Valor</span><span>Etapa</span><span>Ações</span><span></span></div>${vis.map(x=>{const s=st(x),r=x.r,c=soNum(r.cpf),res=IRPF_RES[r.resultado];const nx=IR_ORD[Math.min(3,IR_ORD.indexOf(s)+1)];return `<div class="irrow">
+     <div class="irc1"><div class="irnm">${esc(r.nome||'—')}</div><div class="sub mono">${esc(maskCPF(r.cpf)||'sem CPF')}${r.indicacao?' · '+esc(r.indicacao):''}</div></div>
+     <div class="irc2"><b class="mono">${r.valor!=null?brl(r.valor):'—'}</b>${r.valor!=null?(r.pago?`<span class="flag grn" title="${esc(r.formaPag||'')}">Pago${r.pagoEm?' '+esc(fmt(r.pagoEm)):''}</span>`:`<button class="btn sm" data-irreceber="${x.id}" title="Registrar pagamento (vai para o Financeiro)">💰 Receber</button>`):''}</div>
+     <div class="irc3">${irSteps(r)}<span class="flag ${IRPF_ST[s]?IRPF_ST[s][1]:''}">${IRPF_ST[s]?IRPF_ST[s][0]:esc(s)}</span>${s==='entregue'&&res?`<span class="flag ${res[1]}">${res[0]}</span>`:r.docsPedidoEm&&s==='pendente'?`<span class="sub">docs pedidos ${esc(fmt(String(r.docsPedidoEm).slice(0,10)))}</span>`:''}</div>
+     <div class="irc4">${r.telefone?`<a class="btn sm icon irwa" href="#" data-irwa="${x.id}" title="WhatsApp: pedir documentos, avisar, cobrar">${svg('wa',2)}</a>`:'<span class="btn sm icon" style="visibility:hidden"></span>'}<button class="btn ghost sm icon" ${c?`data-copy="${c}"`:'disabled'} title="Copiar CPF">CPF</button><button class="btn ghost sm icon" ${r.senhaGov?`data-irsenha="${x.id}"`:'disabled'} title="${r.senhaGov?'Mostrar senha do gov.br':'Sem senha cadastrada'}">${UI.irV===x.id?'🙈':'🔑'}</button><button class="btn ghost sm icon" data-ired="${x.id}" title="Editar">✏️</button></div>
+     <div class="irc5">${s!=='entregue'?`<button class="btn sm pri" data-irav="${x.id}" title="Avançar para: ${IRPF_ST[nx][0]}">${{docs:'Docs ok →',elaborando:'Elaborar →',entregue:'Transmitir →'}[nx]}</button>`:'<span class="flag grn">✓ Concluída</span>'}${s!=='pendente'?`<button class="btn ghost sm icon" data-irav="${x.id}|voltar" title="Voltar uma etapa">↩</button>`:'<span class="btn sm icon" style="visibility:hidden"></span>'}</div>
+     ${UI.irV===x.id&&r.senhaGov?`<div class="irsenha">Senha gov.br: <b class="mono">${esc(r.senhaGov)}</b></div>`:''}</div>`}).join('')}</div>`:`<div style="padding:0 16px 16px">${empty(l.length?'Nenhuma pessoa neste filtro.':'Nenhum cliente de IRPF em '+esc(a)+'. Toque em “+ Nova pessoa”.')}</div>`}
    <datalist id="irInds">${inds.map(i=>`<option value="${esc(i)}">`).join('')}</datalist></section>`}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-irnovo],[data-ired],[data-irav],[data-irf],[data-irsenha]');if(!t)return;
   if(t.hasAttribute('data-irnovo')){irpfForm(null);return}
@@ -7279,7 +7290,7 @@ function recCategorias(ano){
   const cats={};const add=(k,grp,cob,rec,n)=>{const c=cats[k]||(cats[k]={k,grp,cob:0,rec:0,n:0});c.cob+=cob;c.rec+=rec;c.n+=n||0};
   const hojeC=hoje().slice(0,7);
   D.empresas.forEach((e,id)=>{if(!(e.honorario>0))return;const reg='Mensal · '+((e.regime||'').trim()||'Sem regime');
-    let meses=0,rec=0;for(let m=1;m<=12;m++){const comp=ano+'-'+pad(m);if(e.inicioCobranca&&e.inicioCobranca>comp)continue;meses++;const p=D.pagamentos&&D.pagamentos.get(id+'_'+comp);if(p&&p.pagoEm)rec+=(p.valorPago!=null?+p.valorPago:+(p.valor!=null?p.valor:e.honorario))||0}
+    let meses=0,rec=0;for(let m=1;m<=12;m++){const comp=ano+'-'+pad(m);if(finIni(e)&&finIni(e)>comp)continue;meses++;const p=D.pagamentos&&D.pagamentos.get(id+'_'+comp);if(p&&p.pagoEm)rec+=(p.valorPago!=null?+p.valorPago:+(p.valor!=null?p.valor:e.honorario))||0}
     add(reg,'mensal',meses*e.honorario,rec,1)});
   irpfFinLista().filter(r=>irTem(r)&&String(r.ano||'')===ano).forEach(r=>add('Imposto de Renda','ir',irCob(r),irRec(r),1));
   [['abertura','Abertura de CNPJ'],['baixa','Baixa / Distrato']].forEach(([col,nome])=>{if(!D[col])return;D[col].forEach(r=>{if(!(+r.valor>0))return;const ref=String(r.pagoEm||r.criadoEm||'').slice(0,4);if(ref!==ano)return;add(nome,col,+r.valor||0,r.pago?(r.valorPago!=null&&r.valorPago!==''?+r.valorPago:+r.valor):0,1)})});
