@@ -1523,6 +1523,7 @@ html[data-cad='0'] [data-eq-edit],html[data-cad='0'] [data-eq-desl],html[data-ca
 .irbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.irbt{height:10px;border-radius:6px;background:rgba(255,255,255,.06);overflow:hidden}.irbt i{display:block;height:100%;border-radius:6px;background:var(--acc,#C8F23C)}.irbn,.irbv{text-align:right;color:var(--mut);font-size:12px}
 .irnm a{color:inherit;text-decoration:none}.irnm a:hover{text-decoration:underline}
 @media(max-width:820px){.cpl{grid-template-columns:110px minmax(0,1fr) 36px}.irbar{grid-template-columns:100px minmax(0,1fr) 70px}.irbv{display:none}.nfr{grid-template-columns:80px minmax(0,1fr) 80px}.nfr button{grid-column:1/-1;justify-self:end}}
+@media(max-width:820px){.tiles.fin5{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 .iranos{display:flex;gap:6px;flex-wrap:wrap}.irtiles{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;padding:0 16px 12px}@media(max-width:820px){.irtiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .irlist{padding:0 12px 12px}.irh,.irrow{display:grid;grid-template-columns:minmax(180px,2fr) 140px minmax(190px,1.4fr) 210px 150px;gap:10px;align-items:center;padding:10px 6px}
 .irh{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--dim);padding-top:2px;padding-bottom:4px;border-bottom:1px solid var(--bd,#2a2f3a)}
@@ -4840,6 +4841,7 @@ document.addEventListener('click',e=>{const pop=document.getElementById('agPop')
 
 /* ---------- Novidades (o que mudou em cada atualização) ---------- */
 const NOVIDADES=[
+ {id:'2026-11-30e',data:'30/11/2026',itens:['🏢 Financeiro: o dinheiro do Imposto de Renda agora entra na Pessoa Jurídica — soma no “Entrou na PJ no mês”, aparece na lista do mês e no gráfico de 6 meses.']},
  {id:'2026-11-30d',data:'30/11/2026',itens:['🗂️ Menu organizado: Financeiro (Financeiro e Inadimplência), Societário (Abertura, Baixa), Pessoa Física (Imposto de Renda e Salário-maternidade) e Pessoal (Dieta e treino).','📊 Gráfico de indicações no Imposto de Renda (toque numa barra para filtrar) e também no PDF.','⧉ Dados do IR fáceis de copiar: toque no nome da pessoa (CPF, senha, WhatsApp… cada um com botão de copiar, ou Copiar tudo).','🧾 Emitir NF na empresa: dados do prestador e do tomador com botão de copiar, links do emissor, tomadores salvos e histórico das notas.']},
  {id:'2026-11-30c',data:'30/11/2026',itens:['🗄️ Tarefas concluídas há mais de 30 dias são arquivadas: saem das listas para não poluir. Para ver, marque “Arquivadas” na tela Tarefas. Continuam nos relatórios e na ficha da empresa.']},
  {id:'2026-11-30c',data:'30/11/2026',itens:['🗂️ IR separado por ano em abas, com resumo no topo (etapas, cobrado, recebido, a receber).','📄 Relatório PDF do Imposto de Renda por ano.','💾 Corrigido: o botão Salvar do cadastro de IR não salvava.']},
@@ -5785,9 +5787,10 @@ function finAtrasados(){const cur=hoje().slice(0,7);const out=[];for(let k=11;k>
 function finAgrupar(l){const m=new Map();l.forEach(x=>{if(!m.has(x.id))m.set(x.id,{id:x.id,e:x.e,itens:[],total:0,max:0});const g=m.get(x.id);g.itens.push(x);g.total+=x.valor;g.max=Math.max(g.max,x.atraso)});
   return [...m.values()].map(g=>{g.itens.sort((a,b)=>b.comp.localeCompare(a.comp));return g}).sort((a,b)=>b.max-a.max)}
 function finMsgGrupo(g){if(g.itens.length===1)return finMsg(g.itens[0]);return `Olá${g.e.responsavel?' '+g.e.responsavel.split(' ')[0]:''}! Tudo bem? Passando para lembrar dos honorários em aberto:\n${g.itens.slice().reverse().map(x=>`• ${compTxt(x.comp)}: ${brl(x.valor)} (venc. ${fmt(x.venc)})`).join('\n')}\nTotal: ${brl(g.total)}${FIN.pix?`\nChave Pix: ${FIN.pix}`:''}\nQualquer dúvida estou à disposição. Lucas`}
+function finIRMes(comp){return irpfFinLista().filter(r=>r.pago&&String(r.pagoEm||'').startsWith(comp)&&irRec(r)>0)}
 function finChart(comp){
   const ms=[];for(let k=5;k>=0;k--)ms.push(compAdd(comp,-k));
-  const data=ms.map(c=>{const ls=finLinhas(c);return {c,prev:ls.reduce((s,x)=>s+x.valor,0),rec:ls.filter(x=>x.pago).reduce((s,x)=>s+(x.p.valorPago!=null?x.p.valorPago:x.valor),0)}});
+  const data=ms.map(c=>{const ls=finLinhas(c);const ir=finIRMes(c).reduce((s,r)=>s+irRec(r),0);return {c,prev:ls.reduce((s,x)=>s+x.valor,0)+ir,rec:ls.filter(x=>x.pago).reduce((s,x)=>s+(x.p.valorPago!=null?x.p.valorPago:x.valor),0)+ir}});
   const max=Math.max(1,...data.map(d=>Math.max(d.prev,d.rec)));
   const nice=(v=>{const e=Math.pow(10,Math.floor(Math.log10(v)));const f=v/e;return (f<=1?1:f<=2?2:f<=5?5:10)*e})(max);
   const W=600,H=230,L=58,R=12,T=16,B=30,cw=(W-L-R)/data.length,bw=Math.min(34,cw*.46);
@@ -5820,18 +5823,20 @@ function vFinanceiro(){
   const comp=UI.finComp||hoje().slice(0,7);const ls=finLinhas(comp);
   const tot=ls.reduce((s,x)=>s+x.valor,0),rec=ls.filter(x=>x.pago).reduce((s,x)=>s+(x.p.valorPago!=null?x.p.valorPago:x.valor),0);
   const atr=ls.filter(x=>x.atraso),abe=ls.filter(x=>!x.pago);
+  const irM=finIRMes(comp),irTot=irM.reduce((t,r)=>t+irRec(r),0);
   const semHon=[...D.empresas.values()].filter(e=>!(e.honorario>0)).length;
   const todosAtr=finAtrasados(),totAtr=todosAtr.reduce((s,x)=>s+x.valor,0);
   const tab=UI.finTab||'pj';
-  const tabs=`<div class="bar" style="gap:6px"><button class="btn sm ${tab==='pj'?'pri':'ghost'}" data-fintab="pj">Pessoa Jurídica</button><button class="btn sm ${tab==='pf'?'pri':'ghost'}" data-fintab="pf">Pessoa Física · IR</button><button class="btn sm ${tab==='rec'?'pri':'ghost'}" data-fintab="rec">Receitas por tipo</button><span style="flex:1"></span><button class="btn sm icon ${FIN.oculto?'on':''}" data-fin-olho aria-label="${FIN.oculto?'Mostrar valores':'Ocultar valores'}" title="${FIN.oculto?'Mostrar valores':'Ocultar valores'}">${FIN.oculto?OLHO_F:OLHO_A}</button>${mode==='db'?'<button class="btn sm" data-fin-lock title="Bloquear o Financeiro">🔒</button>':''}</div>`;
+  const tabs=`<div class="bar" style="gap:6px"><button class="btn sm ${tab==='pj'?'pri':'ghost'}" data-fintab="pj">Pessoa Jurídica</button><button class="btn sm ${tab==='pf'?'pri':'ghost'}" data-fintab="pf">Imposto de Renda</button><button class="btn sm ${tab==='rec'?'pri':'ghost'}" data-fintab="rec">Receitas por tipo</button><span style="flex:1"></span><button class="btn sm icon ${FIN.oculto?'on':''}" data-fin-olho aria-label="${FIN.oculto?'Mostrar valores':'Ocultar valores'}" title="${FIN.oculto?'Mostrar valores':'Ocultar valores'}">${FIN.oculto?OLHO_F:OLHO_A}</button>${mode==='db'?'<button class="btn sm" data-fin-lock title="Bloquear o Financeiro">🔒</button>':''}</div>`;
   if(tab==='pf')return tabs+finPFHtml();
   if(tab==='rec')return tabs+finReceitasHtml();
   return tabs+finIRResumo()+`${todosAtr.length?`<section class="panel fin-alert"><div class="ph"><span class="fa-ic">!</span><h2>Pagamentos atrasados</h2><span class="flag red">${todosAtr.length}</span><span class="sp"></span><b class="mono" style="color:var(--red)">${brlF(totAtr)}</b></div>
     <div class="rows">${finAgrupar(todosAtr).map(g=>`<div class="row" style="cursor:default"><div class="main-t"><div>${esc(g.e.fantasia||g.e.razao)}</div><div class="sub">${g.itens.map(x=>MESES[+x.comp.slice(5)-1].slice(0,3)+'/'+x.comp.slice(2,4)).join(' · ')} · mais antigo há ${g.max} dias</div></div><span class="flag red">${plural(g.itens.length,'mês','meses')}</span><b class="mono" style="min-width:100px;text-align:right">${brlF(g.total)}</b>${g.e.whatsapp?`<a class="wabtn" href="${waLink(g.e.whatsapp,finMsgGrupo(g))}" target="_blank" rel="noopener" title="Cobrar no WhatsApp" aria-label="Cobrar no WhatsApp">${svg('wa',2)}</a>`:''}<button class="btn sm" data-fin-pago="${g.id}|${g.itens[g.itens.length-1].comp}">Pagar ${MESES[+g.itens[g.itens.length-1].comp.slice(5)-1].slice(0,3)}</button></div>`).join('')}</div></section>`:''}
   <div class="bar"><button class="btn sm" data-fin="-1" aria-label="Mês anterior">${svg('l',2)}</button><b style="font-size:16px;min-width:170px;text-align:center">${compTxt(comp).replace(/^./,c=>c.toUpperCase())}</b><button class="btn sm" data-fin="1" aria-label="Próximo mês">${svg('r',2)}</button><button class="btn ghost sm" data-fin="0">Mês atual</button><span style="flex:1"></span><button class="btn sm icon ${FIN.oculto?'on':''}" data-fin-olho aria-label="${FIN.oculto?'Mostrar valores':'Ocultar valores'}" title="${FIN.oculto?'Mostrar valores':'Ocultar valores'}">${FIN.oculto?OLHO_F:OLHO_A}</button>${mode==='db'?'<button class="btn sm" data-fin-lock title="Bloquear o Financeiro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Bloquear</button>':''}<button class="btn sm" data-pix>Chave Pix: ${esc(FIN.pix||'cadastrar')}</button></div>
-  <div class="tiles" style="grid-template-columns:repeat(4,minmax(0,1fr))">
-    <div class="tile" style="--c:var(--acc);cursor:default"><span class="n" style="font-size:22px">${brlF(tot)}</span><span class="l">Previsto (${ls.length})</span></div>
-    <div class="tile" style="--c:var(--grn);cursor:default"><span class="n" style="font-size:22px;color:var(--grn)">${brlF(rec)}</span><span class="l">Recebido (${ls.length-abe.length})</span></div>
+  <div class="tiles fin5" style="grid-template-columns:repeat(5,minmax(0,1fr))">
+    <div class="tile" style="--c:var(--acc);cursor:default"><span class="n" style="font-size:22px">${brlF(tot)}</span><span class="l">Honorários previstos (${ls.length})</span></div>
+    <div class="tile" style="--c:var(--grn);cursor:default"><span class="n" style="font-size:22px;color:var(--grn)">${brlF(rec+irTot)}</span><span class="l">Entrou na PJ no mês</span></div>
+    <div class="tile" style="--c:#C8F23C;cursor:pointer" data-fintab="pf"><span class="n" style="font-size:22px">${brlF(irTot)}</span><span class="l">Imposto de Renda (${irM.length})</span></div>
     <div class="tile" style="--c:var(--amb);cursor:default"><span class="n" style="font-size:22px">${brlF(abe.reduce((s,x)=>s+x.valor,0))}</span><span class="l">Em aberto (${abe.length})</span></div>
     <div class="tile ${atr.length?'hot':''}" style="--c:var(--red);cursor:default"><span class="n" style="font-size:22px">${brlF(atr.reduce((s,x)=>s+x.valor,0))}</span><span class="l">Atrasado no mês (${atr.length})</span></div>
   </div>
@@ -5843,12 +5848,13 @@ function vFinanceiro(){
   ${ls.map(x=>`<tr><td><a href="#" data-emp="${x.id}" class="tt" style="color:var(--fg);text-decoration:none">${esc(x.e.fantasia||x.e.razao)}</a></td><td class="num">${fmt(x.venc)}</td><td class="num">${brlF(x.valor)}</td><td><span class="flag">${esc(x.forma)}</span></td>
     <td>${x.pago?`<span class="flag grn">Pago ${fmtC(x.p.pagoEm)}</span>`:x.atraso?`<span class="flag red">Atrasado ${x.atraso}d</span>`:x.hoje?`<span class="flag amb">Vence hoje</span>`:`<span class="flag">A vencer</span>`}</td>
     <td style="white-space:nowrap;text-align:right">${x.pago?`<button class="btn ghost sm" data-fin-desf="${x.id}|${comp}">Desfazer</button>`:`${x.e.whatsapp?`<a class="btn ghost sm" target="_blank" rel="noopener" href="${waLink(x.e.whatsapp,finMsg(x))}">${svg('wa')}Cobrar</a>`:''}<button class="btn sm" data-fin-pago="${x.id}|${comp}">Marcar pago</button>`}</td></tr>`).join('')}
-  </tbody></table></div>${ls.length?'':empty('Nenhum honorário cadastrado. Edite uma empresa e preencha o honorário mensal, o dia e a forma de pagamento.')}</section>
+  ${irM.map(r=>`<tr class="fin-ir"><td>${esc(r.nome||'—')} <span class="flag" style="margin-left:4px">IR ${esc(r.ano||'')}</span></td><td class="num">${fmt(r.pagoEm)}</td><td class="num">${brlF(irRec(r))}</td><td><span class="flag">${esc(r.formaPag||'Pix')}</span></td><td><span class="flag grn">Pago ${fmtC(r.pagoEm)}</span></td><td style="text-align:right"><button class="btn ghost sm" data-fintab="pf">Ver IR</button></td></tr>`).join('')}
+  </tbody></table></div>${ls.length||irM.length?'':empty('Nenhum honorário cadastrado. Edite uma empresa e preencha o honorário mensal, o dia e a forma de pagamento.')}</section>
   ${semHon?`<div style="font-size:12px;color:var(--dim)">${plural(semHon,'empresa','empresas')} sem honorário cadastrado.</div>`:''}<div class="fc-tip" id="fcTip" hidden></div>`;
 }
 function finIRResumo(){const todos=irpfFinLista().filter(r=>irTem(r));if(!todos.length)return '';const ano=todos.map(r=>String(r.ano||'')).sort().pop();const arr=todos.filter(r=>String(r.ano||'')===ano);
   const cob=arr.reduce((s,r)=>s+irCob(r),0),rec=arr.reduce((s,r)=>s+irRec(r),0),ab=arr.filter(r=>!r.pago).reduce((s,r)=>s+irCob(r),0),nAb=arr.filter(r=>!r.pago).length;
-  return `<section class="panel"><div class="ph" style="flex-wrap:wrap;gap:8px"><h2 style="margin:0">Imposto de Renda ${esc(ano)}</h2><span class="flag">Cobrado ${brlF(cob)}</span><span class="flag grn">Recebido ${brlF(rec)}</span><span class="flag ${nAb?'amb':''}">A receber ${brlF(ab)} (${nAb})</span><span class="sp"></span><button class="btn sm" data-fintab="pf">Ver IR</button></div></section>`}
+  return `<section class="panel"><div class="ph" style="flex-wrap:wrap;gap:8px"><h2 style="margin:0">Imposto de Renda ${esc(ano)} <small style="font-weight:500;color:var(--mut)">· recebido na PJ</small></h2><span class="flag">Cobrado ${brlF(cob)}</span><span class="flag grn">Recebido ${brlF(rec)}</span><span class="flag ${nAb?'amb':''}">A receber ${brlF(ab)} (${nAb})</span><span class="sp"></span><button class="btn sm" data-fintab="pf">Ver IR</button></div></section>`}
 function finPFHtml(){
   const todos=irpfFinLista();const ano=UI.finPFano||(todos.filter(r=>irTem(r)).map(r=>String(r.ano||'')).sort().pop())||String(new Date().getFullYear());const arr=todos.filter(r=>irTem(r)&&String(r.ano||'')===ano).sort((a,b)=>(a.nome||'').localeCompare(b.nome||'','pt'));
   const anos=[...new Set(todos.filter(r=>irTem(r)).map(r=>String(r.ano||'')).filter(Boolean).concat(ano))].sort().reverse();
@@ -7184,7 +7190,7 @@ function irpfPagoForm(id){const r=irpfReg(id);if(!r||!db)return;
     <div class="fd"><label for="irp_v">Valor recebido (R$)</label><input class="inp mono" id="irp_v" inputmode="decimal" value="${String(r.valorPago!=null&&r.valorPago!==''?r.valorPago:(r.valor||'')).replace('.',',')}"></div>
     <div class="fd"><label for="irp_f">Forma</label><select class="sel" id="irp_f">${IR_FORMAS.map(f=>`<option ${(r.formaPag||'Pix')===f?'selected':''}>${f}</option>`).join('')}</select></div>
     <div class="fd"><label for="irp_o">Observação</label><input class="inp" id="irp_o" value="${esc(r.obsPag||'')}"></div></div>
-    <div style="font-size:12px;color:var(--dim);margin-top:8px">Entra no Financeiro › Pessoa Física · IR como recebido.</div></div>
+    <div style="font-size:12px;color:var(--dim);margin-top:8px">Entra no Financeiro como receita da Pessoa Jurídica.</div></div>
     <div class="mf"><button type="button" class="btn" data-close>Cancelar</button><button class="btn pri" type="submit">Confirmar pagamento</button></div></form>`);
   $('#irPF').addEventListener('submit',ev=>{ev.preventDefault();const v=parseFloat(val('irp_v').replace(/[^\d,.-]/g,'').replace(/\./g,'').replace(',','.'));
     const up={pago:true,pagoEm:val('irp_d')||hoje(),valorPago:isNaN(v)?(+r.valor||0):v,formaPag:val('irp_f'),obsPag:val('irp_o'),atualizadoEm:agora(),por:meuNome()};
