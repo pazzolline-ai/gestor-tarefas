@@ -1516,6 +1516,7 @@ html[data-cad='0'] [data-eq-edit],html[data-cad='0'] [data-eq-desl],html[data-ca
 @keyframes versIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 @media (max-width:560px){.vers{padding:12px 14px;gap:10px}.vers-t q{font-size:13.5px}}
 .st-op{display:grid;gap:8px}.st-op .chk{padding:10px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer}.st-op .chk:has(input:checked){border-color:var(--acc,var(--blu));background:var(--panel2)}
+.iranos{display:flex;gap:6px;flex-wrap:wrap}.irtiles{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;padding:0 16px 12px}@media(max-width:820px){.irtiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .irlist{padding:0 12px 12px}.irh,.irrow{display:grid;grid-template-columns:minmax(180px,2fr) 140px minmax(190px,1.4fr) 170px 150px;gap:10px;align-items:center;padding:10px 6px}
 .irh{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--dim);padding-top:2px;padding-bottom:4px;border-bottom:1px solid var(--bd,#2a2f3a)}
 .irrow{border-bottom:1px solid var(--bd,#2a2f3a)}.irrow:hover{background:rgba(255,255,255,.02)}
@@ -4829,6 +4830,7 @@ document.addEventListener('click',e=>{const pop=document.getElementById('agPop')
 /* ---------- Novidades (o que mudou em cada atualização) ---------- */
 const NOVIDADES=[
  {id:'2026-11-30c',data:'30/11/2026',itens:['🗄️ Tarefas concluídas há mais de 30 dias são arquivadas: saem das listas para não poluir. Para ver, marque “Arquivadas” na tela Tarefas. Continuam nos relatórios e na ficha da empresa.']},
+ {id:'2026-11-30c',data:'30/11/2026',itens:['🗂️ IR separado por ano em abas, com resumo no topo (etapas, cobrado, recebido, a receber).','📄 Relatório PDF do Imposto de Renda por ano.','💾 Corrigido: o botão Salvar do cadastro de IR não salvava.']},
  {id:'2026-11-30b',data:'30/11/2026',itens:['🔐 Tempo da senha: ao abrir, o sistema pede para cada pessoa escolher; depois dá para mudar no menu ⋯. Escolha por quanto tempo o sistema não pede a senha de novo (padrão 8 horas). Vale para o programa do PC, o Espaço do Lucas e a chave mestre.']},
  {id:'2026-11-30',data:'30/11/2026',itens:['📖 Versículo bíblico ao abrir o Gestor: aparece no topo do Dashboard (↻ troca, × esconde até amanhã) e o versículo do dia vem na mensagem de bom dia.']},
  {id:'2026-11-30b',data:'30/11/2026',itens:['📐 Lista do Imposto de Renda alinhada em colunas (cliente, valor, etapa, ações).','💸 Financeiro: cliente sem “Cobrar a partir de” agora só é cobrado a partir do mês em que foi cadastrado, e não do ano inteiro.']},
@@ -7147,11 +7149,12 @@ function vIrpf(){
   const topInd=Object.entries(porInd).sort((a,b)=>b[1]-a[1]).slice(0,8);
   const inds=[...new Set([...D.irpf.values()].map(r=>(r.indicacao||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt'));
   const ch=(k,t,c)=>`<button class="btn sm ${f===k?'pri':'ghost'}" data-irf="${k}">${t} <small>${c}</small></button>`;
-  return `<section class="panel"><div class="ph" style="flex-wrap:wrap;gap:8px"><h2 style="margin:0">Imposto de Renda · ${esc(a)}</h2>
-    <select class="sel" id="irAno" style="max-width:110px">${anos.map(y=>`<option value="${esc(y)}" ${y===a?'selected':''}>${esc(y)}</option>`).join('')}</select>
+  return `<section class="panel"><div class="ph" style="flex-wrap:wrap;gap:8px"><h2 style="margin:0">Imposto de Renda</h2>
+    <div class="iranos">${anos.map(y=>`<button class="btn sm ${y===a?'pri':'ghost'}" data-irano="${esc(y)}">${esc(y)} <small>${[...D.irpf.values()].filter(r=>String(r.ano||'')===y).length}</small></button>`).join('')}</div>
     <span class="flag ${l.length&&n('entregue')===l.length?'grn':'amb'}">${n('entregue')}/${l.length} transmitidas</span>
     <span class="flag" title="Recebido de total cobrado">${brl(l.reduce((s,x)=>s+irRec(x.r),0))} / ${brl(l.reduce((s,x)=>s+(+x.r.valor||0),0))}</span><span class="sp"></span>
-    <button class="btn sm pri" data-irnovo>+ Nova pessoa</button></div>
+    <button class="btn sm" data-irpdf>${svg('pdf')}Relatório PDF</button><button class="btn sm pri" data-irnovo>+ Nova pessoa</button></div>
+   ${(()=>{const cob=l.reduce((t,x)=>t+(+x.r.valor||0),0),rec=l.reduce((t,x)=>t+irRec(x.r),0);const T=[[l.length,'Declarações '+a],[n('pendente')+n('docs'),'Aguardando / docs'],[n('elaborando'),'Em elaboração'],[n('entregue'),'Transmitidas'],[brl(cob),'Cobrado'],[brl(rec),'Recebido'],[brl(Math.max(0,cob-rec)),'A receber']];return `<div class="irtiles">${T.map(([v,t],i)=>`<div class="tile"><span class="n" style="font-size:19px${i===6&&cob-rec>0?';color:var(--red)':''}">${v}</span><span class="l">${t}</span></div>`).join('')}</div>`})()}
    <div style="padding:0 16px 10px;font-size:12.5px;color:var(--mut)">Clientes de IRPF do ano, com CPF, senha do gov.br e quem indicou. A senha fica oculta — toque em “Senha” para mostrar.</div>
    <div style="display:flex;gap:6px;flex-wrap:wrap;padding:0 16px 10px;align-items:center">${ch('','Todas',l.length)}${ch('pendente','Aguardando docs',n('pendente'))}${ch('docs','Docs recebidos',n('docs'))}${ch('elaborando','Em elaboração',n('elaborando'))}${ch('entregue','Transmitidas',n('entregue'))}${ch('apagar','A receber',l.filter(x=>+x.r.valor>0&&!x.r.pago).length)}<span class="sp"></span><input class="inp" id="irQ" placeholder="Buscar nome, CPF ou indicação" value="${esc(UI.irQ||'')}" style="max-width:240px"></div>
    ${topInd.length?`<div style="padding:0 16px 10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span style="font-size:12px;color:var(--dim)">Indicações:</span>${topInd.map(([k,c])=>`<span class="flag">${esc(k)} · ${c}</span>`).join('')}</div>`:''}
@@ -7172,7 +7175,19 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-irnovo],[d
     const i=Math.max(0,IR_ORD.indexOf(r.status||'pendente'));n.status=IR_ORD[ac==='voltar'?Math.max(0,i-1):Math.min(3,i+1)];if(n.status==='docs'&&!n.docsEm)n.docsEm=agora();
     if(n.status==='entregue')n.entregueEm=agora();n.por=meuNome();n.atualizadoEm=agora();put('irpf',id,n);return}});
 document.addEventListener('input',e=>{if(e.target.id==='irQ'){UI.irQ=e.target.value;clearTimeout(UI.irT);UI.irT=setTimeout(()=>{render();const el=document.getElementById('irQ');if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length)}},250)}});
-document.addEventListener('change',e=>{if(e.target.id==='irAno'){UI.irA=e.target.value;render()}});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-irano],[data-irpdf]');if(!t)return;if(t.dataset.irano){UI.irA=t.dataset.irano;render();return}irPDF()});
+async function irPDF(){if(!window.jspdf||!window.jspdf.jsPDF){toast('Gerador de PDF não carregou. Recarregue a página.');return}
+  const a=irpfAno(),l=irpfLista();let c;try{const n=k=>l.filter(x=>(x.r.status||'pendente')===k).length;const cob=l.reduce((t,x)=>t+(+x.r.valor||0),0),rec=l.reduce((t,x)=>t+irRec(x.r),0);
+  c=pdfNovo('Imposto de Renda '+a,'Relatório das declarações · gerado em '+fmt(hoje()));
+  pdfStats(c,[[l.length,'Declarações'],[n('pendente')+n('docs'),'Aguardando/docs'],[n('elaborando'),'Em elaboração'],[n('entregue'),'Transmitidas'],[brl(rec),'Recebido'],[brl(Math.max(0,cob-rec)),'A receber']]);
+  const H=['Nome','CPF','Indicação','Etapa','Resultado','Valor','Pagamento'];
+  const lin=x=>{const r=x.r;return [r.nome||'—',maskCPF(r.cpf)||'',r.indicacao||'',(IRPF_ST[r.status||'pendente']||[r.status])[0],(IRPF_RES[r.resultado]||[''])[0],+r.valor>0?brl(+r.valor):'—',r.pago?'Pago'+(r.pagoEm?' '+fmt(r.pagoEm):''):(+r.valor>0?'Em aberto':'—')]};
+  IR_ORD.forEach(k=>{const g=l.filter(x=>(x.r.status||'pendente')===k);if(g.length){pdfSec(c,IRPF_ST[k][0]+' ('+g.length+')');pdfTab(c,H,g.map(lin))}});
+  const ab=l.filter(x=>+x.r.valor>0&&!x.r.pago);if(ab.length){pdfSec(c,'A receber ('+brl(ab.reduce((t,x)=>t+(+x.r.valor||0),0))+')');pdfTab(c,['Nome','WhatsApp','Valor'],ab.map(x=>[x.r.nome||'—',x.r.telefone||'',brl(+x.r.valor)]))}
+  const ind={};l.forEach(x=>{const k=(x.r.indicacao||'Sem indicação').trim();ind[k]=ind[k]||[0,0];ind[k][0]++;ind[k][1]+=+x.r.valor||0});
+  pdfSec(c,'Por indicação');pdfTab(c,['Indicação','Declarações','Valor cobrado'],Object.entries(ind).sort((p,q)=>q[1][0]-p[1][0]).map(([k,v])=>[k,String(v[0]),brl(v[1])]));
+  pdfRodape(c.doc)}catch(e){toast('Não foi possível montar o PDF.');return}
+  await relSalvar('imposto-de-renda-'+a+'.pdf',c.doc.output('arraybuffer'),'application/pdf')}
 function irpfForm(id){const r=id?(D.irpf.get(id)||{}):{};const ano=r.ano||irpfAno();
   openModal(`${mh(id?'Editar pessoa — IRPF':'Nova pessoa — IRPF')}<form id="irF" style="display:flex;flex-direction:column;gap:10px">
    <div class="fg"><div class="fd"><label for="ir_nome">Nome</label><input class="inp" id="ir_nome" value="${esc(r.nome||'')}" required autocomplete="off"></div>
@@ -7186,7 +7201,7 @@ function irpfForm(id){const r=id?(D.irpf.get(id)||{}):{};const ano=r.ano||irpfAn
    <div class="fd"><label for="ir_st">Etapa</label><select class="sel" id="ir_st">${Object.keys(IRPF_ST).map(k=>`<option value="${k}" ${(r.status||'pendente')===k?'selected':''}>${IRPF_ST[k][0]}</option>`).join('')}</select></div>
 </div>
    <div class="fg"><div class="fd"><label for="ir_res">Resultado</label><select class="sel" id="ir_res"><option value="">—</option>${Object.keys(IRPF_RES).map(k=>`<option value="${k}" ${r.resultado===k?'selected':''}>${IRPF_RES[k][0]}</option>`).join('')}</select></div></div>
-   <div class="fd"><label for="ir_pago">Pagamento</label><select class="sel" id="ir_pago"><option value="">Em aberto</option><option value="pago" ${r.pago?'selected':''}>Pago</option></select></div></div>
+   <div class="fg"><div class="fd"><label for="ir_pago">Pagamento</label><select class="sel" id="ir_pago"><option value="">Em aberto</option><option value="pago" ${r.pago?'selected':''}>Pago</option></select></div></div>
    <div class="fg" id="ir_pgbox" ${r.pago?'':'hidden'}><div class="fd"><label for="ir_pgd">Pago em</label><input class="inp" type="date" id="ir_pgd" value="${esc(r.pagoEm||hoje())}"></div>
    <div class="fd"><label for="ir_pgv">Valor recebido (R$)</label><input class="inp mono" id="ir_pgv" inputmode="decimal" value="${r.valorPago!=null&&r.valorPago!==''?String(r.valorPago).replace('.',','):''}" placeholder="igual ao cobrado"></div>
    <div class="fd"><label for="ir_pgf">Forma</label><select class="sel" id="ir_pgf">${IR_FORMAS.map(f=>`<option ${(r.formaPag||'Pix')===f?'selected':''}>${f}</option>`).join('')}</select></div>
