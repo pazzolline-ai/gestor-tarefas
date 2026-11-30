@@ -1721,6 +1721,7 @@ async function verAtualizacao(){if(Date.now()-verUlt<5*60e3)return;verUlt=Date.n
   if(v.site&&BUILD!=='__BUILD__'&&v.site!==BUILD&&!visto('gt.faixa.site.'+v.site))faixa('site',v.site,'🔄 Saiu uma atualização do sistema. Nada do que foi lançado se perde.','Atualizar agora',()=>{const u=location.href.split('#')[0].split('?')[0];location.replace(u+'?v='+v.site.slice(0,7)+location.hash)});
   else if(NO_APP&&v.android&&verNum(v.android)>verNum((navigator.userAgent.match(/GestorApp\/([\d.]+)/)||[])[1])&&!visto('gt.faixa.apk.'+v.android))faixa('apk',v.android,`⬇️ Nova versão do app (${esc(v.android)}). Instale por cima: seus dados continuam.`,'Baixar',()=>{abrirNoChrome(LINK_APK)});
   else if(NO_PC&&v.programa&&(!pc||verNum(v.programa)>verNum(pc))&&!visto('gt.faixa.pc.'+v.programa))faixa('pc',v.programa,`⬇️ Nova versão do programa do PC (${esc(v.programa)}). Instale por cima: seus dados continuam.`,'Baixar',()=>{window.open(LINK_PC,'_blank')})}
+window.GT_NAV={pc:()=>NO_PC,app:()=>NO_APP,abrir:(u)=>abrirNavegador(u)};
 function abrirNavegador(url){const u=url||'https://www.google.com/';
   if(NO_PC){window.open('https://navegador.painel/?u='+encodeURIComponent(u),'_blank');return}
   const B=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Browser;
@@ -6610,7 +6611,7 @@ document.addEventListener('click',ev=>{if(!menuM.hidden&&!ev.target.closest('.me
 menuM.addEventListener('click',ev=>{if(ev.target.closest('.btn')){menuM.hidden=true;btnM.setAttribute('aria-expanded','false')}});
 $('#btnIA').addEventListener('click',()=>iaModal());
 $('#btnAs').addEventListener('click',()=>{AS.open?asFechar():asAbrir()});
-{const bn=$('#btnNav');if(bn&&(NO_PC||NO_APP)){bn.hidden=false;bn.addEventListener('click',()=>abrirNavegador())}}
+try{const bn=$('#btnNav'),N=window.GT_NAV;if(bn&&N&&(N.pc()||N.app())){bn.hidden=false;bn.addEventListener('click',()=>N.abrir())}}catch(e){}
 $('#btnWA').addEventListener('click',()=>iaModal('whatsapp'));
 document.addEventListener('click',ev=>{if(ev.target.closest&&ev.target.closest('#gNow'))gcalSync(true)});
 $('#btnImport').addEventListener('click',importModal);
