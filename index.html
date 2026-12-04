@@ -7584,7 +7584,7 @@ function sdChart(pts){if(pts.length<2)return '<div style="font-size:12.5px;color
   const W=600,H=160,P=24;const vs=pts.map(p=>+p.peso);const mn=Math.min(...vs)-1,mxv=Math.max(...vs)+1;const x=i=>P+i*(W-2*P)/(pts.length-1),y=v=>H-P-(v-mn)/(mxv-mn)*(H-2*P);
   return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto"><polyline fill="none" stroke="var(--acc)" stroke-width="2.5" points="${pts.map((p,i)=>x(i)+','+y(+p.peso)).join(' ')}"/>${pts.map((p,i)=>`<circle cx="${x(i)}" cy="${y(+p.peso)}" r="3.5" fill="var(--acc)"><title>${fmt(p.data)}: ${p.peso} kg</title></circle>`).join('')}<text x="${P}" y="14" font-size="11" fill="currentColor" opacity=".6">${String(mxv-1).replace('.',',')} kg</text><text x="${P}" y="${H-6}" font-size="11" fill="currentColor" opacity=".6">${String(mn+1).replace('.',',')} kg</text></svg>`}
 function vWaspeed(){
-  const pc=NO_PC;
+  const pc=/Electron/.test(navigator.userAgent);
   const passo=(n,t,d)=>`<div style="display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line,#222)"><b style="min-width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#25D36622;color:#25D366">${n}</b><div><b>${t}</b><div style="opacity:.75;font-size:.92em">${d}</div></div></div>`;
   return `<section class="panel"><div class="ph"><h2>Envio de boletos · WASPEED</h2></div>
     <p style="opacity:.8;margin:0 0 14px">Programa do seu PC que lê os boletos do Cora, encontra o grupo de cada cliente e envia pelo WhatsApp Web automaticamente. Os dados ficam só no seu computador.</p>
