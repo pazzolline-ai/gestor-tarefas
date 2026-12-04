@@ -1,6 +1,9 @@
 // Gestor de Tarefas — programa para Windows.
 // Abre o sistema hospedado, então toda melhoria publicada chega sozinha.
-const { app, BrowserWindow, shell, Menu, Tray, nativeImage } = require('electron');
+const { app, BrowserWindow, shell, Menu, Tray, nativeImage, dialog } = require('electron');
+const fs = require('fs');
+const http = require('http');
+const { spawn } = require('child_process');
 const path = require('path');
 const URL_SISTEMA = 'https://pazzolline-ai.github.io/gestor-tarefas/';
 const HOST = new URL(URL_SISTEMA).host;
@@ -20,7 +23,7 @@ function criar() {
   Menu.setApplicationMenu(null);
   win.loadURL(URL_SISTEMA);
   // Links externos (WhatsApp, mapas, e-mail) abrem no navegador padrão
-  win.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\/web\.whatsapp\.com/.test(url)) { abrirWhats(); return { action: 'deny' }; } if (/^https:\/\/navegador\.painel\//.test(url)) { let u = ''; try { u = new URL(url).searchParams.get('u') || ''; } catch (_) {} abrirNavegador(u); return { action: 'deny' }; } if (/^(https?:|mailto:|webcal:)/.test(url)) shell.openExternal(url); return { action: 'deny' }; });
+  win.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\/web\.whatsapp\.com/.test(url)) { abrirWhats(); return { action: 'deny' }; } if (/^https:\/\/waspeed\.painel\//.test(url)) { abrirWaspeed(); return { action: 'deny' }; } if (/^https:\/\/navegador\.painel\//.test(url)) { let u = ''; try { u = new URL(url).searchParams.get('u') || ''; } catch (_) {} abrirNavegador(u); return { action: 'deny' }; } if (/^(https?:|mailto:|webcal:)/.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   win.webContents.on('will-navigate', (e, url) => {
     try { const h = new URL(url).host; if (h && h !== HOST) { e.preventDefault(); if (/^(https?:|mailto:|webcal:)/.test(url)) shell.openExternal(url); } } catch (_) {}
   });
@@ -103,6 +106,7 @@ function criarBandeja() {
     { label: 'Abrir', click: mostrar },
     { label: 'WhatsApp', click: abrirWhats },
     { label: 'Navegador', click: () => abrirNavegador('') },
+    { label: 'Envio de boletos (WASPEED)', click: abrirWaspeed },
     { label: 'Iniciar junto com o Windows', type: 'checkbox', checked: app.getLoginItemSettings().openAtLogin,
       click: (it) => app.setLoginItemSettings({ openAtLogin: it.checked, args: ['--oculto'] }) },
     { type: 'separator' },
@@ -115,5 +119,58 @@ app.whenReady().then(() => {
   criar(); criarBandeja();
   if (process.argv.includes('--oculto')) win.hide();
 });
-app.on('before-quit', () => { saindo = true; });
+app.on('before-quit', () => { saindo = true; try { if (wsProc && !wsProc.killed) wsProc.kill(); } catch (_) {} });
 app.on('window-all-closed', () => {});
+
+// ---------- WASPEED Boletos (envio de boletos pelo WhatsApp, roda no próprio PC) ----------
+const WS_URL = 'http://127.0.0.1:8601';
+let wsWin = null, wsProc = null;
+const wsCfg = () => path.join(app.getPath('userData'), 'waspeed.json');
+const wsValida = (p) => !!p && fs.existsSync(path.join(p, 'app.py')) && fs.existsSync(path.join(p, '.venv', 'Scripts', 'python.exe'));
+function wsSalvar(p) { try { fs.writeFileSync(wsCfg(), JSON.stringify({ pasta: p })); } catch (_) {} }
+function wsPasta() {
+  try { const p = JSON.parse(fs.readFileSync(wsCfg(), 'utf8')).pasta; if (wsValida(p)) return p; } catch (_) {}
+  const dl = path.join(app.getPath('home'), 'Downloads');
+  let cands = [];
+  try { cands = fs.readdirSync(dl).filter((n) => /^WASPEED/i.test(n)).map((n) => path.join(dl, n, 'waspeed_boletos')); } catch (_) {}
+  const temDados = (p) => (fs.existsSync(path.join(p, 'dados', 'waspeed.db')) ? 1 : 0);
+  cands = cands.filter(wsValida).sort((a, b) => temDados(b) - temDados(a));
+  if (cands[0]) { wsSalvar(cands[0]); return cands[0]; }
+  const r = dialog.showOpenDialogSync(win, { title: 'Onde está o WASPEED? Escolha a pasta que tem o INICIAR.bat', properties: ['openDirectory'] });
+  if (r && r[0]) {
+    const p = fs.existsSync(path.join(r[0], 'waspeed_boletos', 'app.py')) ? path.join(r[0], 'waspeed_boletos') : r[0];
+    if (wsValida(p)) { wsSalvar(p); return p; }
+    dialog.showMessageBoxSync(win, { type: 'warning', message: 'Não encontrei o WASPEED instalado nessa pasta.', detail: 'Escolha a pasta que tem o INICIAR.bat e rode o INSTALAR.bat dele uma vez.' });
+  }
+  return null;
+}
+function wsNoAr() {
+  return new Promise((ok) => {
+    const r = http.get(WS_URL + '/_stcore/health', (res) => { res.resume(); ok(res.statusCode === 200); });
+    r.on('error', () => ok(false)); r.setTimeout(1500, () => { r.destroy(); ok(false); });
+  });
+}
+function wsJanela() {
+  if (wsWin && !wsWin.isDestroyed()) { if (wsWin.isMinimized()) wsWin.restore(); wsWin.show(); wsWin.focus(); return wsWin; }
+  wsWin = new BrowserWindow({ width: 1300, height: 880, title: 'WASPEED Boletos', backgroundColor: '#0b0d0e', autoHideMenuBar: true,
+    icon: path.join(__dirname, 'build', 'icon.png'), webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true } });
+  wsWin.webContents.setWindowOpenHandler(({ url }) => { if (/^(https?:|mailto:)/.test(url)) shell.openExternal(url); return { action: 'deny' }; });
+  wsWin.on('closed', () => { wsWin = null; });
+  return wsWin;
+}
+async function abrirWaspeed() {
+  const w = wsJanela();
+  if (await wsNoAr()) { w.loadURL(WS_URL); return; }
+  const pasta = wsPasta();
+  if (!pasta) { w.close(); return; }
+  w.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent('<body style="background:#0b0d0e;color:#e6ebe8;font-family:Segoe UI,sans-serif;display:grid;place-items:center;height:95vh"><div style="text-align:center"><h2>WASPEED <span style="color:#2ecc8f">BOLETOS</span></h2><p>Abrindo… (pode levar alguns segundos)</p></div></body>'));
+  try {
+    wsProc = spawn(path.join(pasta, '.venv', 'Scripts', 'python.exe'), ['-m', 'streamlit', 'run', 'app.py'], { cwd: pasta, windowsHide: true, stdio: 'ignore' });
+    wsProc.on('exit', () => { wsProc = null; });
+  } catch (e) { dialog.showMessageBoxSync(win, { type: 'error', message: 'Não consegui abrir o WASPEED.', detail: String(e) }); return; }
+  for (let i = 0; i < 60; i++) {
+    await new Promise((r) => setTimeout(r, 1000));
+    if (await wsNoAr()) { if (wsWin && !wsWin.isDestroyed()) wsWin.loadURL(WS_URL); return; }
+  }
+  dialog.showMessageBoxSync(win, { type: 'warning', message: 'O WASPEED demorou para abrir.', detail: 'Abra pelo INICIAR.bat da pasta do WASPEED para ver a mensagem de erro.' });
+}
