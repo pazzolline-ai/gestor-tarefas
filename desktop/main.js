@@ -106,7 +106,7 @@ function criarBandeja() {
     { label: 'Abrir', click: mostrar },
     { label: 'WhatsApp', click: abrirWhats },
     { label: 'Navegador', click: () => abrirNavegador('') },
-    { label: 'Envio de boletos (WASPEED)', click: abrirWaspeed },
+    ...(URL_SISTEMA.includes('/controle/') ? [{ label: 'Envio de boletos (WASPEED)', click: abrirWaspeed }] : []),
     { label: 'Iniciar junto com o Windows', type: 'checkbox', checked: app.getLoginItemSettings().openAtLogin,
       click: (it) => app.setLoginItemSettings({ openAtLogin: it.checked, args: ['--oculto'] }) },
     { type: 'separator' },
