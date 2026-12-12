@@ -1648,6 +1648,7 @@ window.GTLock=(function(){
 #sbLogin .lg-msg.ok{color:var(--grn)}
 #sbLogin .lg-link{all:unset;cursor:pointer;font-size:12.5px;color:var(--acc);text-align:center}
 #sbLogin .lg-sub{font-size:12.5px;color:var(--mut);line-height:1.5}
+.as-motor{font-weight:600;border:1px solid var(--line)!important;border-radius:999px!important;padding:0 10px!important;white-space:nowrap}.as-motor[data-m=muse]{color:#fff!important;background:linear-gradient(135deg,#0866ff,#a033ff)!important;border-color:transparent!important}
 /* ---------- Login novo (12/12/2026): painel azul líquido + esferas ---------- */
 #sbLogin{background:radial-gradient(900px 520px at 12% 0%,color-mix(in srgb,#2c4583 16%,var(--bg)),var(--bg) 70%);overflow:auto}
 #sbLogin .lg-card{position:relative;max-width:880px;min-height:540px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:0;overflow:hidden;border-radius:26px;box-shadow:0 40px 90px -30px rgba(12,22,60,.55),0 2px 6px rgba(12,22,60,.08)}
@@ -1993,7 +1994,8 @@ GT.sair=async()=>{try{localStorage.removeItem('gt.lock')}catch(e){}GT_SENHA.limp
 GT.trocarSenha=()=>{const ov=document.createElement('div');ov.id='sbLoginWrap';document.body.appendChild(ov);telaNovaSenha('Trocar minha senha','Escolha a nova senha.',()=>{const el=document.getElementById('sbLogin');if(el)el.remove();window.GT.toast&&GT.toast('Senha alterada')});
   const el=document.getElementById('sbLogin');const x=document.createElement('button');x.className='lg-link';x.textContent='Cancelar';x.onclick=()=>el.remove();(el.querySelector('.lg-fields')||el.querySelector('.lg-card')).appendChild(x)};
 GT.fn=async(acao,body)=>{const {data:{session}}=await sb.auth.getSession();const r=await fetch(SB_URL+'/functions/v1/usuarios',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+(session?session.access_token:'')},body:JSON.stringify(Object.assign({acao},body))});let j={};try{j=await r.json()}catch(e){}if(!r.ok||j.erro)throw new Error(j.erro||'Não foi possível concluir.');return j};
-GT.ia=async(messages,signal)=>{const {data:{session}}=await sb.auth.getSession();const r=await fetch(SB_URL+'/functions/v1/ia',{method:'POST',signal,headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+(session?session.access_token:'')},body:JSON.stringify({messages})});let j={};try{j=await r.json()}catch(e){}if(!r.ok||j.erro){const er=new Error(j.erro||'A IA não respondeu agora.');er.code=j.code;er.fromFn=true;throw er}return j};
+GT.motor=v=>{if(v){try{localStorage.setItem('gt.ia.motor',v)}catch(e){}return v}try{return localStorage.getItem('gt.ia.motor')==='muse'?'muse':'claude'}catch(e){return 'claude'}};
+GT.ia=async(messages,signal)=>{const {data:{session}}=await sb.auth.getSession();const r=await fetch(SB_URL+'/functions/v1/'+(GT.motor()==='muse'?'muse':'ia'),{method:'POST',signal,headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+(session?session.access_token:'')},body:JSON.stringify({messages})});let j={};try{j=await r.json()}catch(e){}if(!r.ok||j.erro){const er=new Error(j.erro||'A IA não respondeu agora.');er.code=j.code;er.fromFn=true;throw er}return j};
 GT.linkAgenda=async(novo)=>{const {data,error}=await sb.rpc('meu_link_agenda',{novo:!!novo});if(error)throw error;return SB_URL+'/functions/v1/agenda?t='+data};
 GT.recarregarMembros=carregarMembro;
 GT.senhaProv=()=>{const a='ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';let s='';const v=crypto.getRandomValues(new Uint32Array(10));v.forEach(n=>s+=a[n%a.length]);return s+'7'};
@@ -4968,6 +4970,7 @@ document.addEventListener('click',e=>{const pop=document.getElementById('agPop')
 
 /* ---------- Novidades (o que mudou em cada atualização) ---------- */
 const NOVIDADES=[
+ {id:'2026-12-12b',data:'12/12/2026',itens:['✦ Muse (IA da Meta) dentro do Gestor: no Assistente, toque no botão “Claude” para trocar para “Muse”. A escolha vale também para os outros recursos de IA do sistema.']},
  {id:'2026-12-12a',data:'12/12/2026',itens:['💧 Nova tela de entrada: painel azul com efeito líquido, esferas que acompanham o mouse e animação ao trocar para “Esqueci minha senha”. No celular o painel fica em cima.']},
  {id:'2026-12-04b',data:'04/12/2026',itens:['🔎 Financeiro › Pessoa Jurídica: campo de busca ao lado de “Mês atual” — filtra na hora a lista de clientes e os pagamentos atrasados por nome, razão social, CNPJ ou responsável (Esc limpa).']},
  {id:'2026-12-04a',data:'04/12/2026',itens:['📲 Celular: os downloads de atualização (app Android) agora abrem sempre no Google Chrome, mesmo que o navegador padrão seja o Brave.']},
@@ -6279,11 +6282,13 @@ function asPainel(){
   if($('#asPanel'))return;
   document.body.insertAdjacentHTML('beforeend',`<aside class="as-panel" id="asPanel" role="dialog" aria-label="Assistente" hidden>
     <div class="as-h"><span class="as-ic">${svg('spark')}</span><div style="flex:1;min-width:0"><b>Assistente</b><small id="asSub"></small></div>
-      <button class="btn ghost sm" id="asVoz" title="Respostas faladas" aria-label="Respostas faladas" aria-pressed="false">🔈</button><button class="btn ghost sm" id="asLimpar" title="Nova conversa">Limpar</button><button class="btn ghost sm" id="asFechar" aria-label="Fechar assistente">${svg('x',2.2)}</button></div>
+      <button class="btn ghost sm as-motor" id="asMotor" type="button" title="Trocar a IA (Claude ou Muse)"></button><button class="btn ghost sm" id="asVoz" title="Respostas faladas" aria-label="Respostas faladas" aria-pressed="false">🔈</button><button class="btn ghost sm" id="asLimpar" title="Nova conversa">Limpar</button><button class="btn ghost sm" id="asFechar" aria-label="Fechar assistente">${svg('x',2.2)}</button></div>
     <div class="as-body" id="asBody"></div>
     <form class="as-f" id="asForm"><textarea class="inp" id="asIn" rows="1" placeholder="Pergunte ou peça uma tarefa…" aria-label="Mensagem para o assistente"></textarea><button class="btn icon" id="asMic" type="button" aria-label="Falar" title="Falar (segure ou toque)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="btn pri icon" id="asSend" type="submit" aria-label="Enviar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
   </aside>`);
   $('#asFechar').addEventListener('click',asFechar);
+  const mt=$('#asMotor'),mtPinta=()=>{const m=window.GT&&GT.motor?GT.motor():'claude';mt.textContent=m==='muse'?'✦ Muse':'✳ Claude';mt.dataset.m=m;mt.setAttribute('aria-label','IA em uso: '+(m==='muse'?'Muse (Meta)':'Claude')+'. Toque para trocar');asSub()};
+  if(!(window.GT&&GT.ia))mt.hidden=true;mt.addEventListener('click',()=>{const n=GT.motor()==='muse'?'claude':'muse';GT.motor(n);mtPinta();toast(n==='muse'?'Agora quem responde é o Muse (Meta)':'Agora quem responde é o Claude')});mtPinta();
   vozInit();
   $('#asLimpar').addEventListener('click',()=>{if(AS.busy&&AS.ctl)AS.ctl.abort();AS.msgs=[];asRender()});
   const inp=$('#asIn');
@@ -6301,7 +6306,7 @@ function asPainel(){
     asRender();
   });
 }
-function asSub(){const s=$('#asSub');if(s)s.textContent=(WS==='pessoal'?'Espaço Lucas':'Escritório')+(WS==='pessoal'?(finLiberado()?' · financeiro liberado':' · financeiro bloqueado'):'')+' · Google Drive'}
+function asSub(){const s=$('#asSub');if(s)s.textContent=(window.GT&&GT.motor&&GT.ia&&!(window.claude&&window.claude.use)?(GT.motor()==='muse'?'Muse · ':'Claude · '):'')+(WS==='pessoal'?'Espaço Lucas':'Escritório')+(WS==='pessoal'?(finLiberado()?' · financeiro liberado':' · financeiro bloqueado'):'')+' · Google Drive'}
 function asRender(){
   const body=$('#asBody');if(!body)return;asSub();
   const vis=AS.msgs.map((m,i)=>[m,i]).filter(([m])=>!m.oculta);
