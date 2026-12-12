@@ -4970,6 +4970,7 @@ document.addEventListener('click',e=>{const pop=document.getElementById('agPop')
 
 /* ---------- Novidades (o que mudou em cada atualização) ---------- */
 const NOVIDADES=[
+ {id:'2026-12-12c',data:'12/12/2026',itens:['📱 Celular: o menu dos três pontinhos (⋯) agora abre inteiro dentro da tela, com rolagem e textos alinhados, em vez de sair cortado pela esquerda.']},
  {id:'2026-12-12b',data:'12/12/2026',itens:['✦ Muse (IA da Meta) dentro do Gestor: no Assistente, toque no botão “Claude” para trocar para “Muse”. A escolha vale também para os outros recursos de IA do sistema.']},
  {id:'2026-12-12a',data:'12/12/2026',itens:['💧 Nova tela de entrada: painel azul com efeito líquido, esferas que acompanham o mouse e animação ao trocar para “Esqueci minha senha”. No celular o painel fica em cima.']},
  {id:'2026-12-04b',data:'04/12/2026',itens:['🔎 Financeiro › Pessoa Jurídica: campo de busca ao lado de “Mês atual” — filtra na hora a lista de clientes e os pagamentos atrasados por nome, razão social, CNPJ ou responsável (Esc limpa).']},
@@ -8511,5 +8512,24 @@ h1,h2,h3,.top h1,.mh h3,.ph h2{font-family:var(--f-head)}
 .nav button:hover:not(.on){transform:translateX(2px)}
 .tlist tbody tr{transition:background-color .15s}
 @media (prefers-reduced-motion:reduce){.mo-in>*,.mo-in .tile,.mo-in .mod-card,.mo-in .panel,.mo-in .reminder,.mo-in .tlist tbody tr,.mo-in .row,.md,.ov,.toast,.content.enter{animation:none!important}.btn,.tile,.mod-card,.nav button,.mods button{transition:none!important;transform:none!important}}
+/* ===== Celular: menu "⋯" abre como folha dentro da tela (12/12/2026) ===== */
+@media (max-width:760px){
+  .top{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:var(--bg)!important}
+  .menu-wrap{position:static}
+  .menu{position:fixed!important;left:12px!important;right:12px!important;top:auto!important;bottom:calc(92px + env(safe-area-inset-bottom,0px))!important;min-width:0!important;width:auto!important;max-height:min(70vh,calc(100dvh - 190px));overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;z-index:70;border-radius:22px;padding:8px;box-shadow:0 24px 60px -12px rgba(0,0,0,.55),0 0 0 100vmax rgba(5,8,14,.45);animation:mnUp .16s ease-out}
+  .menu .btn{min-height:48px;padding:10px 12px;font-size:14px}
+  .menu .btn{height:auto!important}
+  .menu .btn .mi-sub{font-size:12px;white-space:normal;margin-top:2px}
+  .menu .btn>span{display:block!important;min-width:0;line-height:1.3}
+  .menu .btn svg{flex:none}
+}
+@keyframes mnUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (max-width:760px){
+  body{overflow-x:clip}
+  .as-h{gap:6px;padding:12px 10px 10px 12px}
+  .as-h .btn.sm{padding:0 8px;min-width:0;flex:none}
+  .as-h .as-motor{font-size:12px}
+  .as-h small{max-width:100%}
+}
 </style>
 </body></html>
