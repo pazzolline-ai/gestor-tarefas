@@ -1648,6 +1648,63 @@ window.GTLock=(function(){
 #sbLogin .lg-msg.ok{color:var(--grn)}
 #sbLogin .lg-link{all:unset;cursor:pointer;font-size:12.5px;color:var(--acc);text-align:center}
 #sbLogin .lg-sub{font-size:12.5px;color:var(--mut);line-height:1.5}
+/* ---------- Login novo (12/12/2026): painel azul líquido + esferas ---------- */
+#sbLogin{background:radial-gradient(900px 520px at 12% 0%,color-mix(in srgb,#2c4583 16%,var(--bg)),var(--bg) 70%);overflow:auto}
+#sbLogin .lg-card{position:relative;max-width:880px;min-height:540px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:0;overflow:hidden;border-radius:26px;box-shadow:0 40px 90px -30px rgba(12,22,60,.55),0 2px 6px rgba(12,22,60,.08)}
+#sbLogin .lg-card.in{animation:lgUp .8s cubic-bezier(.2,.85,.25,1) both}
+#sbLogin .lg-wave{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;display:block}
+#sbLogin .lg-wel,#sbLogin .lg-form{position:relative;z-index:1;padding:42px 42px;min-width:0}
+#sbLogin .lg-wel{color:#fff;display:flex;flex-direction:column;justify-content:space-between;gap:24px;transition:opacity .25s}
+#sbLogin .lg-form{display:flex;flex-direction:column;justify-content:center;gap:16px;transition:opacity .25s,transform .35s}
+#sbLogin .lg-card[data-lado=R] .lg-wel{order:2}
+#sbLogin .lg-card.troca .lg-wel,#sbLogin .lg-card.troca .lg-form{opacity:0}
+#sbLogin .lg-card.troca .lg-form{transform:scale(.97)}
+#sbLogin .lg-wel .lg-top{margin:0;position:relative;z-index:2}
+#sbLogin .lg-wel .lg-top b{color:#fff}#sbLogin .lg-wel .lg-top span{color:rgba(255,255,255,.72)}
+#sbLogin .lg-wel .lg-ic{background:rgba(255,255,255,.16);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25);backdrop-filter:blur(6px)}
+#sbLogin .lg-wtx{position:relative;z-index:2}
+#sbLogin .lg-wtx h2{margin:0 0 8px;font-family:"Inter Tight","Inter",system-ui,sans-serif;font-weight:700;font-size:30px;line-height:1.1;letter-spacing:-.02em}
+#sbLogin .lg-wtx p{margin:0;font-size:14px;line-height:1.55;color:rgba(255,255,255,.8);max-width:300px}
+#sbLogin .lg-h{margin:0 0 2px;font-family:"Inter Tight","Inter",system-ui,sans-serif;font-weight:700;font-size:24px;line-height:1.2;letter-spacing:-.01em;color:var(--fg)}
+#sbLogin .lg-h:empty{display:none}
+#sbLogin .lg-fields{display:flex;flex-direction:column;gap:14px}
+#sbLogin label{font-size:12px;font-weight:600;color:var(--mut);gap:6px}
+#sbLogin .inp{box-sizing:border-box;width:100%;height:46px;border-radius:12px;padding:0 14px;font-size:15px;transition:border-color .2s,box-shadow .2s}
+#sbLogin .inp:focus{outline:0;border-color:#3d63c6;box-shadow:0 0 0 4px color-mix(in srgb,#3d63c6 22%,transparent)}
+#sbLogin .pw-w .inp{padding-right:44px}
+#sbLogin .btn{height:46px;border-radius:12px;font-weight:600;font-size:15px}
+#sbLogin .btn.pri{position:relative;background:linear-gradient(135deg,#3d63c6,#22387a);border:0;color:#fff;box-shadow:0 12px 26px -12px #2c4583;transition:transform .15s,box-shadow .2s}
+#sbLogin .btn.pri:hover{transform:translateY(-1px);box-shadow:0 16px 30px -12px #2c4583}
+#sbLogin .btn.pri:active{transform:translateY(1px)}
+#sbLogin .btn.ld{color:transparent;pointer-events:none}
+#sbLogin .btn.ld::after{content:"";position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border:2px solid #fff;border-right-color:transparent;border-radius:50%;animation:lgSp .7s linear infinite}
+#sbLogin .lg-card.shk .lg-form{animation:lgShk .42s}
+#sbLogin .lg-link{font-weight:500}
+#sbLogin .lg-orbs{position:absolute;inset:0;pointer-events:none;z-index:1}
+#sbLogin .lg-orbs i{position:absolute;display:block;transform:translate3d(calc(var(--px,0)*var(--d)),calc(var(--py,0)*var(--d)),0);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+#sbLogin .lg-orbs b{display:block;width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0,#c3d4ff 9%,#6f92ea 34%,#2e4ea8 64%,#152860 100%);box-shadow:inset -10px -14px 26px rgba(6,14,48,.45),0 22px 40px -14px rgba(5,12,40,.7);animation:lgPop .7s cubic-bezier(.3,1.6,.5,1) both,lgFlt 6s ease-in-out infinite;animation-delay:var(--dl),calc(var(--dl) + .7s)}
+#sbLogin .lg-orbs i:nth-child(1){width:128px;height:128px;top:34px;right:26px;--d:16px;--dl:.35s}
+#sbLogin .lg-orbs i:nth-child(2){width:72px;height:72px;top:46%;left:38px;--d:30px;--dl:.5s}
+#sbLogin .lg-orbs i:nth-child(3){width:42px;height:42px;top:30%;left:48%;--d:46px;--dl:.62s}
+#sbLogin .lg-orbs i:nth-child(2) b{animation-duration:.7s,7.5s}#sbLogin .lg-orbs i:nth-child(3) b{animation-duration:.7s,5s}
+#sbLogin .lg-card.sai .lg-orbs b{animation:none;transform:scale(0);transition:transform .3s ease-in}
+@keyframes lgUp{from{opacity:0;transform:translateY(34px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes lgPop{from{transform:scale(0)}to{transform:scale(1)}}
+@keyframes lgFlt{0%,100%{translate:0 0}50%{translate:0 -12px}}
+@keyframes lgSp{to{transform:rotate(360deg)}}
+@keyframes lgShk{0%,100%{transform:none}20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+@media (max-width:680px){
+ #sbLogin{padding:14px;align-items:flex-start}
+ #sbLogin .lg-card{grid-template-columns:1fr;min-height:0;border-radius:22px;margin:auto 0}
+ #sbLogin .lg-card[data-lado=R] .lg-wel{order:0}
+ #sbLogin .lg-wel{min-height:210px;padding:24px 24px 40px}
+ #sbLogin .lg-form{padding:22px 22px 28px}
+ #sbLogin .lg-wtx h2{font-size:25px}
+ #sbLogin .lg-orbs i:nth-child(1){width:92px;height:92px;top:22px;right:18px}
+ #sbLogin .lg-orbs i:nth-child(2){width:40px;height:40px;top:118px;left:auto;right:116px}
+ #sbLogin .lg-orbs i:nth-child(3){display:none}
+}
+@media (prefers-reduced-motion:reduce){#sbLogin .lg-card.in,#sbLogin .lg-orbs b,#sbLogin .lg-card.shk .lg-form{animation:none!important}}
 #gtFaixa{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:150;display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:calc(100% - 24px);background:var(--panel);border:1px solid var(--acc);border-radius:12px;box-shadow:var(--shadow);padding:10px 14px;font-size:13px}
 #bomDia .bd-k{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#bomDia .bd-k div{border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}#bomDia .bd-k b{display:block;font-size:22px;font-family:var(--f-mono)}#bomDia .bd-k span{font-size:11.5px;color:var(--mut)}
 .ck-it{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px dashed var(--line)}.ck-it.ok span{text-decoration:line-through;color:var(--dim)}.ck-bar{height:5px;border-radius:3px;background:var(--line);overflow:hidden}.ck-bar i{display:block;height:100%;background:var(--grn)}
@@ -1673,9 +1730,50 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 
 /* ---------- Tela de login ---------- */
 function marcaSalva(){try{return JSON.parse(localStorage.getItem('gt.marca')||'{}')||{}}catch(e){return {}}}
-function tela(html){let el=document.getElementById('sbLogin');if(!el){el=document.createElement('div');el.id='sbLogin';document.body.appendChild(el)}
+function tela(html,o){o=o||{};let el=document.getElementById('sbLogin'),novo=false;if(!el){el=document.createElement('div');el.id='sbLogin';document.body.appendChild(el);novo=true}
   const mk=marcaSalva();const ic=mk.app_logo?`<img src="${esc(mk.app_logo)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">`:'LR';
-  el.innerHTML=`<div class="lg-card"><div class="lg-top"><div class="lg-ic" style="overflow:hidden">${ic}</div><div><b>${esc(mk.app_nome||'Gestor de Tarefas')}</b><span>${esc(mk.app_sub||'Londe & Rodrigues')}</span></div></div>${html}</div>`;olhos(el);return el}
+  const ja=el.querySelector('.lg-card');
+  el.innerHTML=`<div class="lg-card${novo||!ja?' in':''}" data-lado="L"><svg class="lg-wave" aria-hidden="true"><defs><linearGradient id="lgGr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4069cf"/><stop offset=".55" stop-color="#2c4583"/><stop offset="1" stop-color="#18295f"/></linearGradient></defs><path fill="url(#lgGr)"/></svg>
+  <div class="lg-wel"><div class="lg-orbs" aria-hidden="true"><i><b></b></i><i><b></b></i><i><b></b></i></div>
+   <div class="lg-top"><div class="lg-ic" style="overflow:hidden">${ic}</div><div><b>${esc(mk.app_nome||'Gestor de Tarefas')}</b><span>${esc(mk.app_sub||'Londe & Rodrigues')}</span></div></div>
+   <div class="lg-wtx"><h2>${esc(o.wt||'Bem-vindo de volta')}</h2><p>${esc(o.wp||'Entre para ver as tarefas e os prazos do escritório.')}</p></div></div>
+  <div class="lg-form"><h3 class="lg-h">${esc(o.h||'')}</h3><div class="lg-fields">${html}</div></div></div>`;
+  olhos(el);LGW.liga(el.querySelector('.lg-card'),novo||!ja);return el}
+/* Onda líquida da tela de login: desenha a borda do painel azul e faz ele atravessar o cartão */
+const LGW=(()=>{let card=null,raf=0,st={a:-.1,b:.46,amp:0},anim=null,t0=performance.now();
+  const calmo=()=>matchMedia('(prefers-reduced-motion:reduce)').matches,mob=()=>matchMedia('(max-width:680px)').matches;
+  const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+  function borda(card,W,H,f,dir,t,amp){const pts=[],N=40;for(let i=0;i<=N;i++){const y=H*i/N,u=i/N;
+    const curva=34*Math.sin(u*Math.PI)*dir;const onda=amp*(Math.sin(u*Math.PI*2.3+t*5.2)+.55*Math.sin(u*Math.PI*5.1-t*3.7))*Math.sin(u*Math.PI*.9+.2);
+    const idle=5*Math.sin(u*Math.PI*1.7+t*1.1);pts.push([f*W+curva+onda+idle,y])}return pts}
+  function desenha(){if(!card||!card.isConnected){card=null;cancelAnimationFrame(raf);raf=0;return}
+    const svg=card.querySelector('.lg-wave'),path=svg&&svg.querySelector('path');if(!path)return;const W=card.clientWidth,H=card.clientHeight;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+    const t=(performance.now()-t0)/1000;let d='';
+    if(mob()){const wel=card.querySelector('.lg-wel'),h=wel?wel.offsetHeight:200,N=36;d=`M0 -2 L${W} -2 `;
+      for(let i=N;i>=0;i--){const u=i/N,x=W*u;const y=h-14+16*Math.sin(u*Math.PI)+st.amp*.6*Math.sin(u*Math.PI*3+t*5)+4*Math.sin(u*Math.PI*2+t*1.2);d+=`L${x.toFixed(1)} ${y.toFixed(1)} `}d+='Z'}
+    else{const R=st.b>1.02?[[W+60,0],[W+60,H]]:borda(card,W,H,st.b,1,t,st.amp),L=st.a<-.02?[[-60,H],[-60,0]]:borda(card,W,H,st.a,-1,t+1.3,st.amp).reverse();
+      const cy=(y,i,n)=>i===0?(y<1?-2:H+2):i===n-1?(y<1?-2:H+2):y;
+      R.forEach(([x,y],i)=>{d+=(i?'L':'M')+x.toFixed(1)+' '+cy(y,i,R.length).toFixed(1)+' '});L.forEach(([x,y],i)=>{d+='L'+x.toFixed(1)+' '+cy(y,i,L.length).toFixed(1)+' '});d+='Z'}
+    path.setAttribute('d',d);
+    if(anim){const p=Math.min(1,(performance.now()-anim.ini)/anim.dur);anim.passo(p);if(p>=1){const f=anim.fim;anim=null;f&&f()}}
+    raf=document.hidden||calmo()&&!anim?0:requestAnimationFrame(desenha)}
+  function roda(){if(!raf)raf=requestAnimationFrame(desenha)}
+  function animar(dur,passo,fim){if(calmo()){passo(1);fim&&fim();desenha();return}anim={ini:performance.now(),dur,passo,fim};roda()}
+  function liga(c,entrada){card=c;const lado=c.dataset.lado;st=lado==='R'?{a:.54,b:1.1,amp:0}:{a:-.1,b:.46,amp:0};
+    if(entrada&&!mob()){st.b=-.05;animar(900,p=>{const e=ease(p);st.b=-.05+.51*e;st.amp=46*Math.sin(p*Math.PI)},null)}
+    if(!c.dataset.px){c.dataset.px='1';c.addEventListener('pointermove',ev=>{const r=c.getBoundingClientRect();c.style.setProperty('--px',((ev.clientX-r.left)/r.width*2-1).toFixed(3));c.style.setProperty('--py',((ev.clientY-r.top)/r.height*2-1).toFixed(3))});c.addEventListener('pointerleave',()=>{c.style.setProperty('--px',0);c.style.setProperty('--py',0)})}
+    desenha();roda()}
+  function troca(meio){if(!card)return meio();const c=card,paraR=c.dataset.lado!=='R';c.classList.add('sai');
+    if(mob()){c.classList.add('troca');animar(700,p=>{st.amp=26*Math.sin(p*Math.PI)},null);setTimeout(()=>{meio();c.classList.remove('troca','sai')},260);return}
+    let trocou=false;c.classList.add('troca');
+    animar(1100,p=>{const e1=ease(Math.min(1,p/.55)),e2=ease(Math.max(0,(p-.45)/.55));st.amp=64*Math.sin(p*Math.PI)*(1+.3*Math.sin(p*9));
+      if(paraR){st.b=.46+.64*e1;st.a=-.1+.64*e2}else{st.a=.54-.64*e1;st.b=1.1-.64*e2}
+      if(!trocou&&p>=.5){trocou=true;c.dataset.lado=paraR?'R':'L';meio();c.classList.remove('troca');setTimeout(()=>c.classList.remove('sai'),150)}},()=>{st.amp=0});}
+  window.addEventListener('resize',()=>{if(card)desenha()});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&card)roda()});
+  return{liga,troca}})();
+function lgTroca(html,o,bind){const el=document.getElementById('sbLogin');if(!el)return;LGW.troca(()=>{const c=el.querySelector('.lg-card');if(!c)return;
+  c.querySelector('.lg-fields').innerHTML=html;c.querySelector('.lg-h').textContent=o.h||'';c.querySelector('.lg-wtx h2').textContent=o.wt||'';c.querySelector('.lg-wtx p').textContent=o.wp||'';
+  olhos(el);bind&&bind();const i=c.querySelector('.lg-fields input');if(i)setTimeout(()=>i.focus(),60)})}
 const OLHO='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',OLHO_X='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6C3.9 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
 function olhos(root){root.querySelectorAll('input[type=password]').forEach(i=>{if(i.dataset.olho)return;i.dataset.olho='1';const w=document.createElement('span');w.className='pw-w';i.parentNode.insertBefore(w,i);w.appendChild(i);
   const b=document.createElement('button');b.type='button';b.className='pw-eye';b.setAttribute('aria-label','Mostrar senha');b.innerHTML=OLHO;w.appendChild(b);
@@ -1687,26 +1785,39 @@ function aplicarMarca(){const o=GT.org||{};const n=o.app_nome||'Gestor de Tarefa
   const ic=document.querySelector('link[rel=icon]');if(ic)ic.href=o.app_logo||'icon-192.png'}
 GT.aplicarMarca=aplicarMarca;
 GT.gestor=()=>!!(GT.membro&&GT.membro.ativo&&(GT.membro.dono||GT.membro.papel==='gestor'||GT.membro.papel==='diretoria'));
-function msg(t,boa){const m=document.querySelector('#sbLogin .lg-msg');if(m){m.textContent=t||'';m.classList.toggle('ok',!!boa)}}
+function msg(t,boa){const m=document.querySelector('#sbLogin .lg-msg');if(m){m.textContent=t||'';m.classList.toggle('ok',!!boa)}
+  const c=document.querySelector('#sbLogin .lg-card');if(!c)return;const b=c.querySelector('.lg-fields .btn.pri');if(b)b.classList.toggle('ld',!!(boa&&/…$/.test(t||'')));
+  if(t&&!boa){c.classList.remove('shk');void c.offsetWidth;c.classList.add('shk')}}
 function traduz(e){const m=(e&&e.message)||String(e||'');if(/Invalid login/i.test(m))return 'E-mail ou senha incorretos.';if(/Email not confirmed/i.test(m))return 'E-mail ainda não confirmado.';if(/banned|User is banned/i.test(m))return 'Seu acesso foi desativado. Fale com a diretoria.';if(/network|fetch/i.test(m))return 'Sem conexão com a internet.';if(/should be different/i.test(m))return 'A nova senha precisa ser diferente da atual.';if(/at least|weak/i.test(m))return 'Senha fraca: use pelo menos 8 caracteres, com letras e números.';return m}
 function telaLogin(){
-  const el=tela(`<label>E-mail<input class="inp" id="lgE" type="email" autocomplete="username" required></label>
+  const F=`<label>E-mail<input class="inp" id="lgE" type="email" autocomplete="username" required></label>
   <label>Senha<input class="inp" id="lgS" type="password" autocomplete="current-password" required></label>
   <div class="lg-msg" role="alert"></div>
   <button class="btn pri" id="lgGo">Entrar</button>
-  <button class="lg-link" id="lgEsq" type="button">Esqueci minha senha</button>`);
-  const go=async()=>{const e=el.querySelector('#lgE').value.trim(),s=el.querySelector('#lgS').value;if(!e||!s){msg('Preencha e-mail e senha.');return}
+  <button class="lg-link" id="lgEsq" type="button">Esqueci minha senha</button>`;
+  const R=`<div class="lg-sub">Digite o e-mail que você usa no sistema. Vamos mandar um link para criar uma senha nova.</div>
+  <label>E-mail<input class="inp" id="rsE" type="email" autocomplete="username" required></label>
+  <div class="lg-msg" role="alert"></div>
+  <button class="btn pri" id="rsGo">Enviar link</button>
+  <button class="lg-link" id="rsVolta" type="button">Voltar para entrar</button>`;
+  const W1={h:'Entrar',wt:'Bem-vindo de volta',wp:'Entre para ver as tarefas e os prazos do escritório.'},W2={h:'Recuperar senha',wt:'Esqueceu a senha?',wp:'Sem problema. Em poucos minutos você cria uma nova pelo link no e-mail.'};
+  const el=tela(F,W1);
+  const bindL=()=>{const go=async()=>{const e=el.querySelector('#lgE').value.trim(),s=el.querySelector('#lgS').value;if(!e||!s){msg('Preencha e-mail e senha.');return}
     msg('Entrando…',true);const {error}=await sb.auth.signInWithPassword({email:e,password:s});if(error){msg(traduz(error));return}liberar.login=true;await depoisLogin()};
-  el.querySelector('#lgGo').onclick=go;el.querySelectorAll('input').forEach(i=>i.addEventListener('keydown',ev=>{if(ev.key==='Enter')go()}));
-  el.querySelector('#lgEsq').onclick=async()=>{const e=el.querySelector('#lgE').value.trim();if(!e){msg('Digite seu e-mail acima e clique de novo em "Esqueci minha senha".');return}
+    el.querySelector('#lgGo').onclick=go;el.querySelectorAll('.lg-fields input').forEach(i=>i.addEventListener('keydown',ev=>{if(ev.key==='Enter')go()}));
+    el.querySelector('#lgEsq').onclick=()=>{const e=el.querySelector('#lgE').value.trim();lgTroca(R,W2,()=>{el.querySelector('#rsE').value=e;bindR()})}};
+  const bindR=()=>{const go=async()=>{const e=el.querySelector('#rsE').value.trim();if(!e){msg('Digite o seu e-mail.');return}msg('Enviando…',true);
     const {error}=await sb.auth.resetPasswordForEmail(e,{redirectTo:location.href.split('#')[0]});msg(error?traduz(error):'Enviamos um link para o seu e-mail. Abra e crie a nova senha.',!error)};
+    el.querySelector('#rsGo').onclick=go;el.querySelector('#rsE').addEventListener('keydown',ev=>{if(ev.key==='Enter')go()});
+    el.querySelector('#rsVolta').onclick=()=>{const e=el.querySelector('#rsE').value.trim();lgTroca(F,W1,()=>{el.querySelector('#lgE').value=e;bindL()})}};
+  bindL();
   setTimeout(()=>{const i=el.querySelector('#lgE');if(i)i.focus()},50);
 }
 function telaNovaSenha(titulo,texto,depois){
   const el=tela(`<div class="lg-sub"><b style="color:var(--fg)">${esc(titulo)}</b><br>${esc(texto)}</div>
   <label>Nova senha<input class="inp" id="ns1" type="password" autocomplete="new-password"></label>
   <label>Repita a nova senha<input class="inp" id="ns2" type="password" autocomplete="new-password"></label>
-  <div class="lg-msg" role="alert"></div><button class="btn pri" id="nsGo">Salvar senha</button>`);
+  <div class="lg-msg" role="alert"></div><button class="btn pri" id="nsGo">Salvar senha</button>`,{wt:'Quase lá',wp:'Use pelo menos 8 caracteres, com letras e números.'});
   el.querySelector('#nsGo').onclick=async()=>{const a=el.querySelector('#ns1').value,b=el.querySelector('#ns2').value;
     if(a.length<8){msg('Use pelo menos 8 caracteres.');return}if(a!==b){msg('As senhas não são iguais.');return}
     const {error}=await sb.auth.updateUser({password:a});if(error){msg(traduz(error));return}
@@ -1738,7 +1849,7 @@ let foraDesde=0;
 function travar(){if(!NO_PC||!GT.membro||document.getElementById('sbLogin'))return;GT.travado=true;
   const m=GT.membro;const el=tela(`<div class="lg-sub">Olá, <b style="color:var(--fg)">${esc((m.nome||'').split(' ')[0])}</b>! Digite sua senha para entrar.</div>
   <label>Senha<input class="inp" id="lkS" type="password" autocomplete="current-password"></label><div class="lg-msg" role="alert"></div>
-  <button class="btn pri" id="lkGo">Entrar</button><button class="lg-link" id="lkOut" type="button">Entrar com outro usuário</button>`);
+  <button class="btn pri" id="lkGo">Entrar</button><button class="lg-link" id="lkOut" type="button">Entrar com outro usuário</button>`,{h:'Desbloquear',wt:`Olá, ${(m.nome||'').split(' ')[0]||'tudo bem'}!`,wp:'O programa foi bloqueado por segurança enquanto você esteve fora.'});
   const go=async()=>{const s=el.querySelector('#lkS').value;if(!s){msg('Digite a senha.');return}msg('Conferindo…',true);
     const {error}=await sb.auth.signInWithPassword({email:m.email,password:s});if(error){msg(traduz(error));return}
     try{sessionStorage.setItem('gt.pc','1')}catch(e){}GT_SENHA.marcar('pc');GT.travado=false;el.remove();window.dispatchEvent(new Event('gt-liberado'))};
@@ -1880,7 +1991,7 @@ window.claude={async use(nome){await ready;
 /* ---------- Menu: usuários, senha, agenda, sair ---------- */
 GT.sair=async()=>{try{localStorage.removeItem('gt.lock')}catch(e){}GT_SENHA.limparTudo();try{await sb.auth.signOut()}catch(e){}location.reload()};
 GT.trocarSenha=()=>{const ov=document.createElement('div');ov.id='sbLoginWrap';document.body.appendChild(ov);telaNovaSenha('Trocar minha senha','Escolha a nova senha.',()=>{const el=document.getElementById('sbLogin');if(el)el.remove();window.GT.toast&&GT.toast('Senha alterada')});
-  const el=document.getElementById('sbLogin');const x=document.createElement('button');x.className='lg-link';x.textContent='Cancelar';x.onclick=()=>el.remove();el.querySelector('.lg-card').appendChild(x)};
+  const el=document.getElementById('sbLogin');const x=document.createElement('button');x.className='lg-link';x.textContent='Cancelar';x.onclick=()=>el.remove();(el.querySelector('.lg-fields')||el.querySelector('.lg-card')).appendChild(x)};
 GT.fn=async(acao,body)=>{const {data:{session}}=await sb.auth.getSession();const r=await fetch(SB_URL+'/functions/v1/usuarios',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+(session?session.access_token:'')},body:JSON.stringify(Object.assign({acao},body))});let j={};try{j=await r.json()}catch(e){}if(!r.ok||j.erro)throw new Error(j.erro||'Não foi possível concluir.');return j};
 GT.ia=async(messages,signal)=>{const {data:{session}}=await sb.auth.getSession();const r=await fetch(SB_URL+'/functions/v1/ia',{method:'POST',signal,headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+(session?session.access_token:'')},body:JSON.stringify({messages})});let j={};try{j=await r.json()}catch(e){}if(!r.ok||j.erro){const er=new Error(j.erro||'A IA não respondeu agora.');er.code=j.code;er.fromFn=true;throw er}return j};
 GT.linkAgenda=async(novo)=>{const {data,error}=await sb.rpc('meu_link_agenda',{novo:!!novo});if(error)throw error;return SB_URL+'/functions/v1/agenda?t='+data};
@@ -4857,6 +4968,7 @@ document.addEventListener('click',e=>{const pop=document.getElementById('agPop')
 
 /* ---------- Novidades (o que mudou em cada atualização) ---------- */
 const NOVIDADES=[
+ {id:'2026-12-12a',data:'12/12/2026',itens:['💧 Nova tela de entrada: painel azul com efeito líquido, esferas que acompanham o mouse e animação ao trocar para “Esqueci minha senha”. No celular o painel fica em cima.']},
  {id:'2026-12-04b',data:'04/12/2026',itens:['🔎 Financeiro › Pessoa Jurídica: campo de busca ao lado de “Mês atual” — filtra na hora a lista de clientes e os pagamentos atrasados por nome, razão social, CNPJ ou responsável (Esc limpa).']},
  {id:'2026-12-04a',data:'04/12/2026',itens:['📲 Celular: os downloads de atualização (app Android) agora abrem sempre no Google Chrome, mesmo que o navegador padrão seja o Brave.']},
  {id:'2026-12-03b',data:'03/12/2026',itens:['🚀 Painel Lucas › Envio de boletos: abre o WASPEED (envio automático dos boletos do Cora para os grupos de WhatsApp) numa janela própria. Precisa do programa Painel Lucas para Windows versão 1.6.1 ou mais nova.']},
