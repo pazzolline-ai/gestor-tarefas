@@ -1995,6 +1995,7 @@ GT.trocarSenha=()=>{const ov=document.createElement('div');ov.id='sbLoginWrap';d
   const el=document.getElementById('sbLogin');const x=document.createElement('button');x.className='lg-link';x.textContent='Cancelar';x.onclick=()=>el.remove();(el.querySelector('.lg-fields')||el.querySelector('.lg-card')).appendChild(x)};
 GT.fn=async(acao,body)=>{const {data:{session}}=await sb.auth.getSession();const r=await fetch(SB_URL+'/functions/v1/usuarios',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+(session?session.access_token:'')},body:JSON.stringify(Object.assign({acao},body))});let j={};try{j=await r.json()}catch(e){}if(!r.ok||j.erro)throw new Error(j.erro||'Não foi possível concluir.');return j};
 GT.motor=v=>{if(v){try{localStorage.setItem('gt.ia.motor',v)}catch(e){}return v}try{return localStorage.getItem('gt.ia.motor')==='muse'?'muse':'claude'}catch(e){return 'claude'}};
+GT.museLigado=async()=>{try{const {data:{session}}=await sb.auth.getSession();const r=await fetch(SB_URL+'/functions/v1/muse',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+(session?session.access_token:'')},body:JSON.stringify({ping:true})});const j=await r.json();return !!(r.ok&&j&&j.ligado)}catch(e){return false}};
 GT.ia=async(messages,signal)=>{const {data:{session}}=await sb.auth.getSession();const r=await fetch(SB_URL+'/functions/v1/'+(GT.motor()==='muse'?'muse':'ia'),{method:'POST',signal,headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+(session?session.access_token:'')},body:JSON.stringify({messages})});let j={};try{j=await r.json()}catch(e){}if(!r.ok||j.erro){const er=new Error(j.erro||'A IA não respondeu agora.');er.code=j.code;er.fromFn=true;throw er}return j};
 GT.linkAgenda=async(novo)=>{const {data,error}=await sb.rpc('meu_link_agenda',{novo:!!novo});if(error)throw error;return SB_URL+'/functions/v1/agenda?t='+data};
 GT.recarregarMembros=carregarMembro;
@@ -6289,7 +6290,7 @@ function asPainel(){
   </aside>`);
   $('#asFechar').addEventListener('click',asFechar);
   const mt=$('#asMotor'),mtPinta=()=>{const m=window.GT&&GT.motor?GT.motor():'claude';mt.textContent=m==='muse'?'✦ Muse':'✳ Claude';mt.dataset.m=m;mt.setAttribute('aria-label','IA em uso: '+(m==='muse'?'Muse (Meta)':'Claude')+'. Toque para trocar');asSub()};
-  if(!(window.GT&&GT.ia))mt.hidden=true;mt.addEventListener('click',()=>{const n=GT.motor()==='muse'?'claude':'muse';GT.motor(n);mtPinta();toast(n==='muse'?'Agora quem responde é o Muse (Meta)':'Agora quem responde é o Claude')});mtPinta();
+  if(!(window.GT&&GT.ia))mt.hidden=true;mt.addEventListener('click',async()=>{if(GT.motor()==='muse'){GT.motor('claude');mtPinta();toast('Agora quem responde é o Claude');return}mt.disabled=true;const ok=await GT.museLigado();mt.disabled=false;if(!ok){toast('Muse pronto no sistema, mas falta a chave da Meta. Continua no Claude.');return}GT.motor('muse');mtPinta();toast('Agora quem responde é o Muse (Meta)')});mtPinta();
   vozInit();
   $('#asLimpar').addEventListener('click',()=>{if(AS.busy&&AS.ctl)AS.ctl.abort();AS.msgs=[];asRender()});
   const inp=$('#asIn');
