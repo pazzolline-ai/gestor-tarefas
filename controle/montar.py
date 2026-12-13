@@ -59,6 +59,13 @@ for de, para, n in trocas:
         sys.exit(f'Controle: trecho do Gestor mudou ({c}x, esperado {n}): {de[:70]}')
     s = s.replace(de, para)
 
+# Movimento (animações de interface) — só no Painel Lucas
+mov = (raiz / 'controle' / 'movimento.js').read_text(encoding='utf-8')
+antes, sep, depois = s.rpartition('</body></html>')
+if not sep:
+    sys.exit('Controle: fim do </body> não encontrado')
+s = antes + '<script>' + mov + '</script>' + sep + depois
+
 saida = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else raiz / 'controle' / 'index.html')
 saida.parent.mkdir(parents=True, exist_ok=True)
 saida.write_text(s, encoding='utf-8')
