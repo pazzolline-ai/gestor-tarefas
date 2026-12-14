@@ -2231,7 +2231,7 @@ more:'<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="
 wa:'<path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 1c-1-.5-1.5-1-2-2l1-1-1-2z"/>'
 };
 const svg=(k,s)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
-const VIEWS=[['dashboard','Início','home'],['mural','Mural','mural'],['tarefas','Tarefas','task'],['cobrancas','Cobranças','bell'],['agenda','Agenda','cal'],['empresas','Empresas','bld'],['alvaras','Alvarás','shield'],['protocolos','Protocolos','rel'],['crm','CRM','chat'],['whats','WhatsApp','wa'],['prospec','Gerador de leads','search'],['propostas','Propostas','prop'],['simples','Calculadora do Simples','money'],['dasmei','Guias DAS-MEI','rel'],['irpf','Imposto de Renda','money'],['salmat','Salário-maternidade','shield'],['abertura','Abertura de empresa','bld'],['baixa','Baixa / Distrato','bld'],['equipe','Equipe','team'],['rendimento','Rendimento','perf'],['relatorios','Relatórios','rel'],['carga','Carga de trabalho','perf'],['reembolso','Reembolso','car'],['obrigacoes','Obrigações','cal'],['manual','Manual e sugestões','msg'],['painel','Painel da diretoria','perf'],['inadimp','Inadimplência','bell'],['contratos','Contratos','money'],['folha','Pró-labore e folha','money'],['notas','Emissão de NF','rel'],['saude','Dieta e treino','perf'],['financeiro','Financeiro','money'],['waspeed','Envio de boletos','wa']];
+const VIEWS=[['dashboard','Início','home'],['prioridades','Prioridades','spark'],['mural','Mural','mural'],['tarefas','Tarefas','task'],['cobrancas','Cobranças','bell'],['agenda','Agenda','cal'],['empresas','Empresas','bld'],['alvaras','Alvarás','shield'],['protocolos','Protocolos','rel'],['crm','CRM','chat'],['whats','WhatsApp','wa'],['prospec','Gerador de leads','search'],['propostas','Propostas','prop'],['simples','Calculadora do Simples','money'],['dasmei','Guias DAS-MEI','rel'],['irpf','Imposto de Renda','money'],['salmat','Salário-maternidade','shield'],['abertura','Abertura de empresa','bld'],['baixa','Baixa / Distrato','bld'],['equipe','Equipe','team'],['rendimento','Rendimento','perf'],['relatorios','Relatórios','rel'],['carga','Carga de trabalho','perf'],['reembolso','Reembolso','car'],['obrigacoes','Obrigações','cal'],['manual','Manual e sugestões','msg'],['painel','Painel da diretoria','perf'],['inadimp','Inadimplência','bell'],['contratos','Contratos','money'],['folha','Pró-labore e folha','money'],['notas','Emissão de NF','rel'],['saude','Dieta e treino','perf'],['financeiro','Financeiro','money'],['waspeed','Envio de boletos','wa']];
 const APP_PAINEL=false;
 
 /* ---------- Utilidades ---------- */
@@ -2607,6 +2607,14 @@ function versHtml(){if(lsGet('gt.vers.off.'+hoje(),false))return '';const v=VERS
 document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-vers-n],[data-vers-x]');if(!b)return;ev.preventDefault();ev.stopPropagation();
   if(b.hasAttribute('data-vers-n')){VERS_I=(VERS_I+1+Math.floor(Math.random()*(VERSICULOS.length-1)))%VERSICULOS.length}else{lsSet('gt.vers.off.'+hoje(),true);toast('Versículo escondido até amanhã')}
   const el=document.querySelector('.vers:not(.vers-bd)');if(el){const n=versHtml();if(n)el.outerHTML=n;else el.remove()}},true);
+function kpiGestao(){const h=hoje(),ab=tarefas().filter(t=>t.status!=='concluida');
+  const ativas=[...D.empresas.values()].filter(e=>!e.inativa).length;
+  const and=ab.filter(t=>t.status==='andamento').length,atr=ab.filter(t=>info(t).atraso>0).length;
+  const fis=ab.filter(t=>modDe(t)==='fiscal'&&t.prazo&&t.prazo>=h&&dias(h,t.prazo)<=7).length;
+  const st=(l,v,sub,attr,cor)=>`<button class="pd-st" ${attr}><small>${l}</small><b style="${cor?'color:'+cor:''}">${v}</b><em>${sub}</em></button>`;
+  let fin='';if(finVisivel()){const m=h.slice(0,7),ln=finLinhas(m),rec=ln.filter(x=>!x.pago).reduce((a,x)=>a+(+x.valor||0),0),pg=ln.filter(x=>x.pago).reduce((a,x)=>a+(+x.valor||0),0),at=finAtrasados(),va=at.reduce((a,x)=>a+(+x.valor||0),0);
+    fin=st('Honorários a receber',brlF(rec),'no mês · '+brlF(pg)+' já recebido','data-go="financeiro"')+st('Honorários atrasados',brlF(va),at.length?plural(new Set(at.map(x=>x.id)).size,'cliente','clientes')+' em atraso':'ninguém em atraso','data-go="'+(priVe('inadimp')?'inadimp':'financeiro')+'"',at.length?'var(--red)':'')}
+  return `<section class="kpi-row" aria-label="Indicadores de gestão">${st('Empresas ativas',ativas,plural(D.empresas.size-ativas,'inativa','inativas'),'data-go="empresas"')}${st('Em andamento',and,plural(atr,'tarefa atrasada','tarefas atrasadas'),'data-go-list="andamento"')}${st('Prazos fiscais',fis,'nos próximos 7 dias','data-pri-mod="fiscal"',fis?'var(--amb)':'')}${fin}</section>`}
 function vDashboard(){
   const all=tarefas(),h=hoje();
   const ab=all.filter(t=>t.status!=='concluida');
@@ -2628,16 +2636,15 @@ function vDashboard(){
   const dt=new Date();
   return `
   ${versHtml()}${dashTopo(all,ab,cHoje,cAtr,cAg,cConc)}
+  ${kpiGestao()}
   ${empNovasHtml()}
   ${mode==='local'?'<div class="banner">Modo local: os dados ficam salvos apenas neste navegador.</div>':''}
   ${mode==='db'&&!canWrite?'<div class="banner" style="background:var(--red-soft);border-color:color-mix(in srgb,var(--red) 40%,transparent);color:var(--fg)"><b>Seu acesso é só de visualização.</b> Você não consegue criar tarefas nem avisos. Fale com a diretoria.</div>':''}
-  ${WS==='pessoal'?(()=>{const a=finAtrasados(),hj=finLinhas(hoje().slice(0,7)).filter(x=>x.hoje);return a.length||hj.length?`<div class="reminder" style="${a.length?'background:var(--red-soft);border-color:color-mix(in srgb,var(--red) 40%,transparent)':''}">${svg('money')}<div style="flex:1;min-width:200px">${a.length?`<b style="color:var(--red)">${plural(a.length,'pagamento atrasado','pagamentos atrasados')}</b> · ${brlF(a.reduce((s,x)=>s+x.valor,0))}`:''}${a.length&&hj.length?' · ':''}${hj.length?`<b>${plural(hj.length,'vence','vencem')} hoje</b> · ${brlF(hj.reduce((s,x)=>s+x.valor,0))}`:''}</div><button class="btn sm" data-go="financeiro">Ver financeiro</button></div>`:''})():''}
+  ${WS==='pessoal'?(()=>{const hj=finLinhas(hoje().slice(0,7)).filter(x=>x.hoje);return hj.length?`<div class="reminder">${svg('money')}<div style="flex:1;min-width:200px"><b>${plural(hj.length,'honorário vence','honorários vencem')} hoje</b> · ${brlF(hj.reduce((s,x)=>s+x.valor,0))}</div><button class="btn sm" data-go="financeiro">Ver financeiro</button></div>`:''})():''}
   ${UI.mod?'':(()=>{const ts=[...D.tarefas.values()].filter(t=>!UI.resp||respHit(t,UI.resp));return `<div class="mod-strip">${MODS.map(([k,l,c])=>{const m=ts.filter(t=>modDe(t)===k&&t.status!=='concluida');const at=m.filter(t=>atrT(t,h)).length;return `<button class="mod-card" data-mod="${k}" style="--c:${c}"><span class="mc-l"><i></i>${l}</span><span class="mc-n">${m.length}<small>abertas</small></span><span class="mc-s ${at?'late':''}">${at?plural(at,'atrasada','atrasadas'):'Em dia'}</span></button>`}).join('')}</div>`})()}
   ${WS!=='pessoal'?(()=>{const e=equipeLista().find(p=>souEu(p.nome));const d=e&&rdDoc(e.nome);return e&&rdVeAlerta(e.nome,d)?`<div class="reminder" style="background:var(--red-soft);border-color:color-mix(in srgb,var(--red) 40%,transparent)">${svg('perf')}<div style="flex:1;min-width:200px"><b style="color:var(--red)">Seu rendimento precisa de atenção</b> · ${esc((d.motivos||[]).join(' · '))}</div><button class="btn sm" data-go="rendimento">Ver</button></div>`:''})():''}
   ${(()=>{const n=rdMeusAlertas();return n&&!equipeLista().some(p=>souEu(p.nome)&&rdVeAlerta(p.nome,rdDoc(p.nome)))?`<div class="reminder">${svg('perf')}<div style="flex:1;min-width:200px"><b>${plural(n,'pessoa precisa','pessoas precisam')} de feedback</b> sobre o rendimento</div><button class="btn sm" data-go="rendimento">Ver rendimento</button></div>`:''})()}
   ${WS!=='pessoal'?(()=>{const hj=aniversariantes().filter(p=>p.a.dias===0),nv=muralNovos(),fx=avisosLista().filter(a=>a.fixo).length;return (hj.length?`<div class="reminder bdr">${svg('bolo')}<div style="flex:1;min-width:200px"><b>Aniversário hoje:</b> ${hj.map(p=>esc(p.nome)).join(', ')} 🎉</div><button class="btn sm" data-festa>🎉 Comemorar</button><button class="btn sm" data-go="mural">Ver mural</button></div>`:'')+(nv||fx?`<div class="reminder">${svg('mural')}<div style="flex:1;min-width:200px">${nv?`<b>${plural(nv,'aviso novo','avisos novos')}</b> no mural`:''}${nv&&fx?' · ':''}${fx?plural(fx,'aviso fixado','avisos fixados'):''}</div><button class="btn sm" data-go="mural">Abrir mural</button></div>`:'')})():''}
-  ${(()=>{const n=rbPendN();return n?`<div class="reminder">${svg('car')}<div style="flex:1;min-width:200px"><b>${plural(n,'viagem','viagens')}</b> de reembolso de km esperando a sua aprovação</div><button class="btn sm" data-go="reembolso">Ver viagens</button></div>`:''})()}
-  ${lem.length?`<div class="reminder">${svg('chat')}<div style="flex:1;min-width:200px"><b>${plural(lem.length,'retorno de contato','retornos de contato')}</b> para hoje ou atrasado: ${lem.slice(0,3).map(l=>esc(l.e.fantasia||l.e.razao)).join(', ')}${lem.length>3?'…':''}</div><button class="btn sm" data-go="crm">Ver lembretes</button></div>`:''}
 
   ${graficos(all)}
   <div class="grid2">
@@ -2996,8 +3003,8 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 document.addEventListener('keydown',ev=>{if(ev.ctrlKey||ev.metaKey||ev.altKey)return;const a=document.activeElement;if(a&&(/INPUT|TEXTAREA|SELECT/.test(a.tagName)||a.isContentEditable))return;if($('#modalRoot')&&$('#modalRoot').innerHTML)return;
   const k=ev.key.toLowerCase();const go=v=>{UI.view=v;render();window.scrollTo(0,0)};
   if(k==='n'){ev.preventDefault();taskForm()}else if(k==='a'){ev.preventDefault();if(UI.view!=='tarefas')go('tarefas');setTimeout(()=>{const i=document.getElementById('qaIn');if(i)i.focus()},50)}
-  else if(k==='g'){UI._g=Date.now()}else if(UI._g&&Date.now()-UI._g<900){UI._g=0;const m={d:'dashboard',t:'tarefas',c:'cobrancas',e:'empresas',r:'relatorios',a:'agenda'}[k];if(m){ev.preventDefault();go(m)}}
-  else if(k==='?'){openModal(`${mh('Atalhos do teclado')}<div class="mb"><div class="kbd-l">${[['N','Nova tarefa (formulário)'],['A','Adicionar rápido'],['/  ou  Ctrl+K','Buscar'],['G depois D','Dashboard'],['G depois T','Tarefas'],['G depois C','Cobranças'],['G depois E','Empresas'],['G depois R','Relatórios'],['Esc','Fechar janela']].map(([a,b])=>`<div><kbd>${a}</kbd><span>${b}</span></div>`).join('')}</div><div class="sub" style="margin-top:12px">No adicionar rápido: <b>#empresa</b>, <b>@pessoa</b>, <b>hoje / amanhã / sexta / 15/11 / 3d</b> e <b>!urgente</b> ou <b>!alta</b>.</div></div>`)}});
+  else if(k==='g'){UI._g=Date.now()}else if(UI._g&&Date.now()-UI._g<900){UI._g=0;const m={d:'dashboard',p:'prioridades',t:'tarefas',c:'cobrancas',e:'empresas',r:'relatorios',a:'agenda'}[k];if(m){ev.preventDefault();go(m)}}
+  else if(k==='?'){openModal(`${mh('Atalhos do teclado')}<div class="mb"><div class="kbd-l">${[['N','Nova tarefa (formulário)'],['A','Adicionar rápido'],['/  ou  Ctrl+K','Buscar'],['G depois D','Início'],['G depois P','Central de prioridades'],['G depois T','Tarefas'],['G depois C','Cobranças'],['G depois E','Empresas'],['G depois R','Relatórios'],['Esc','Fechar janela']].map(([a,b])=>`<div><kbd>${a}</kbd><span>${b}</span></div>`).join('')}</div><div class="sub" style="margin-top:12px">No adicionar rápido: <b>#empresa</b>, <b>@pessoa</b>, <b>hoje / amanhã / sexta / 15/11 / 3d</b> e <b>!urgente</b> ou <b>!alta</b>.</div></div>`)}});
 function pessoaForm(id,cb,preNome){
   if(!podeCadastro()){toast('Só a diretoria pode cadastrar ou alterar pessoas da equipe.');return}
   const p=id?D.equipe.get(id):{nome:preNome||'',departamento:''};
@@ -3408,9 +3415,9 @@ document.addEventListener('click',function pedirNotif(){try{if('Notification' in
 function render(){document.documentElement.dataset.cad=podeCadastro()?'1':'0';
   if(mode==='loading')return;
   const n=cobrarList().filter(t=>!t._i.cobradoHoje).length;
-  const nFin=WS==='pessoal'?finAtrasados().length:0;const nRb=rbPendN();
+  const nFin=WS==='pessoal'?finAtrasados().length:0;const nRb=rbPendN();let nPri=0;try{nPri=priUrgentes()}catch(e){}
   const NGRP={dashboard:'Visão geral',tarefas:'Trabalho',empresas:'Clientes',abertura:'Societário',equipe:'Gestão'};
-  telasLigar();const navHtml=VIEWS.filter(([k])=>!telaOculta(k)&&(k!=='financeiro'||WS==='pessoal')&&(k!=='inadimp'||WS==='pessoal')&&(k!=='painel'||WS==='pessoal')&&(k!=='contratos'||WS==='pessoal')&&(k!=='reembolso'||WS!=='pessoal')&&(k!=='mural'||WS!=='pessoal')&&(k!=='chat'||(WS!=='pessoal'&&mode==='db'))&&(k!=='rendimento'||WS!=='pessoal')&&(k!=='carga'||(WS!=='pessoal'&&mode==='db'&&GT.gestor()))&&(k!=='obrigacoes'||(WS!=='pessoal'&&mode==='db'))&&(k!=='alvaras'||WS!=='pessoal')&&(k!=='protocolos'||WS!=='pessoal')&&(k!=='dasmei'||(WS!=='pessoal'&&mode==='db'))&&(k!=='irpf'||(WS!=='pessoal'&&mode==='db'))&&(k!=='salmat'||(WS!=='pessoal'&&mode==='db'))&&(k!=='abertura'||(WS!=='pessoal'&&mode==='db'))&&(k!=='baixa'||(WS!=='pessoal'&&mode==='db'))&&(k!=='folha'||WS==='pessoal')&&(k!=='prospec'||prSouLucas())&&(k!=='saude'||APP_PAINEL||WS==='pessoal')&&(k!=='notas'||APP_PAINEL||WS==='pessoal')&&(k!=='waspeed'||APP_PAINEL)).map(([k,l,ic])=>`${NGRP[k]?`<div class="nav-g">${NGRP[k]}</div>`:''}<button class="${(UI.view===k||(UI.view==='empresa'&&k==='empresas'))?'on':''}" data-go="${k}">${svg(ic)}<span>${l}</span>${k==='cobrancas'&&n?`<span class="ct">${n}</span>`:''}${k==='financeiro'&&WS==='pessoal'&&nFin?`<span class="ct">${nFin}</span>`:''}${k==='reembolso'&&nRb?`<span class="ct">${nRb}</span>`:''}${k==='chat'&&chatNaoLidas()?`<span class="ct">${chatNaoLidas()}</span>`:''}${k==='rendimento'&&rdMeusAlertas()?`<span class="ct">${rdMeusAlertas()}</span>`:''}${k==='alvaras'&&alvAlerta().length?`<span class="ct" style="background:var(--amb);color:#1a1200">${alvAlerta().length}</span>`:''}${k==='mural'&&muralNovos()?`<span class="ct" style="background:var(--acc);color:var(--acc-ink)">${muralNovos()}</span>`:''}</button>`).join('');
+  telasLigar();const navHtml=VIEWS.filter(([k])=>!telaOculta(k)&&(k!=='financeiro'||WS==='pessoal')&&(k!=='inadimp'||WS==='pessoal')&&(k!=='painel'||WS==='pessoal')&&(k!=='contratos'||WS==='pessoal')&&(k!=='reembolso'||WS!=='pessoal')&&(k!=='mural'||WS!=='pessoal')&&(k!=='chat'||(WS!=='pessoal'&&mode==='db'))&&(k!=='rendimento'||WS!=='pessoal')&&(k!=='carga'||(WS!=='pessoal'&&mode==='db'&&GT.gestor()))&&(k!=='obrigacoes'||(WS!=='pessoal'&&mode==='db'))&&(k!=='alvaras'||WS!=='pessoal')&&(k!=='protocolos'||WS!=='pessoal')&&(k!=='dasmei'||(WS!=='pessoal'&&mode==='db'))&&(k!=='irpf'||(WS!=='pessoal'&&mode==='db'))&&(k!=='salmat'||(WS!=='pessoal'&&mode==='db'))&&(k!=='abertura'||(WS!=='pessoal'&&mode==='db'))&&(k!=='baixa'||(WS!=='pessoal'&&mode==='db'))&&(k!=='folha'||WS==='pessoal')&&(k!=='prospec'||prSouLucas())&&(k!=='saude'||APP_PAINEL||WS==='pessoal')&&(k!=='notas'||APP_PAINEL||WS==='pessoal')&&(k!=='waspeed'||APP_PAINEL)).map(([k,l,ic])=>`${NGRP[k]?`<div class="nav-g">${NGRP[k]}</div>`:''}<button class="${(UI.view===k||(UI.view==='empresa'&&k==='empresas'))?'on':''}" data-go="${k}">${svg(ic)}<span>${l}</span>${k==='prioridades'&&nPri?`<span class="ct">${nPri}</span>`:''}${k==='cobrancas'&&n?`<span class="ct">${n}</span>`:''}${k==='financeiro'&&WS==='pessoal'&&nFin?`<span class="ct">${nFin}</span>`:''}${k==='reembolso'&&nRb?`<span class="ct">${nRb}</span>`:''}${k==='chat'&&chatNaoLidas()?`<span class="ct">${chatNaoLidas()}</span>`:''}${k==='rendimento'&&rdMeusAlertas()?`<span class="ct">${rdMeusAlertas()}</span>`:''}${k==='alvaras'&&alvAlerta().length?`<span class="ct" style="background:var(--amb);color:#1a1200">${alvAlerta().length}</span>`:''}${k==='mural'&&muralNovos()?`<span class="ct" style="background:var(--acc);color:var(--acc-ink)">${muralNovos()}</span>`:''}</button>`).join('');
   const navG=WS==='pessoal'?navHtml:navAgrupar(navHtml);$('#nav').innerHTML=navG;UI.navHtml=navG;$('#mobNav').innerHTML=mobNavHtml(navG);
   const d=new Date();
   $('#sideFoot').innerHTML=`${WS==='pessoal'?'<button class="btn sm" data-bloquear style="align-self:flex-start">Bloquear espaço Lucas</button>':''}<span id="gDot">${gDotTxt()}</span>${mode==='db'&&ME?`<div class="side-me">${aviHtml(ME_AV,meuNome(),'')}<span>${esc(meuNome())}</span></div>`:''}${onlineHtml()}<span>${mode==='db'?'Dados compartilhados':'Modo local'}</span>`;
@@ -3421,13 +3428,13 @@ function render(){document.documentElement.dataset.cad=podeCadastro()?'1':'0';
   $('#mods').hidden=WS!=='pessoal';$('#modFilter').innerHTML='<option value="">Todos os módulos</option>'+MODS.map(([k,l])=>`<option value="${k}" ${UI.mod===k?'selected':''}>${l}</option>`).join('');
   const rs=responsaveis();
   $('#respFilter').innerHTML='<option value="">Todos os responsáveis</option>'+rs.map(r=>`<option ${UI.resp===r?'selected':''}>${esc(r)}</option>`).join('');
-  const titles={dashboard:['Início',''],notas:['Emissão de NF','CPF, senha do gov.br e CNPJ de cada empresa, prontos para copiar'],saude:['Dieta e treino','Treinos, cardápio, água e evolução do peso'],dasmei:['Guias DAS-MEI','Controle manual das guias do mês dos clientes MEI'],irpf:['Imposto de Renda','Clientes de IRPF: CPF, senha do gov.br, quem indicou e situação da declaração'],salmat:['Salário-maternidade','Pedidos de salário-maternidade das clientes MEI: protocolo, situação e valor'],abertura:['Abertura de empresa','Aberturas em andamento: da viabilidade ao alvará, por etapa'],baixa:['Baixa / Distrato','Baixas e distratos em andamento: débitos, Junta, CNPJ e inscrições'],folha:['Pró-labore e folha','Recibos de pró-labore dos sócios e de colaboradores, por mês, com INSS, IRRF e FGTS'],inadimp:['Inadimplência','Clientes com honorários em aberto · régua de cobrança por atraso'],painel:['Painel da diretoria','Visão geral do mês: honorários, inadimplência, carteira, MEIs no teto e aniversários'],contratos:['Contratos','Honorários por cliente, data-base e reajuste anual'],protocolos:['Protocolos','Pedidos em andamento nos órgãos (Junta, Prefeitura, Bombeiros, Vigilância…)'],simples:['Calculadora do Simples','Alíquota efetiva, DAS da nota e texto pronto para a NF'],whats:['WhatsApp','Funil de clientes e agentes de atendimento'],prospec:['Gerador de leads','Empresas do Google Maps e do CNPJ, com e-mail, WhatsApp e redes'],tarefas:['Tarefas',{'':'Todos os módulos do escritório',societario:'Rotina societária e cadastral',fiscal:'Apurações, obrigações acessórias e guias',contabil:'Escrituração, fechamentos e SPED contábil',dp:'Folha, admissões, rescisões e eSocial',bpo:'Contas a pagar e receber, conciliação e relatórios dos clientes de gestão financeira'}[UI.mod]],cobrancas:['Cobranças','Acompanhamento e cobrança da equipe'],empresas:['Empresas','Cadastro e visão por cliente'],empresa:['Empresa',''],crm:['CRM','Relacionamento com os clientes'],agenda:['Agenda','Sua semana organizada por prazo, prioridade e horários livres'],equipe:['Equipe','Pessoas e departamentos do escritório'],chat:['Chat','Conversas internas da equipe'],mural:['Mural de avisos','Recados, novidades e aniversários da equipe'],alvaras:['Alvarás','Societário · validade e renovação dos alvarás das empresas'],propostas:['Propostas','Monte, envie e acompanhe as propostas para clientes'],obrigacoes:['Obrigações','Cadastro das obrigações de cada departamento · prazos e geração automática'],manual:['Manual e sugestões','Como usar o sistema, novidades e espaço para sugerir melhorias'],relatorios:['Relatórios','Indicadores do período por pessoa, categoria e empresa · exporta Excel e PDF'],carga:['Carga de trabalho','Entrada e saída de serviço da equipe · ajuda a decidir sobre contratar'],rendimento:['Rendimento da equipe','Tarefas feitas, pontualidade e feedback · últimos 30 dias'],financeiro:['Financeiro','Honorários e recebimentos dos seus clientes'],reembolso:['Reembolso de km','Combustível e uso do veículo · carro e moto']};
+  const titles={dashboard:['Início',''],prioridades:['Central de prioridades','O que pede atenção em todos os setores, do mais urgente ao menos'],notas:['Emissão de NF','CPF, senha do gov.br e CNPJ de cada empresa, prontos para copiar'],saude:['Dieta e treino','Treinos, cardápio, água e evolução do peso'],dasmei:['Guias DAS-MEI','Controle manual das guias do mês dos clientes MEI'],irpf:['Imposto de Renda','Clientes de IRPF: CPF, senha do gov.br, quem indicou e situação da declaração'],salmat:['Salário-maternidade','Pedidos de salário-maternidade das clientes MEI: protocolo, situação e valor'],abertura:['Abertura de empresa','Aberturas em andamento: da viabilidade ao alvará, por etapa'],baixa:['Baixa / Distrato','Baixas e distratos em andamento: débitos, Junta, CNPJ e inscrições'],folha:['Pró-labore e folha','Recibos de pró-labore dos sócios e de colaboradores, por mês, com INSS, IRRF e FGTS'],inadimp:['Inadimplência','Clientes com honorários em aberto · régua de cobrança por atraso'],painel:['Painel da diretoria','Visão geral do mês: honorários, inadimplência, carteira, MEIs no teto e aniversários'],contratos:['Contratos','Honorários por cliente, data-base e reajuste anual'],protocolos:['Protocolos','Pedidos em andamento nos órgãos (Junta, Prefeitura, Bombeiros, Vigilância…)'],simples:['Calculadora do Simples','Alíquota efetiva, DAS da nota e texto pronto para a NF'],whats:['WhatsApp','Funil de clientes e agentes de atendimento'],prospec:['Gerador de leads','Empresas do Google Maps e do CNPJ, com e-mail, WhatsApp e redes'],tarefas:['Tarefas',{'':'Todos os módulos do escritório',societario:'Rotina societária e cadastral',fiscal:'Apurações, obrigações acessórias e guias',contabil:'Escrituração, fechamentos e SPED contábil',dp:'Folha, admissões, rescisões e eSocial',bpo:'Contas a pagar e receber, conciliação e relatórios dos clientes de gestão financeira'}[UI.mod]],cobrancas:['Cobranças','Acompanhamento e cobrança da equipe'],empresas:['Empresas','Cadastro e visão por cliente'],empresa:['Empresa',''],crm:['CRM','Relacionamento com os clientes'],agenda:['Agenda','Sua semana organizada por prazo, prioridade e horários livres'],equipe:['Equipe','Pessoas e departamentos do escritório'],chat:['Chat','Conversas internas da equipe'],mural:['Mural de avisos','Recados, novidades e aniversários da equipe'],alvaras:['Alvarás','Societário · validade e renovação dos alvarás das empresas'],propostas:['Propostas','Monte, envie e acompanhe as propostas para clientes'],obrigacoes:['Obrigações','Cadastro das obrigações de cada departamento · prazos e geração automática'],manual:['Manual e sugestões','Como usar o sistema, novidades e espaço para sugerir melhorias'],relatorios:['Relatórios','Indicadores do período por pessoa, categoria e empresa · exporta Excel e PDF'],carga:['Carga de trabalho','Entrada e saída de serviço da equipe · ajuda a decidir sobre contratar'],rendimento:['Rendimento da equipe','Tarefas feitas, pontualidade e feedback · últimos 30 dias'],financeiro:['Financeiro','Honorários e recebimentos dos seus clientes'],reembolso:['Reembolso de km','Combustível e uso do veículo · carro e moto']};
   const tt=titles[UI.view]||titles.dashboard;const bVolt=document.getElementById('btnVoltar');if(bVolt)bVolt.hidden=UI.view==='dashboard';
   $('#pageTitle').innerHTML=`${tt[0]}${UI.mod&&['tarefas','dashboard','cobrancas','relatorios','agenda'].includes(UI.view)?`<span class="mod-tag" style="--c:${MODC[UI.mod]}">${MODL[UI.mod]}</span>`:''}<span class="ws-tag">Lucas · privado</span>${MESTRE.ok?'<button class="mk-tag" id="btnMestre" title="Clique para desligar">🔑 Chave mestre</button>':''}${tt[1]?`<small>${WS==='pessoal'&&UI.view==='dashboard'?'Espaço do Lucas · protegido por senha · ':''}${tt[1]}</small>`:''}`;
   const fq=document.activeElement&&document.activeElement.id;const pos=fq&&document.activeElement.selectionStart;
   setTimeout(festaCheck,600);setTimeout(semanaCheck,1500);setTimeout(bomDiaCheck,2200);if(!pzLigar.on){pzLigar();setTimeout(pzAvisos,5000)}if(!rotLigar.on)rotLigar();if(!obLigar.on)obLigar();if(!sugLigar.on)sugLigar();setTimeout(novidadesCheck,2600);setTimeout(alvAvisos,5500);setTimeout(somEntradaCheck,700);rdSync();
   const v=$('#view');
-  try{v.innerHTML=({dashboard:vDashboard,tarefas:vTarefas,cobrancas:vCobrancas,empresas:vEmpresas,empresa:()=>vEmpresa(UI.empresaId),crm:vCRM,protocolos:vProtocolos,dasmei:vDasManual,irpf:vIrpf,notas:vNotas,saude:vSaude,waspeed:vWaspeed,salmat:vSalmat,abertura:vAbertura,baixa:vBaixa,inadimp:vInadimplencia,painel:vPainel,contratos:vContratos,folha:vFolha,simples:vSimples,whats:vWhats,prospec:vProspec,equipe:vEquipe,rendimento:vRendimento,carga:vCarga,relatorios:vRelatorios,obrigacoes:vObrigacoes,manual:vManual,mural:vMural,financeiro:vFinanceiro,agenda:vAgenda,reembolso:vReembolso,alvaras:vAlvaras,propostas:vPropostas}[UI.view]||vDashboard)()}catch(e){console.error(e);v.innerHTML=`<section class="panel"><div class="ph"><h2>Não foi possível abrir esta tela</h2></div><p class="mono" style="opacity:.8;white-space:pre-wrap">${esc(String(e&&e.stack||e)).slice(0,700)}</p></section>`}
+  try{v.innerHTML=({dashboard:vDashboard,prioridades:vPrioridades,tarefas:vTarefas,cobrancas:vCobrancas,empresas:vEmpresas,empresa:()=>vEmpresa(UI.empresaId),crm:vCRM,protocolos:vProtocolos,dasmei:vDasManual,irpf:vIrpf,notas:vNotas,saude:vSaude,waspeed:vWaspeed,salmat:vSalmat,abertura:vAbertura,baixa:vBaixa,inadimp:vInadimplencia,painel:vPainel,contratos:vContratos,folha:vFolha,simples:vSimples,whats:vWhats,prospec:vProspec,equipe:vEquipe,rendimento:vRendimento,carga:vCarga,relatorios:vRelatorios,obrigacoes:vObrigacoes,manual:vManual,mural:vMural,financeiro:vFinanceiro,agenda:vAgenda,reembolso:vReembolso,alvaras:vAlvaras,propostas:vPropostas}[UI.view]||vDashboard)()}catch(e){console.error(e);v.innerHTML=`<section class="panel"><div class="ph"><h2>Não foi possível abrir esta tela</h2></div><p class="mono" style="opacity:.8;white-space:pre-wrap">${esc(String(e&&e.stack||e)).slice(0,700)}</p></section>`}
   if(UI.view==='chat')chatPos(fq);
   try{modTabsAplicar()}catch(e){}try{ferAplicar()}catch(e){}try{nmAplicar()}catch(e){}
   try{if(document.getElementById('finBusca'))finFiltrar()}catch(e){}
@@ -4103,16 +4110,144 @@ function dashTopo(all,ab,cHoje,cAtr,cAg,cConc){
       ${esp.length?`<div class="pd-sub"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"><h4>Esperando o cliente</h4><span style="font-size:12.5px;color:var(--mut)">um toque cobra pelo WhatsApp</span></div>${esp.map(waitRow).join('')}</div>`:''}
     </section>
     <aside style="display:flex;flex-direction:column;gap:22px;min-width:0">
+      ${priCard()}
       <section class="pd-card" style="animation-delay:.15s"><div style="display:flex;justify-content:space-between;align-items:baseline"><h3>Esta semana</h3><span style="font-size:12.5px;color:var(--mut)">${plural(cont.reduce((a,b)=>a+b,0),'prazo','prazos')}</span></div>
         <div class="pd-week">${dias5.map((d,k)=>`<button class="pd-day ${d===h?'on':''}" data-agdia="${d}" data-go="agenda" style="all:unset;cursor:pointer;flex:1;display:flex;flex-direction:column;align-items:center;gap:8px" aria-label="${cont[k]} prazos em ${DSEM[toD(d).getDay()]}"><span class="c" style="width:100%;height:84px;border-radius:12px;background:var(--panel2);display:flex;align-items:flex-end;overflow:hidden"><i style="height:${Math.max(6,Math.round(cont[k]*100/mx))}%"></i></span><small>${agCap(DSEM[toD(d).getDay()].slice(0,3))}</small></button>`).join('')}</div>
         ${cont[iMax]?`<p style="margin:0;font-size:12.5px;color:var(--mut);line-height:1.5">${agCap(DSEM[toD(dias5[iMax]).getDay()])} é o dia mais cheio, com ${plural(cont[iMax],'prazo','prazos')}.</p>`:''}</section>
       <section class="pd-card" style="animation-delay:.2s"><div style="display:flex;justify-content:space-between;align-items:baseline"><h3>Agenda</h3><button class="btn ghost sm" data-go="agenda">Abrir</button></div>
         ${comps.length?comps.slice(0,3).map(c=>`<div class="pd-ev" data-agcomp="${c.id}"><time>${esc(c.ini)}</time><div><b>${esc(c.titulo||c.tipo)}</b><span>${esc(c.empresaId&&empresa(c.empresaId)?empNome(c.empresaId):(c.local||c.tipo||''))}</span></div></div>`).join(''):'<div class="pd-vz">Nenhum compromisso hoje.</div>'}</section>
-      ${a0?`<section class="pd-card pd-alert" style="animation-delay:.25s">${svg('shield')}<div style="flex:1;min-width:0"><b>${esc(a0.tipo||'Alvará')} ${aVenc?'vencido':'vence em '+plural(dias(h,a0.validade),'dia','dias')}</b><span>${esc(alvNome(a0))}${al.length>1?` · e mais ${al.length-1}`:''}</span><div style="margin-top:12px"><button class="btn sm" data-go="alvaras">Ver alvarás</button></div></div></section>`:''}
     </aside>
   </div>
   <div class="pd-mais">Visão do escritório</div>`;
 }
+/* ================= Central de prioridades =================
+   Junta num lugar só tudo o que pede atenção, vindo de todos os setores, e ordena pelo que resolver primeiro.
+   Cada item tem a ação direta (abrir, cobrar pelo WhatsApp, ver a tela). "Adiar" esconde o item até amanhã neste aparelho. */
+function finVisivel(){return WS==='pessoal'||APP_PAINEL}
+const PRI_NV={crit:['Crítico','red'],alto:['Importante','amb'],medio:['Atenção','blu']};
+const PRI_ORD={crit:0,alto:1,medio:2};
+const PRI_AREA={financeiro:['Financeiro','#e5484d'],comercial:['Comercial','#25D366'],clientes:['Clientes','#8a93a2'],gestao:['Gestão','#8a93a2']};
+const UIPRI={area:'',minhas:false,adiadas:false};
+function priArea(a){return PRI_AREA[a]||[MODL[a]||a,MODC[a]||'#8a93a2']}
+function priVe(k){if(telaOculta(k))return false;
+  if(['financeiro','inadimp','contratos'].includes(k))return finVisivel();
+  if(['alvaras','protocolos','reembolso'].includes(k))return WS!=='pessoal';
+  if(k==='dasmei')return WS!=='pessoal'&&mode==='db';
+  if(k==='carga')return WS!=='pessoal'&&(mode!=='db'||(window.GT&&GT.gestor&&GT.gestor()));
+  return true}
+function priAdiados(){const o=lsGet('gt.pri.adiar',{})||{},h=hoje();let mud=false;Object.keys(o).forEach(k=>{if(!(o[k]>h)){delete o[k];mud=true}});if(mud)lsSet('gt.pri.adiar',o);return o}
+function priItens(){
+  const h=hoje(),L=[],add=o=>L.push(o);
+  const nomeE=id=>id&&empresa(id)?empNome(id):'';
+  const ab=tarefas().filter(t=>t.status!=='concluida');
+  ab.forEach(t=>{const i=info(t);if(i.pausa&&!(t.status==='aguard_cliente'||t.status==='aguard_orgao'))return;
+    const base={area:modDe(t),tit:t.titulo,sub:[nomeE(t.empresaId),t.responsavel||'sem responsável'].filter(Boolean).join(' · '),resp:t.responsavel||''};
+    const abrir=['Abrir','open',t.id],cobrar=['Cobrar','cobrar',t.id];
+    if(i.atraso>0)add(Object.assign({k:'ta'+t.id,nv:(i.atraso>=7||t.prioridade==='urgente')?'crit':'alto',tipo:'Tarefa atrasada',quando:'há '+plural(i.atraso,'dia','dias'),peso:i.atraso,acts:[abrir,cobrar]},base));
+    else if(t.prioridade==='urgente')add(Object.assign({k:'tu'+t.id,nv:'alto',tipo:'Urgente',quando:t.prazo?(t.prazo===h?'vence hoje':'prazo '+fmt(t.prazo).slice(0,5)):'sem prazo',peso:0,acts:[abrir]},base));
+    else if(t.prazo===h&&!t.responsavel)add(Object.assign({k:'tr'+t.id,nv:'alto',tipo:'Vence hoje sem responsável',quando:'vence hoje',peso:0,acts:[abrir]},base));
+    else if(t.prazo&&t.prazo>=h&&dias(h,t.prazo)<=2&&t.status==='afazer')add(Object.assign({k:'tn'+t.id,nv:'medio',tipo:'Prazo chegando e não começou',quando:t.prazo===h?'vence hoje':'vence em '+plural(dias(h,t.prazo),'dia','dias'),peso:-dias(h,t.prazo),acts:[abrir]},base));
+    if((t.status==='aguard_cliente'||t.status==='aguard_orgao')&&i.semUpd>=5&&!i.atraso)add(Object.assign({k:'tp'+t.id,nv:i.semUpd>=10?'alto':'medio',tipo:t.status==='aguard_cliente'?'Parada esperando o cliente':'Parada esperando o órgão',quando:'há '+plural(i.semUpd,'dia','dias'),peso:i.semUpd,acts:t.status==='aguard_cliente'?[abrir,cobrar]:[abrir]},base));
+    if(priVe('protocolos'))protAbertos(t).filter(p=>p.status==='analise'&&protDias(p)>=PROT_CRIT).slice(0,1).forEach(p=>add(Object.assign({},base,{k:'tq'+t.id,nv:'alto',tipo:'Protocolo parado no órgão',sub:[p.orgao,p.numero,nomeE(t.empresaId)].filter(Boolean).join(' · '),quando:'há '+plural(protDias(p),'dia','dias'),peso:protDias(p),acts:[abrir]})));
+  });
+  // Pessoas com muitas tarefas atrasadas (para quem gere a equipe)
+  if(priVe('carga')&&!UI.resp){const pp=new Map();ab.forEach(t=>{if(info(t).atraso>0&&t.responsavel)pp.set(t.responsavel,(pp.get(t.responsavel)||0)+1)});
+    pp.forEach((n,p)=>{if(n>=3)add({k:'pe'+norm(p),nv:n>=6?'crit':'alto',area:'gestao',tipo:'Colaborador com atrasos',tit:p,sub:plural(n,'tarefa atrasada','tarefas atrasadas'),quando:'',peso:n,resp:p,acts:[['Ver tarefas','resp',p]]})})}
+  // Alvarás e licenças
+  if(priVe('alvaras')&&loaded.alvaras)alvAlerta().forEach(a=>{const v=alvSit(a)==='venc',d=dias(h,a.validade);
+    add({k:'al'+a.id,nv:v?'crit':d<=7?'alto':'medio',area:'societario',tipo:(a.tipo||'Alvará')+(v?' vencido':' vencendo'),tit:alvNome(a),sub:'validade '+fmt(a.validade),quando:v?'há '+plural(-d,'dia','dias'):'em '+plural(d,'dia','dias'),peso:-d,acts:[['Ver alvarás','go','alvaras']]})});
+  // Retornos de contato combinados com clientes
+  if(priVe('crm'))lembretes().filter(l=>l.d<=0).forEach(l=>add({k:'rc'+l.id,nv:l.d<=-3?'alto':'medio',area:'clientes',tipo:'Retorno de contato',tit:l.e.fantasia||l.e.razao||'Cliente',sub:l.desc||'Contato combinado',quando:l.d===0?'hoje':'há '+plural(-l.d,'dia','dias'),peso:-l.d,resp:l.e.responsavel||'',acts:[['Abrir cliente','emp',l.id],['Feito','feito',l.id]]}));
+  // Leads com próximo contato vencido
+  if((priVe('whats')||priVe('crm'))&&loaded.leads)leadsLista().filter(l=>!['ganho','perdido'].includes(l.etapa)&&l.proximo&&l.proximo<=h).forEach(l=>add({k:'ld'+l.id,nv:dias(l.proximo,h)>=3?'alto':'medio',area:'comercial',tipo:'Lead esperando retorno',tit:l.nome||'Lead',sub:[l.servico,l.responsavel].filter(Boolean).join(' · ')||'Funil de clientes',quando:l.proximo===h?'hoje':'há '+plural(dias(l.proximo,h),'dia','dias'),peso:dias(l.proximo,h),resp:l.responsavel||'',acts:[['Ver funil','go','whats']]}));
+  // Propostas enviadas sem resposta
+  if(priVe('propostas')&&D.propostas)ppLista().filter(p=>p.status==='enviada'&&p.enviadaEm).forEach(p=>{const d=dias(p.enviadaEm.slice(0,10),h);if(d>=5)add({k:'pp'+p.id,nv:ppValidade(p)<h?'alto':'medio',area:'comercial',tipo:'Proposta sem resposta',tit:ppCliente(p),sub:'Proposta '+(p.numero||''),quando:'há '+plural(d,'dia','dias'),peso:d,resp:p.responsavel||'',acts:[['Ver propostas','go','propostas']]})});
+  // Honorários atrasados (agrupados por cliente)
+  if(priVe('inadimp')||priVe('financeiro')){const g=new Map();finAtrasados().forEach(x=>{const o=g.get(x.id)||{e:x.e,n:0,v:0,max:0};o.n++;o.v+=+x.valor||0;o.max=Math.max(o.max,x.atraso);g.set(x.id,o)});
+    g.forEach((o,id)=>add({k:'fn'+id,nv:o.max>=30||o.n>=2?'crit':'alto',area:'financeiro',tipo:'Honorário atrasado',tit:(o.e&&(o.e.fantasia||o.e.razao))||'Cliente',sub:brlF(o.v)+(o.n>1?' · '+plural(o.n,'mês','meses'):''),quando:'há '+plural(o.max,'dia','dias'),peso:o.max,acts:[['Ver inadimplência','go',priVe('inadimp')?'inadimp':'financeiro']]}))}
+  // Reajuste anual de contrato vencido
+  if(priVe('contratos'))D.empresas.forEach((e,id)=>{if(e.inativa)return;const r=contratoReajuste(e);if(r&&r.due)add({k:'cr'+id,nv:'medio',area:'financeiro',tipo:'Reajuste de contrato pendente',tit:e.fantasia||e.razao,sub:'data-base: '+MESES[r.mes-1],quando:'',peso:0,acts:[['Ver contratos','go','contratos']]})});
+  // DAS-MEI vencido (robô)
+  if(priVe('dasmei')&&DM.cli&&DM.cli.size)try{dmLista().filter(x=>!x.fora&&x.c&&(x.c.vencidos||[]).length).forEach(x=>add({k:'dm'+x.id,nv:x.c.vencidos.length>=3?'crit':'alto',area:'fiscal',tipo:'DAS-MEI vencido',tit:x.e.fantasia||x.e.razao,sub:plural(x.c.vencidos.length,'guia vencida','guias vencidas'),quando:'',peso:x.c.vencidos.length,acts:[['Ver guias','go','dasmei']]}))}catch(e){}
+  // Reembolsos esperando aprovação
+  {const n=rbPendN();if(n)add({k:'rb',nv:'medio',area:'gestao',tipo:'Reembolso esperando você',tit:plural(n,'viagem','viagens')+' para aprovar',sub:'Reembolso de km',quando:'',peso:n,acts:[['Ver viagens','go','reembolso']]})}
+  // Cadastros incompletos (dados que faltam para cobrar e falar com o cliente)
+  {const l=empFaltaLista().filter(([i,e])=>empFaltam(e).some(x=>x==='CNPJ'||x==='telefone'));if(l.length)add({k:'cad',nv:'medio',area:'clientes',tipo:'Cadastro incompleto',tit:plural(l.length,'empresa sem CNPJ ou telefone','empresas sem CNPJ ou telefone'),sub:l.slice(0,3).map(([i,e])=>e.fantasia||e.razao||'Sem nome').join(', ')+(l.length>3?'…':''),quando:'',peso:l.length,acts:[['Completar','falta','1']]})}
+  const ad=priAdiados();
+  L.forEach(x=>{x.adiado=!!ad[x.k]});
+  return L.sort((a,b)=>(PRI_ORD[a.nv]-PRI_ORD[b.nv])||((b.peso||0)-(a.peso||0))||String(a.tit).localeCompare(String(b.tit),'pt'));
+}
+function priAtivos(){return priItens().filter(x=>!x.adiado)}
+function priUrgentes(){return priAtivos().filter(x=>x.nv!=='medio').length}
+function priRow(x,curto){const nv=PRI_NV[x.nv],ar=priArea(x.area);
+  const acts=x.acts.map(([l,t,v],i)=>t==='cobrar'?`<button class="btn sm" data-cobrar="${esc(v)}">${svg('wa')}${l}</button>`:`<button class="btn sm ${i===0&&!curto?'':''}" data-pri-${t}="${esc(v)}">${esc(l)}</button>`);
+  if(curto)return `<div class="pri-r pri-${x.nv}" data-pri-${x.acts[0][1]}="${esc(x.acts[0][2])}" role="button" tabindex="0"><i class="pri-dot"></i><div class="pri-t"><b>${esc(x.tit)}</b><small>${esc(x.tipo)}${x.quando?' · '+esc(x.quando):''}</small></div></div>`;
+  return `<div class="pri-r pri-${x.nv}${x.adiado?' pri-ad':''}"><i class="pri-dot" title="${nv[0]}"></i><div class="pri-t"><div class="pri-k"><span class="pri-ar" style="--c:${ar[1]}">${esc(ar[0])}</span><span>${esc(x.tipo)}</span></div><b>${esc(x.tit)}</b><small>${esc(x.sub||'')}</small></div><span class="pri-q mono">${esc(x.quando||'')}</span><div class="pri-a">${acts.join('')}<button class="btn ghost sm" data-pri-adiar="${esc(x.k)}" title="${x.adiado?'Mostrar de novo':'Esconder até amanhã'}">${x.adiado?'Trazer de volta':'Adiar'}</button></div></div>`}
+function priCard(){const l=priAtivos();const top=l.slice(0,5);const c=l.filter(x=>x.nv==='crit').length,a=l.filter(x=>x.nv==='alto').length;
+  return `<section class="pd-card pri-card" style="animation-delay:.1s"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h3>Prioridades</h3><button class="btn ghost sm" data-go="prioridades">Ver tudo${l.length?' ('+l.length+')':''}</button></div>
+   ${l.length?`<div class="pri-sum">${c?`<span class="flag red">${plural(c,'crítico','críticos')}</span>`:''}${a?`<span class="flag amb">${plural(a,'importante','importantes')}</span>`:''}${l.length-c-a?`<span class="flag blu">${l.length-c-a} de atenção</span>`:''}</div><div class="pri-l">${top.map(x=>priRow(x,true)).join('')}</div>`:'<div class="pd-vz">Nada pedindo atenção agora. Tudo em dia.</div>'}</section>`}
+function vPrioridades(){
+  const tudo=priItens(),eu=meuNome();
+  let l=tudo.filter(x=>UIPRI.adiadas?x.adiado:!x.adiado);
+  if(UIPRI.minhas)l=l.filter(x=>x.resp&&respHit({responsavel:x.resp},eu));
+  const areas=[...new Set(l.map(x=>x.area))];
+  if(UIPRI.area&&!areas.includes(UIPRI.area))UIPRI.area='';
+  const vis=UIPRI.area?l.filter(x=>x.area===UIPRI.area):l;
+  const n=k=>l.filter(x=>x.nv===k).length,nAd=tudo.filter(x=>x.adiado).length;
+  const chip=(k,lbl,c,cnt)=>`<button class="pri-chip ${UIPRI.area===k?'on':''}" data-pri-area="${k}" style="--c:${c}"><i></i>${esc(lbl)}<em>${cnt}</em></button>`;
+  const grupos=['crit','alto','medio'].map(k=>{const g=vis.filter(x=>x.nv===k);return g.length?`<section class="panel pri-g"><div class="ph"><h2><i class="pri-dot pri-${k}" style="display:inline-block;margin-right:8px"></i>${PRI_NV[k][0]}</h2><span class="flag ${PRI_NV[k][1]}">${g.length}</span></div><div class="pri-lst">${g.map(x=>priRow(x)).join('')}</div></section>`:''}).join('');
+  return `<section class="pd-stats pri-top" aria-label="Resumo das prioridades">
+    <div class="pd-st"><small>Críticos</small><b style="${n('crit')?'color:var(--red)':''}">${n('crit')}</b><em>resolver hoje</em></div>
+    <div class="pd-st"><small>Importantes</small><b style="${n('alto')?'color:var(--amb)':''}">${n('alto')}</b><em>resolver nesta semana</em></div>
+    <div class="pd-st"><small>Atenção</small><b>${n('medio')}</b><em>acompanhar</em></div>
+    <div class="pd-st"><small>Setores envolvidos</small><b>${areas.length}</b><em>${areas.slice(0,3).map(a=>priArea(a)[0]).join(', ')||'nenhum'}</em></div>
+  </section>
+  <div class="pri-bar">${chip('','Todos os setores','#8a93a2',l.length)}${areas.map(a=>{const ar=priArea(a);return chip(a,ar[0],ar[1],l.filter(x=>x.area===a).length)}).join('')}<span style="flex:1"></span>
+    <label class="chk"><input type="checkbox" data-pri-minhas ${UIPRI.minhas?'checked':''}> <span>Só o que é meu</span></label>
+    ${nAd||UIPRI.adiadas?`<button class="btn ghost sm" data-pri-veradiadas>${UIPRI.adiadas?'Voltar para a lista':plural(nAd,'adiada','adiadas')}</button>`:''}</div>
+  ${grupos||`<section class="panel">${empty(UIPRI.adiadas?'Nenhum item adiado.':'Nada pedindo atenção. Tudo em dia por aqui.')}</section>`}
+  <p class="pri-nota">A lista se monta sozinha a partir das tarefas, clientes, alvarás, protocolos, propostas, leads${finVisivel()?', honorários':''} e reembolsos. Quando o problema é resolvido no lugar de origem, o item some daqui.</p>`;
+}
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-pri-area],[data-pri-mod],[data-pri-adiar],[data-pri-veradiadas],[data-pri-go],[data-pri-open],[data-pri-emp],[data-pri-feito],[data-pri-resp],[data-pri-falta]');if(!b)return;ev.preventDefault();ev.stopPropagation();const ds=b.dataset;
+  if('priArea' in ds){UIPRI.area=ds.priArea;render();return}
+  if(ds.priAdiar){const o=priAdiados();if(o[ds.priAdiar])delete o[ds.priAdiar];else o[ds.priAdiar]=addD(hoje(),1);lsSet('gt.pri.adiar',o);render();toast(o[ds.priAdiar]?'Escondido até amanhã':'De volta na lista');return}
+  if('priVeradiadas' in ds){UIPRI.adiadas=!UIPRI.adiadas;render();return}
+  if(ds.priMod){UI.mod=ds.priMod;UI.fStatus='';UI.fCat='';UI.fPri='';UI.fDep='';UI.q='';UI.modo='lista';UI.fPrazo='';go('tarefas');return}
+  if(ds.priGo){go(ds.priGo);return}
+  if(ds.priOpen){taskView(ds.priOpen);return}
+  if(ds.priEmp){UI.empresaId=ds.priEmp;go('empresa');return}
+  if(ds.priFeito){const e=empresa(ds.priFeito);if(e){put('empresas',ds.priFeito,Object.assign({},e,{proxContato:pc2(e,null)}));toast('Retorno marcado como feito')}return}
+  if(ds.priResp){UI.resp=ds.priResp;UI.fStatus='';UI.fCat='';UI.fPri='';UI.fDep='';UI.q='';UI.modo='lista';UI.fPrazo='atrasadas';go('tarefas');return}
+  if(ds.priFalta){empFalta();return}},true);
+document.addEventListener('change',ev=>{const t=ev.target;if(t&&t.hasAttribute&&t.hasAttribute('data-pri-minhas')){UIPRI.minhas=t.checked;render()}});
+document.addEventListener('keydown',ev=>{const t=ev.target;if((ev.key==='Enter'||ev.key===' ')&&t&&t.classList&&t.classList.contains('pri-r')&&t.getAttribute('role')==='button'){ev.preventDefault();t.click()}});
+document.head.insertAdjacentHTML('beforeend',`<style>
+.pri-card .pri-sum{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px}
+.pri-l{display:flex;flex-direction:column;margin-top:6px}
+.pri-r{display:flex;align-items:center;gap:12px;padding:10px 4px;border-top:1px solid var(--line);min-width:0}
+.pri-l .pri-r{cursor:pointer;border-radius:8px}.pri-l .pri-r:hover{background:var(--panel2)}
+.pri-l .pri-r:first-child{border-top:0}
+.pri-dot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--blu)}
+.pri-crit .pri-dot,.pri-dot.pri-crit{background:var(--red)}.pri-alto .pri-dot,.pri-dot.pri-alto{background:var(--amb)}.pri-medio .pri-dot,.pri-dot.pri-medio{background:var(--blu)}
+.pri-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.pri-t b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pri-t small{color:var(--mut);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pri-k{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--mut);margin-bottom:2px}
+.pri-ar{display:inline-flex;align-items:center;gap:5px}.pri-ar:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c)}
+.pri-q{font-size:12px;color:var(--mut);white-space:nowrap}
+.pri-a{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.pri-ad{opacity:.6}
+.pri-lst .pri-r:first-child{border-top:0}
+.pri-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 16px}
+.pri-chip{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);font-size:13px;background:var(--panel)}
+.pri-chip i{width:8px;height:8px;border-radius:50%;background:var(--c)}.pri-chip em{font-style:normal;color:var(--mut);font-size:12px}
+.pri-chip.on{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}
+.pri-chip:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.pri-g{margin-bottom:16px}.pri-top{margin-bottom:16px}
+.pri-nota{font-size:12.5px;color:var(--dim);margin:8px 2px 0}
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:0 0 16px}
+@media(max-width:760px){.pri-r{flex-wrap:wrap}.pri-q{order:2;width:100%;padding-left:21px;margin-top:-4px}.pri-a{order:3;width:100%;justify-content:flex-start;padding-left:21px}}
+</style>`);
 /* ---------- Efeito 3D leve: cartões inclinam acompanhando o mouse ---------- */
 (function(){try{if(!matchMedia('(hover:hover) and (pointer:fine)').matches||matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){return}
   const SEL='.pd-card,.pd-st,.tile,.mod-card,.ag-card,.reminder,.pp-k .tile';let cur=null;
@@ -4664,7 +4799,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('#btnSom');if(!t)
 setTimeout(somMenuTxt,500);
 
 /* ================= Estrutura por módulos ================= */
-const NAV_G=[['geral','Visão geral','',['dashboard','agenda','mural','cobrancas','@']],
+const NAV_G=[['geral','Visão geral','',['dashboard','prioridades','agenda','mural','cobrancas','@']],
  ['financas','Financeiro','#e5484d',['financeiro','inadimp','notas']],
  ['societario','Societário','#9b7cf2',['@societario','empresas','abertura','baixa','contratos','alvaras','protocolos']],
  ['pf','Pessoa Física','#C8F23C',['irpf','salmat']],
@@ -5085,6 +5220,7 @@ document.addEventListener('click',e=>{const pop=document.getElementById('agPop')
 
 /* ---------- Novidades (o que mudou em cada atualização) ---------- */
 const NOVIDADES=[
+ {id:'2026-12-14b',data:'14/12/2026',itens:['🎯 Nova Central de prioridades (menu Visão geral ou G depois P): junta num lugar só tarefas atrasadas, urgentes ou paradas, protocolos parados, alvarás vencendo, retornos de cliente, leads e propostas sem resposta, honorários atrasados, reajustes, DAS-MEI vencido, reembolsos e cadastros incompletos, do mais urgente ao menos, com o botão para resolver na hora. “Adiar” esconde um item até amanhã.','📊 Início mais limpo: as prioridades ficam num cartão ao lado do seu dia, e os avisos que antes se empilhavam no meio da tela foram para a Central. Novos indicadores: empresas ativas, tarefas em andamento, prazos fiscais da semana e, onde o Financeiro aparece, honorários a receber e atrasados.','🔎 Pesquisa (Ctrl K) também encontra telas, leads e clientes de IR, e já abre com atalhos para nova tarefa, nova empresa e as telas mais usadas.']},
  {id:'2026-12-14a',data:'14/12/2026',itens:['📈 Nova tela de entrada: o painel azul agora mostra um gráfico financeiro em 3D animado, que avança no tempo e inclina levemente seguindo o mouse (ou o dedo no celular). Os números do painel são ilustrativos.']},
  {id:'2026-12-12c',data:'12/12/2026',itens:['📱 Celular: o menu dos três pontinhos (⋯) agora abre inteiro dentro da tela, com rolagem e textos alinhados, em vez de sair cortado pela esquerda.']},
  {id:'2026-12-12b',data:'12/12/2026',itens:['✦ Muse (IA da Meta) dentro do Gestor: no Assistente, toque no botão “Claude” para trocar para “Muse”. A escolha vale também para os outros recursos de IA do sistema.']},
@@ -5463,19 +5599,28 @@ let tmr;function toast(m){let el=document.querySelector('.toast');if(!el){el=doc
 /* ---------- Pesquisa geral ---------- */
 const norm=s=>String(s==null?'':s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 function buscaModal(){
-  openModal(`<div class="gs-in">${svg('search')}<input id="gsQ" placeholder="Pesquisar empresa, CNPJ, tarefa, protocolo ou contato" autocomplete="off"><button class="btn ghost sm" data-close aria-label="Fechar">${svg('x',2.2)}</button></div><div class="gs-res" id="gsRes"></div>`,true);
+  openModal(`<div class="gs-in">${svg('search')}<input id="gsQ" placeholder="Pesquisar empresa, CNPJ, tarefa, protocolo, contato, lead, IR ou tela" autocomplete="off"><button class="btn ghost sm" data-close aria-label="Fechar">${svg('x',2.2)}</button></div><div class="gs-res" id="gsRes"></div>`,true);
   const inp=$('#gsQ');inp.focus();let act=0;
   const run=()=>{
     const q=norm(inp.value.trim()),qd=inp.value.replace(/\D/g,'');act=0;
-    if(!q){$('#gsRes').innerHTML='<div class="empty">Digite para pesquisar em empresas, tarefas e contatos.</div>';return}
+    const navOk=k=>!!document.querySelector('#nav [data-go="'+k+'"]');
+    const telaRow=(k,l,sub)=>`<div class="row" data-go="${k}"><div class="main-t"><div>${esc(l)}</div><div class="sub">${esc(sub||'Abrir tela')}</div></div>${svg('r',2)}</div>`;
+    if(!q){const at=[['prioridades','Central de prioridades','O que resolver primeiro'],['cobrancas','Cobranças','Tarefas atrasadas ou paradas'],['agenda','Agenda',''],['empresas','Empresas','']].filter(x=>navOk(x[0]));
+      $('#gsRes').innerHTML='<div class="gs-g">Atalhos</div><div class="row" data-nova><div class="main-t"><div>Nova tarefa</div><div class="sub">Tecla N</div></div>'+svg('plus',2)+'</div>'+(podeCadastro()?'<div class="row" data-nova-emp><div class="main-t"><div>Nova empresa</div><div class="sub">Cadastro de cliente</div></div>'+svg('plus',2)+'</div>':'')+at.map(x=>telaRow(...x)).join('')+'<div class="empty" style="padding-top:10px">Digite para pesquisar em empresas, tarefas, contatos, leads, IR e telas.</div>';const f0=$('#gsRes .row');if(f0)f0.classList.add('act');return}
     const hit=(txt)=>norm(txt).includes(q);
     const emps=[...D.empresas.entries()].filter(([id,e])=>hit([e.razao,e.fantasia,e.cnpj,e.responsavel,e.email].join(' '))||(qd.length>=3&&(e.cnpj||'').replace(/\D/g,'').includes(qd))).slice(0,8);
     const tks=[...D.tarefas.entries()].filter(([id,t])=>hit([t.titulo,t.categoria,empNome(t.empresaId),(empresa(t.empresaId)||{}).razao,t.descricao,t.obs,t.responsavel,t.solicitante,t.departamento,(t.protocolos||[]).map(p=>p.numero+' '+p.orgao).join(' ')].join(' '))||(qd.length>=4&&(t.protocolos||[]).some(p=>String(p.numero||'').replace(/\D/g,'').includes(qd)))).slice(0,8);
     const cts=[...D.contatos.entries()].filter(([id,c])=>hit([c.desc,c.tipo,empNome(c.empresaId)].join(' '))).slice(0,6);
+    const telas=VIEWS.filter(([k,l])=>navOk(k)&&hit(l+' '+(NAV_LBL[k]||''))).slice(0,5);
+    const lds=navOk('whats')&&D.leads?[...D.leads.entries()].filter(([id,l])=>id[0]!=='_'&&(hit([l.nome,l.contato,l.servico,l.email,l.cnpj].join(' '))||(qd.length>=4&&String(l.telefone||'').replace(/\D/g,'').includes(qd)))).slice(0,5):[];
+    const irs=navOk('irpf')&&D.irpf?[...D.irpf.entries()].filter(([id,r])=>hit(String(r.nome||''))||(qd.length>=4&&String(r.cpf||'').replace(/\D/g,'').includes(qd))).slice(0,5):[];
     let h='';
+    if(telas.length)h+='<div class="gs-g">Telas</div>'+telas.map(([k,l])=>telaRow(k,NAV_LBL[k]||l)).join('');
     if(emps.length)h+='<div class="gs-g">Empresas</div>'+emps.map(([id,e])=>`<div class="row" data-emp="${id}"><div class="main-t"><div>${esc(e.fantasia||e.razao)}</div><div class="sub">${esc(e.razao)}${e.cnpj?' · '+esc(e.cnpj):''}</div></div>${svg('r',2)}</div>`).join('');
     if(tks.length)h+='<div class="gs-g">Tarefas</div>'+tks.map(([id,t])=>`<div class="row" data-open="${id}"><div class="main-t"><div>${esc(t.titulo)}</div><div class="sub">${esc(empNome(t.empresaId))} · ${esc(t.responsavel||'')}</div></div>${pill(t.status)}</div>`).join('');
     if(cts.length)h+='<div class="gs-g">Contatos</div>'+cts.map(([id,c])=>`<div class="row" data-emp="${c.empresaId}"><span class="date">${fmtC(c.data)}</span><div class="main-t"><div>${esc(empNome(c.empresaId))}</div><div class="sub">${esc(c.tipo)} · ${esc(c.desc)}</div></div></div>`).join('');
+    if(lds.length)h+='<div class="gs-g">Leads</div>'+lds.map(([id,l])=>`<div class="row" data-go="whats"><div class="main-t"><div>${esc(l.nome||'Lead')}</div><div class="sub">${esc([l.servico,l.etapa&&(FUNIL.find(f=>f[0]===l.etapa)||[,''])[1],l.responsavel].filter(Boolean).join(' · '))}</div></div>${svg('r',2)}</div>`).join('');
+    if(irs.length)h+='<div class="gs-g">Imposto de Renda</div>'+irs.map(([id,r])=>`<div class="row" data-go="irpf"><div class="main-t"><div>${esc(r.nome||'Sem nome')}</div><div class="sub">${esc(['IR '+(r.ano||''),r.status].filter(Boolean).join(' · '))}</div></div>${svg('r',2)}</div>`).join('');
     $('#gsRes').innerHTML=h||'<div class="empty">Nada encontrado.</div>';
     const f=$('#gsRes .row');if(f)f.classList.add('act');
   };
