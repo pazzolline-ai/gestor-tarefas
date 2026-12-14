@@ -64,7 +64,8 @@ mov = (raiz / 'controle' / 'movimento.js').read_text(encoding='utf-8')
 antes, sep, depois = s.rpartition('</body></html>')
 if not sep:
     sys.exit('Controle: fim do </body> não encontrado')
-s = antes + '<script>' + mov + '</script>' + sep + depois
+acab = (raiz / 'controle' / 'acabamento.js').read_text(encoding='utf-8')
+s = antes + '<script>' + mov + '</script><script>' + acab + '</script>' + sep + depois
 
 saida = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else raiz / 'controle' / 'index.html')
 saida.parent.mkdir(parents=True, exist_ok=True)
