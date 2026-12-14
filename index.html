@@ -2126,6 +2126,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 </script>
 
+<script src="assistente-ponte/ponte.js"></script>
 <script>
 (function(){
 "use strict";
@@ -6426,11 +6427,12 @@ function asPainel(){
   if($('#asPanel'))return;
   document.body.insertAdjacentHTML('beforeend',`<aside class="as-panel" id="asPanel" role="dialog" aria-label="Assistente" hidden>
     <div class="as-h"><span class="as-ic">${svg('spark')}</span><div style="flex:1;min-width:0"><b>Assistente</b><small id="asSub"></small></div>
-      <button class="btn ghost sm as-motor" id="asMotor" type="button" title="Trocar a IA (Claude ou Muse)"></button><button class="btn ghost sm" id="asVoz" title="Respostas faladas" aria-label="Respostas faladas" aria-pressed="false">🔈</button><button class="btn ghost sm" id="asLimpar" title="Nova conversa">Limpar</button><button class="btn ghost sm" id="asFechar" aria-label="Fechar assistente">${svg('x',2.2)}</button></div>
+      <button class="btn ghost sm as-motor" id="asMotor" type="button" title="Trocar a IA (Claude ou Muse)"></button><button class="btn ghost sm" id="asVoz" title="Respostas faladas" aria-label="Respostas faladas" aria-pressed="false">🔈</button><button class="btn ghost sm" id="asCfg" title="Configurar IA" aria-label="Configurar IA">⚙️</button><button class="btn ghost sm" id="asLimpar" title="Nova conversa">Limpar</button><button class="btn ghost sm" id="asFechar" aria-label="Fechar assistente">${svg('x',2.2)}</button></div>
     <div class="as-body" id="asBody"></div>
     <form class="as-f" id="asForm"><textarea class="inp" id="asIn" rows="1" placeholder="Pergunte ou peça uma tarefa…" aria-label="Mensagem para o assistente"></textarea><button class="btn icon" id="asMic" type="button" aria-label="Falar" title="Falar (segure ou toque)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="btn pri icon" id="asSend" type="submit" aria-label="Enviar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
   </aside>`);
   $('#asFechar').addEventListener('click',asFechar);
+  $('#asCfg').addEventListener('click',()=>window.ASPonte&&ASPonte.abrirConfig());
   const mt=$('#asMotor'),mtPinta=()=>{const m=window.GT&&GT.motor?GT.motor():'claude';mt.textContent=m==='muse'?'✦ Muse':'✳ Claude';mt.dataset.m=m;mt.setAttribute('aria-label','IA em uso: '+(m==='muse'?'Muse (Meta)':'Claude')+'. Toque para trocar');asSub()};
   if(!(window.GT&&GT.ia))mt.hidden=true;mt.addEventListener('click',async()=>{if(GT.motor()==='muse'){GT.motor('claude');mtPinta();toast('Agora quem responde é o Claude');return}mt.disabled=true;const ok=await GT.museLigado();mt.disabled=false;if(!ok){toast('Muse pronto no sistema, mas falta a chave da Meta. Continua no Claude.');return}GT.motor('muse');mtPinta();toast('Agora quem responde é o Muse (Meta)')});mtPinta();
   vozInit();
@@ -6471,6 +6473,7 @@ function asRender(){
 async function asAbrir(){
   if(!AS.sample){AS.sample=await (window.claude&&window.claude.use?window.claude.use('sample'):null)}
   if(!AS.sample&&window.GT&&GT.ia)AS.sample={json:async(msgs,o)=>{const r=await GT.ia(msgs,o&&o.signal);const t=String(r.text||'');const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)return {resposta:t};try{return JSON.parse(t.slice(a,b+1))}catch(e){return {resposta:t}}}};
+  if(!AS.sample&&window.ASPonte&&ASPonte.sample)AS.sample=ASPonte.sample();
   if(!AS.sample){toast('O Assistente não está disponível nesta visualização. Abra o sistema pelo Claude.');return}
   asPainel();const p=$('#asPanel');p.hidden=false;AS.open=true;document.documentElement.classList.add('as-on');asRender();setTimeout(()=>{const i=$('#asIn');if(i)i.focus()},60);
 }
