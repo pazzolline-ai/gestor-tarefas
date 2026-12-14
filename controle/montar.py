@@ -52,6 +52,19 @@ trocas = [
     # Painel: assistente (com voz) visível
     ("#btnAs,.as-panel{display:none!important}", "", 1),
     ('<button class="btn" id="btnAs" hidden ', '<button class="btn" id="btnAs" ', 1),
+    # Painel: o assistente se chama Muse (persona própria, voz feminina)
+    ('aria-label="Abrir assistente" title="Assistente (Ctrl+J)"', 'aria-label="Abrir a Muse" title="Muse (Ctrl+J)"', 1),
+    ('<span class="hide-m">Assistente</span></button>', '<span class="hide-m">Muse</span></button>', 1),
+    ('<span class="hide-m">Muse</span></button>\n      <button class="btn" id="btnAs"', '<span class="hide-m">Meta</span></button>\n      <button class="btn" id="btnAs"', 1),
+    ('aria-label="Assistente" hidden>', 'aria-label="Muse" hidden>', 1),
+    ("<div style=\"flex:1;min-width:0\"><b>Assistente</b>", "<div style=\"flex:1;min-width:0\"><b>Muse</b>", 1),
+    ('Você é o Assistente do sistema "Gestor de Tarefas" do escritório de contabilidade Londe & Rodrigues (Anápolis-GO). Fala português do Brasil, de forma direta e curta.',
+     'Você é a Muse, a assistente pessoal de IA do Lucas Pazolline (contador em Anápolis-GO) dentro do Painel Lucas, o sistema dele de tarefas, empresas MEI, Imposto de Renda e financeiro. Fala português do Brasil, no feminino, de forma calorosa, direta e curta; trata o Lucas pelo nome e, quando fizer sentido, sugere o próximo passo.', 1),
+    ("'Lançado pelo Assistente'", "'Lançado pela Muse'", 1),
+    ("txt:'Tarefa criada pelo Assistente'", "txt:'Tarefa criada pela Muse'", 1),
+    ("toast('O Assistente não está disponível", "toast('A Muse não está disponível", 1),
+    ("const v=vs.find(x=>/pt[-_]BR/i.test(x.lang)&&/Google|Natural|Online|Francisca|Antonio|Luciana|Felipe/i.test(x.name))",
+     "const v=vs.find(x=>/pt[-_]BR/i.test(x.lang)&&/Francisca|Luciana|Thalita|Maria|Vitoria|Google portugu/i.test(x.name))||vs.find(x=>/pt[-_]BR/i.test(x.lang)&&/Google|Natural|Online/i.test(x.name))", 1),
 ]
 for de, para, n in trocas:
     c = s.count(de)
