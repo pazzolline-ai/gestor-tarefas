@@ -23,7 +23,7 @@ function criar() {
   Menu.setApplicationMenu(null);
   win.loadURL(URL_SISTEMA);
   // Links externos (WhatsApp, mapas, e-mail) abrem no navegador padrão
-  win.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\/web\.whatsapp\.com/.test(url)) { abrirWhats(); return { action: 'deny' }; } if (/^https:\/\/waspeed\.painel\//.test(url)) { abrirWaspeed(); return { action: 'deny' }; } if (/^https:\/\/navegador\.painel\//.test(url)) { let u = ''; try { u = new URL(url).searchParams.get('u') || ''; } catch (_) {} abrirNavegador(u); return { action: 'deny' }; } if (/^(https?:|mailto:|webcal:)/.test(url)) shell.openExternal(url); return { action: 'deny' }; });
+  win.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\/web\.whatsapp\.com/.test(url)) { abrirWhats(); return { action: 'deny' }; } if (/^https:\/\/waspeed\.painel\//.test(url)) { abrirWaspeed(); return { action: 'deny' }; } if (/^https:\/\/muse\.painel\//.test(url)) { abrirMuse(); return { action: 'deny' }; } if (/^https:\/\/navegador\.painel\//.test(url)) { let u = ''; try { u = new URL(url).searchParams.get('u') || ''; } catch (_) {} abrirNavegador(u); return { action: 'deny' }; } if (/^(https?:|mailto:|webcal:)/.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   win.webContents.on('will-navigate', (e, url) => {
     try { const h = new URL(url).host; if (h && h !== HOST) { e.preventDefault(); if (/^(https?:|mailto:|webcal:)/.test(url)) shell.openExternal(url); } } catch (_) {}
   });
@@ -62,6 +62,27 @@ function abrirWhats() {
   whats.loadURL('https://web.whatsapp.com/', { userAgent: UA_CHROME });
   whats.webContents.on('dom-ready', () => { whats.webContents.executeJavaScript(VIGIA_MENCAO).catch(() => {}); });
   whats.webContents.on('console-message', (e, _lv, msg) => { const t = typeof msg === 'string' ? msg : (e && e.message) || ''; if (t.startsWith('__GTMENCAO__')) { try { mencaoParaTarefa(JSON.parse(t.slice(12))); } catch (_) {} } });
+}
+
+// Muse (agente de IA da Meta) dentro do programa: entra uma vez com a conta Meta e o login fica salvo
+let muse = null;
+const MUSE_HOSTS = /(^|\.)(muse\.ai|meta\.com|facebook\.com|instagram\.com|fbcdn\.net|whatsapp\.com|accountscenter\.meta\.com)$/;
+function abrirMuse() {
+  if (muse && !muse.isDestroyed()) { if (muse.isMinimized()) muse.restore(); muse.show(); muse.focus(); return; }
+  const b = win ? win.getBounds() : { x: 80, y: 40, width: 1400, height: 900 };
+  const w = Math.min(560, b.width);
+  const opts = { partition: 'persist:muse', contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: true };
+  muse = new BrowserWindow({ width: w, height: b.height, x: b.x + Math.max(0, b.width - w), y: b.y,
+    title: 'Muse', backgroundColor: '#0e1014', autoHideMenuBar: true, icon: path.join(__dirname, 'build', 'icon.png'), webPreferences: opts });
+  muse.webContents.setUserAgent(UA_CHROME);
+  muse.webContents.session.setPermissionRequestHandler((wc, perm, cb) => cb(['notifications', 'media', 'clipboard-read', 'clipboard-sanitized-write', 'fullscreen'].includes(perm)));
+  // Login da Meta pode abrir janelinha: fica na mesma sessão; o resto abre no navegador padrão
+  muse.webContents.setWindowOpenHandler(({ url }) => {
+    try { if (MUSE_HOSTS.test(new URL(url).host)) return { action: 'allow', overrideBrowserWindowOptions: { autoHideMenuBar: true, webPreferences: opts } }; } catch (_) {}
+    if (/^(https?:|mailto:)/.test(url)) shell.openExternal(url); return { action: 'deny' };
+  });
+  muse.on('close', (e) => { if (!saindo) { e.preventDefault(); muse.hide(); } });
+  muse.loadURL('https://muse.ai/', { userAgent: UA_CHROME });
 }
 
 // Navegador dentro do programa: abas, endereço, voltar/avançar; logins ficam salvos
@@ -105,6 +126,7 @@ function criarBandeja() {
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: 'Abrir', click: mostrar },
     { label: 'WhatsApp', click: abrirWhats },
+    ...(URL_SISTEMA.includes('/controle/') ? [{ label: 'Muse', click: abrirMuse }] : []),
     { label: 'Navegador', click: () => abrirNavegador('') },
     ...(URL_SISTEMA.includes('/controle/') ? [{ label: 'Envio de boletos (WASPEED)', click: abrirWaspeed }] : []),
     { label: 'Iniciar junto com o Windows', type: 'checkbox', checked: app.getLoginItemSettings().openAtLogin,
