@@ -22,7 +22,6 @@
     /* Von Restorff: o principal se destaca */
     '.btn.pri{position:relative}' +
     /* Lei de Fitts: área de toque maior nos botões pequenos, sem mexer no layout */
-    '.xbtn,.pd-ck,.ag-ck{position:relative}.xbtn::after,.pd-ck::after,.ag-ck::after{content:"";position:absolute;inset:-8px}' +
     /* Toast com mola (pico e fim: o final é lembrado) */
     '.toast{animation:mvToast .28s var(--mv-mola)!important}' +
     '@keyframes mvToast{from{opacity:0;transform:translate(-50%,14px) scale(.92)}to{opacity:1;transform:translate(-50%,0) scale(1)}}' +
