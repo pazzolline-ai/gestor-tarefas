@@ -7305,7 +7305,10 @@ $('#btnBusca').addEventListener('click',buscaModal);
 (function(){try{if(localStorage.getItem('cs.side')==='mini')document.documentElement.dataset.side='mini'}catch(e){}})();
 $('#sideTg').addEventListener('click',()=>{const r=document.documentElement;const mini=r.dataset.side!=='mini';if(mini)r.dataset.side='mini';else delete r.dataset.side;try{localStorage.setItem('cs.side',mini?'mini':'')}catch(e){}const b=$('#sideTg');b.title=b.ariaLabel=mini?'Expandir menu':'Recolher menu'});
 const menuM=$('#menuMais'),btnM=$('#btnMais');
-btnM.addEventListener('click',ev=>{ev.stopPropagation();const open=menuM.hidden;menuM.hidden=!open;btnM.setAttribute('aria-expanded',open)});
+// O menu nunca passa da borda da janela: mede o espaço abaixo do botão e rola por dentro
+function menuMede(){const r=btnM.getBoundingClientRect();menuM.style.setProperty('--mt',Math.round(r.bottom+18)+'px');menuM.style.setProperty('--mw',Math.round(r.right-12)+'px')}
+addEventListener('resize',()=>{if(!menuM.hidden)menuMede()});
+btnM.addEventListener('click',ev=>{ev.stopPropagation();const open=menuM.hidden;menuM.hidden=!open;if(open){menuM.scrollTop=0;menuMede()}btnM.setAttribute('aria-expanded',open)});
 document.addEventListener('click',ev=>{if(!menuM.hidden&&!ev.target.closest('.menu-wrap')){menuM.hidden=true;btnM.setAttribute('aria-expanded','false')}});
 menuM.addEventListener('click',ev=>{if(ev.target.closest('.btn')){menuM.hidden=true;btnM.setAttribute('aria-expanded','false')}});
 $('#btnIA').addEventListener('click',()=>iaModal());
@@ -8918,6 +8921,12 @@ h1,h2,h3,.top h1,.mh h3,.ph h2{font-family:var(--f-head)}
   .as-h .as-motor{font-size:12px}
   .as-h small{max-width:100%}
 }
+/* Menu ⋯ no computador: cabe na janela, com rolagem; duas colunas quando há largura (15/12/2026) */
+@media(min-width:761px){
+  #menuMais:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr);align-content:start;width:min(290px,var(--mw,290px));min-width:0;max-height:calc(100vh - var(--mt,90px));max-height:calc(100dvh - var(--mt,90px));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+  #menuMais .btn{min-width:0}#menuMais .btn svg{flex:none}#menuMais .btn>span{display:block!important;min-width:0}
+}
+@media(min-width:1000px){#menuMais:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr));width:min(580px,var(--mw,580px))}}
 </style>
 <script>/* Movimento do Painel Lucas — 19 princípios de animação de interface.
    Injetado só no Controle (montar.py). Desliga sozinho com "reduzir movimento" do sistema
