@@ -1718,7 +1718,7 @@ function cabeca(o){const c=document.querySelector('#sbLogin .lg-card');c.querySe
 function tela(html,o){o=o||{};let el=document.getElementById('sbLogin'),novo=false;if(el&&el.classList.contains('saindo')){el.remove();el=null}if(!el){el=document.createElement('div');el.id='sbLogin';document.body.appendChild(el);novo=true}
   const capa=novo&&!o.direto&&!LXR.calmo()&&!tela.viu;tela.viu=true;
   el.innerHTML=`<div class="lg-card${o.direto?' aberta fixa':''}${capa?' capa':''}"><div class="lx-ceu" aria-hidden="true"></div><button class="lx-rob" type="button" tabindex="-1" aria-hidden="true"><i><b></b></i></button>
-  <div class="lg-wel"><span>Boas-vindas à</span><h2>Londe &amp; Rodrigues, onde a equipe anda junto</h2><p>Guias, notas e prazos em um lugar só, no ritmo de cada um.</p></div>
+  <div class="lg-wel"><span>Boas-vindas à</span><h2>GESTÃO,<br>onde a equipe anda junto</h2><p>Guias, notas e prazos em um lugar só, no ritmo de cada um.</p></div>
   <div class="lx-doca um"><button class="btn pri" type="button" data-lx="entrar">Entrar</button><button class="btn" type="button" data-lx="criar" hidden>Criar meu usuário</button><small hidden>O escritório confere cada cadastro antes de liberar o acesso.</small></div>
   <button class="lx-capa" type="button"><i></i><b>Deslize para cima para começar</b></button>
   <div class="lg-form"><button class="lx-fecha" type="button" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="lx-pil" aria-hidden="true"></div><div class="lg-cab"><h3 class="lg-h"></h3><p></p></div><div class="lg-fields">${html}</div></div></div>`;
