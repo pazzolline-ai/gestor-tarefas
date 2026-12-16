@@ -83,7 +83,21 @@ trocas = [
     ('<div style="white-space:pre-wrap">${esc(t.descricao)}</div>', '<div style="white-space:pre-wrap">${esc(ctlDesc(t))}</div>', 1),
     # Inadimplência abre no espaço principal (o menu levava a um aviso); continua pedindo a senha do Financeiro
     ("  if(WS!=='pessoal')return `<section class=\"panel\">${empty('A Inadimplência fica no espaço Lucas, junto do Financeiro.')}</section>`;\n", "", 1),
-    ("const NOVIDADES=[\n", "const NOVIDADES=[\n {id:'2026-12-16-inicio',data:'16/12/2026',itens:['🏠 Início reorganizado: primeiro o que vence, depois quem está devendo, as guias DAS-MEI e a visão do escritório.','Tarefa sem responsável ou parada agora aparece avisada no topo.','Inadimplência abre direto pelo menu, com a senha do Financeiro.']},\n", 1),
+    ("const NOVIDADES=[\n", "const NOVIDADES=[\n {id:'2026-12-16-layout',data:'16/12/2026',itens:['🧭 Layout mais limpo: barra de cima em uma linha, menu com um grupo aberto por vez e sem o setor Contábil.','🏠 Início reorganizado: primeiro o que vence, depois quem está devendo, as guias DAS-MEI e a visão do escritório.','Tarefa sem responsável ou parada agora aparece avisada no topo.','Inadimplência abre direto pelo menu, com a senha do Financeiro.']},\n", 1),
+    # Layout: sem o setor Contábil (tarefas antigas continuam guardadas e editáveis)
+    ("const MODS=MODS_TODOS.filter(m=>m[0]!=='bpo');", "const MODS=MODS_TODOS.filter(m=>m[0]!=='bpo'&&m[0]!=='contabil');const LINK_APK='https://github.com/pazzolline-ai/gestor-tarefas/releases/download/app-android-controle/Controle-Lucas.apk';", 1),
+    ("['contabil','Contábil','#3fb67e',['@contabil']],", "", 1),
+    ("(tMod==='bpo'?MODS_TODOS:MODS)", "(['bpo','contabil'].includes(tMod)?MODS_TODOS:MODS)", 1),
+    # filtro de setor vale só na tela Tarefas; antes acompanhava o Lucas até no Início
+    ("mod:(m=>MODL[m]?m:'')(lsGet('cs.mod',''))", "mod:''", 1),
+    ("}UI.view=view;if(view==='chat')chatMarcar();", "}UI.view=view;if(view!=='tarefas'&&UI.mod){UI.mod='';lsSet('cs.mod','')}lsSet('gt.navg',{geral:true});if(view==='chat')chatMarcar();", 1),
+    ("{UI.mod=ds.mod;lsSet('cs.mod',UI.mod);UI.fCat='';render();return}", "{UI.mod=ds.mod;lsSet('cs.mod',UI.mod);UI.fCat='';if(UI.view==='dashboard'&&ds.mod)go('tarefas');else render();return}", 1),
+    ("  const v=$('#view');\n  try{v.innerHTML=({dashboard:", "  document.documentElement.toggleAttribute('data-filtra',!!UI.resp||['tarefas','cobrancas','agenda','relatorios','prioridades'].includes(UI.view));\n  const v=$('#view');\n  try{v.innerHTML=({dashboard:", 1),
+    # Inadimplência quebrava quando o cliente já tinha cobrança registrada (função só existia em outra tela)
+    ("' · cobrado '+quando(ult)", "' · cobrado '+(d=>d<=0?'hoje':d===1?'ontem':'há '+d+' dias')(dias(String(ult).slice(0,10),hoje()))", 1),
+    # menu: um grupo aberto por vez
+    ("const op=aberto[id]||(cur&&cur[0]===id);", "const mao=Object.keys(aberto).find(k=>k!=='geral');const op=mao?(mao===id&&aberto[id]):(cur&&cur[0]===id);", 1),
+    ("const op=!box.classList.contains('open');a[g.dataset.navg]=op;lsSet('gt.navg',a);", "const op=!box.classList.contains('open');Object.keys(a).forEach(k=>{if(k!=='geral')delete a[k]});a[g.dataset.navg]=op;lsSet('gt.navg',a);box.parentElement.querySelectorAll('.nav-grp.open').forEach(x=>{if(x!==box)x.classList.remove('open')});", 1),
 ]
 for de, para, n in trocas:
     c = s.count(de)
@@ -98,7 +112,8 @@ if not sep:
     sys.exit('Controle: fim do </body> não encontrado')
 acab = (raiz / 'controle' / 'acabamento.js').read_text(encoding='utf-8')
 ico = (raiz / 'controle' / 'icones.js').read_text(encoding='utf-8')
-s = antes + '<script>' + mov + '</script><script>' + acab + '</script><script>' + ico + '</script>' + sep + depois
+lay = (raiz / 'controle' / 'layout.js').read_text(encoding='utf-8')
+s = antes + '<script>' + mov + '</script><script>' + acab + '</script><script>' + ico + '</script><script>' + lay + '</script>' + sep + depois
 
 saida = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else raiz / 'controle' / 'index.html')
 saida.parent.mkdir(parents=True, exist_ok=True)
