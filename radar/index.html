@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Radar de Clientes</title>
+<meta name="theme-color" content="#0d0c0b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Radar">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<div id="app"><div class="carga" role="status">Abrindo…</div></div>
+<div id="folha" hidden></div>
+<div id="aviso" role="status" aria-live="polite"></div>
+<script src="vendor/supabase.js"></script>
+<script src="config.js"></script>
+<script src="logica.js"></script>
+<script src="radar.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
