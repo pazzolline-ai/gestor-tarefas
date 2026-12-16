@@ -65,6 +65,26 @@ trocas = [
     ("toast('O Assistente não está disponível", "toast('A Muse não está disponível", 1),
     ("const v=vs.find(x=>/pt[-_]BR/i.test(x.lang)&&/Google|Natural|Online|Francisca|Antonio|Luciana|Felipe/i.test(x.name))",
      "const v=vs.find(x=>/pt[-_]BR/i.test(x.lang)&&/Francisca|Luciana|Thalita|Maria|Vitoria|Google portugu/i.test(x.name))||vs.find(x=>/pt[-_]BR/i.test(x.lang)&&/Google|Natural|Online/i.test(x.name))", 1),
+    # Início do Painel Lucas: ordem por importância, sem blocos repetidos (funções em controle/inicio.js)
+    ("function vDashboard(){\n", (raiz / 'controle' / 'inicio.js').read_text(encoding='utf-8') + "function vDashboard(){\n", 1),
+    ("${versHtml()}${dashTopo(all,ab,cHoje,cAtr,cAg,cConc)}", "${versHtml()}${ctlTopo(dashTopo(all,ab,cHoje,cAtr,cAg,cConc),prox)}", 1),
+    ("  ${graficos(all)}\n  <div class=\"grid2\">", "  ${graficos(all)}\n  ${ctlFim({cob,prox,ag,agHtml,concl})}`;\n  return `<div class=\"grid2\">", 1),
+    ("  requestAnimationFrame(vvLigar);\n", "  ctlCartoes(c);\n  requestAnimationFrame(vvLigar);\n", 1),
+    ("s:t.empresaId&&empresa(t.empresaId)?empNome(t.empresaId):'',at:", "s:[t.empresaId&&empresa(t.empresaId)?empNome(t.empresaId):'',ctlAviso(t)].filter(Boolean).join(' · '),at:", 1),
+    # o card do topo já mostra os atrasados; o resumo não repete
+    ("+st('Honorários atrasados',brlF(va)", "+ctlNada('Honorários atrasados',brlF(va)", 1),
+    # menu Prioridades com o mesmo número do "Ver tudo"
+    ("nPri=priUrgentes()", "nPri=priAtivos().length", 1),
+    # tarefas da rotina vêm com prioridade "media", que não existia na lista (saía "undefined")
+    ("const PRI={normal:'Normal',alta:'Alta',urgente:'Urgente'};", "const PRI=Object.defineProperty({normal:'Normal',alta:'Alta',urgente:'Urgente'},'media',{value:'Normal'});", 1),
+    ("const prio=p=>p&&p!=='normal'?", "const prio=p=>p&&p!=='normal'&&p!=='media'?", 1),
+    # quantidade de MEIs sempre a atual
+    ("guias dos '+meis.length+' clientes MEI", "guias dos clientes MEI", 1),
+    ("${t.descricao?`\\n\\n${t.descricao}`:''}", "${t.descricao?`\\n\\n${ctlDesc(t)}`:''}", 1),
+    ('<div style="white-space:pre-wrap">${esc(t.descricao)}</div>', '<div style="white-space:pre-wrap">${esc(ctlDesc(t))}</div>', 1),
+    # Inadimplência abre no espaço principal (o menu levava a um aviso); continua pedindo a senha do Financeiro
+    ("  if(WS!=='pessoal')return `<section class=\"panel\">${empty('A Inadimplência fica no espaço Lucas, junto do Financeiro.')}</section>`;\n", "", 1),
+    ("const NOVIDADES=[\n", "const NOVIDADES=[\n {id:'2026-12-16-inicio',data:'16/12/2026',itens:['🏠 Início reorganizado: primeiro o que vence, depois quem está devendo, as guias DAS-MEI e a visão do escritório.','Tarefa sem responsável ou parada agora aparece avisada no topo.','Inadimplência abre direto pelo menu, com a senha do Financeiro.']},\n", 1),
 ]
 for de, para, n in trocas:
     c = s.count(de)
