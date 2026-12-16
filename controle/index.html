@@ -2021,7 +2021,7 @@ const ST={
   concluida:{l:'Concluída',c:'var(--grn)'}
 };
 const STK=Object.keys(ST);
-const PRI={normal:'Normal',alta:'Alta',urgente:'Urgente'};
+const PRI=Object.defineProperty({normal:'Normal',alta:'Alta',urgente:'Urgente'},'media',{value:'Normal'});
 const CATS=['Abertura de empresa','Alteração contratual','Alteração de endereço','Alteração de sócios','Entrada de sócio','Saída de sócio','Alteração de capital social','Alteração de CNAE','Alteração de nome empresarial','Alteração cadastral','DBE','Junta Comercial','Receita Federal','Prefeitura','Inscrição Estadual','Certidões','Baixa de empresa','Desenquadramento','Outros'];
 const TIPOS=['WhatsApp','Ligação','E-mail','Reunião','Solicitação','Observação'];
 const REGIMES=['Simples Nacional','MEI','Lucro Presumido','Lucro Real','Imune / Isenta','Outro'];
@@ -2396,7 +2396,7 @@ function contatosDe(empId){return [...D.contatos.entries()].map(([id,c])=>Object
 
 /* ---------- Componentes ---------- */
 const pill=s=>`<span class="pill" style="--c:${ST[s]?ST[s].c:'var(--dim)'}">${esc(ST[s]?ST[s].l:s)}</span>`;
-const prio=p=>p&&p!=='normal'?`<span class="prio ${p}">${PRI[p]}</span>`:'';
+const prio=p=>p&&p!=='normal'&&p!=='media'?`<span class="prio ${p}">${PRI[p]}</span>`:'';
 function prazoTxt(t,i){
   if(!i.aberta)return `<span class="date">concluída ${fmtC(t.concluidoEm)}</span>`;
   if(!t.prazo)return '<span class="date">sem prazo</span>';
@@ -2495,7 +2495,7 @@ function kpiGestao(){const h=hoje(),ab=tarefas().filter(t=>t.status!=='concluida
   const fis=ab.filter(t=>modDe(t)==='fiscal'&&t.prazo&&t.prazo>=h&&dias(h,t.prazo)<=7).length;
   const st=(l,v,sub,attr,cor)=>`<button class="pd-st" ${attr}><small>${l}</small><b style="${cor?'color:'+cor:''}">${v}</b><em>${sub}</em></button>`;
   let fin='';if(finVisivel()){const m=h.slice(0,7),ln=finLinhas(m),rec=ln.filter(x=>!x.pago).reduce((a,x)=>a+(+x.valor||0),0),pg=ln.filter(x=>x.pago).reduce((a,x)=>a+(+x.valor||0),0),at=finAtrasados(),va=at.reduce((a,x)=>a+(+x.valor||0),0);
-    fin=st('Honorários a receber',brlF(rec),'no mês · '+brlF(pg)+' já recebido','data-go="financeiro"')+st('Honorários atrasados',brlF(va),at.length?plural(new Set(at.map(x=>x.id)).size,'cliente','clientes')+' em atraso':'ninguém em atraso','data-go="'+(priVe('inadimp')?'inadimp':'financeiro')+'"',at.length?'var(--red)':'')}
+    fin=st('Honorários a receber',brlF(rec),'no mês · '+brlF(pg)+' já recebido','data-go="financeiro"')+ctlNada('Honorários atrasados',brlF(va),at.length?plural(new Set(at.map(x=>x.id)).size,'cliente','clientes')+' em atraso':'ninguém em atraso','data-go="'+(priVe('inadimp')?'inadimp':'financeiro')+'"',at.length?'var(--red)':'')}
   return `<section class="kpi-row" aria-label="Indicadores de gestão">${st('Empresas ativas',ativas,plural(D.empresas.size-ativas,'inativa','inativas'),'data-go="empresas"')}${st('Em andamento',and,plural(atr,'tarefa atrasada','tarefas atrasadas'),'data-go-list="andamento"')}${st('Prazos fiscais',fis,'nos próximos 7 dias','data-pri-mod="fiscal"',fis?'var(--amb)':'')}${fin}</section>`}
 /* ---------- Cartões vivos (15/12/2026): só no espaço Lucas e no Painel Lucas ---------- */
 const VV={i:0,ant:{},tmr:0,pausa:0};
@@ -2506,7 +2506,7 @@ function vvFila(){const h=hoje(),o=[];
   const ab=[...D.tarefas.entries()].map(([id,t])=>Object.assign({id},t)).filter(t=>t.status!=='concluida'&&!pausaT(t));
   const peso=t=>(t.prioridade==='urgente'?0:1);
   ab.filter(t=>t.prazo||t.prioridade==='urgente').sort((a,b)=>byPrazo(a,b)||peso(a)-peso(b)).slice(0,5).forEach(t=>{const d=t.prazo?dias(h,t.prazo):null;
-    o.push({hot:d!==null&&d<0,r:d===null?'Urgente, sem prazo':d<0?'Atrasada há '+plural(-d,'dia','dias'):d===0?'Vence hoje':d===1?'Vence amanhã':'Vence em '+d+' dias',t:t.titulo||'Tarefa',s:t.empresaId&&empresa(t.empresaId)?empNome(t.empresaId):'',at:`data-open="${t.id}"`,b:'Abrir tarefa'})});
+    o.push({hot:d!==null&&d<0,r:d===null?'Urgente, sem prazo':d<0?'Atrasada há '+plural(-d,'dia','dias'):d===0?'Vence hoje':d===1?'Vence amanhã':'Vence em '+d+' dias',t:t.titulo||'Tarefa',s:[t.empresaId&&empresa(t.empresaId)?empNome(t.empresaId):'',ctlAviso(t)].filter(Boolean).join(' · '),at:`data-open="${t.id}"`,b:'Abrir tarefa'})});
   return o}
 function vvMin(s){const p=String(s||'').split(':');return (+p[0]||0)*60+(+p[1]||0)}
 function vvFrase(x){return x?`<span class="vv-r${x.hot?' hot':''}">${esc(x.r)}</span><b>${esc(x.t)}</b>${x.s?`<small>${esc(x.s)}</small>`:''}`:`<span class="vv-r">Tudo em dia</span><b>Nenhuma tarefa com prazo</b><small>Crie a próxima para ela aparecer aqui.</small>`}
@@ -2541,6 +2541,7 @@ function vvMontar(){
   c.push(`<button class="vv-c" data-go="financeiro"><span class="vv-l">Recebido no mês</span>${fech?'<span class="vv-n m">R$ ••••</span>':vvNum('hon',din(vP)).replace('class="vv-n"','class="vv-n m"')}<small>${fech?'Abra o Financeiro para ver':vT?'de '+esc(din(vT)):'Nenhum honorário neste mês'}</small><svg class="vv-cv" viewBox="0 0 120 46" aria-hidden="true"><path d="M4 40C40 40 60 6 116 6"/>${fech||!vT?'':`<path class="f" pathLength="100" d="M4 40C40 40 60 6 116 6" stroke-dasharray="${vvArco(bz,p)} 200"/><circle class="hl" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="4.5"/><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="4.5"/>`}</svg></button>`);
   // 7. Água do dia
   if(agua){const n=sdDia(h).agua||0,mt=8;c.push(`<div class="vv-c vv-ag" style="--a:${Math.min(100,n*100/mt)}%"><span class="vv-l">Água hoje</span><span class="vv-u">${vvNum('agua',n)} ${n===1?'copo':'copos'}</span><span class="vv-gt" aria-hidden="true">${Array.from({length:mt},(_,k)=>`<i class="${k<n?'on':''}"></i>`).join('')}</span><span class="vv-bs"><button class="vv-b pri" data-sdagua="1">+ 1 copo</button>${n?'<button class="vv-b" data-sdagua="-1" aria-label="Tirar um copo">−</button>':''}</span></div>`)}
+  ctlCartoes(c);
   requestAnimationFrame(vvLigar);
   return `<section class="vv${novo?' novo':''}" aria-label="Cartões do dia">${c.join('')}</section>`}
 function vvArco(bz,p){let t=0,a=0,q=bz(0);for(let i=1;i<=100;i++){const b=bz(i/100),d=Math.hypot(b[0]-q[0],b[1]-q[1]);t+=d;if(i/100<=p+1e-9)a+=d;q=b}return (100*a/t).toFixed(1)}
@@ -2592,6 +2593,73 @@ button.vv-c{cursor:pointer}button.vv-c:active{transform:scale(.97);transition-du
 @media(max-width:420px){.vv{gap:8px}.vv-c{padding:14px;border-radius:22px;min-height:168px}.vv-n{font-size:34px}.vv-n.m{font-size:23px}.vv-f b{font-size:22px}.vv-ag .vv-b{padding:0 14px}.vv-orb svg{width:124px;height:124px;right:-34px;top:22px}}
 @media(prefers-reduced-motion:reduce){.vv *{animation:none!important;transition:none!important}}
 </style>`);
+/* ---------- Início do Painel Lucas (16/12/2026) ----------
+   Entra dentro do sistema pelo montar.py; só no Controle, o Gestor do escritório não muda.
+   Ordem: o que vence → quem está devendo → guias DAS-MEI → visão do escritório. */
+function ctlNada(){return ''}
+function ctlGuiasN(){const l=meiLista();return {l,tot:l.length,ok:l.filter(x=>x.d&&(x.d.emitida||x.d.enviada||x.d.paga)).length}}
+function ctlEhDas(t){return norm(t.categoria||'')==='das-mei'&&!t.empresaId&&String(t.id||'')==='dasmei-rot-'+dasComp().replace('-','')}
+// O texto da rotina guardava a quantidade de MEIs do dia em que foi criada; aqui vale a de agora
+function ctlDesc(t){const d=String(t.descricao||'');const n=meiLista().length;return n&&t.status!=='concluida'&&t.origem==='rotina'?d.replace(/guias dos \d+ clientes MEI/,'guias dos '+n+' clientes MEI'):d}
+function ctlAviso(t){const o=[];if(!t.responsavel)o.push('Sem responsável');if(ctlEhDas(t)){const g=ctlGuiasN();if(g.tot)o.push(g.ok+' de '+g.tot+' guias emitidas')}return o.join(' · ')}
+// Cartões: tira os dois que repetiam o primeiro e põe os honorários atrasados no topo
+function ctlCartoes(c){
+  if(!finVisivel()||c.length<6)return;
+  const gs=finAgrupar(finAtrasados()).sort((a,b)=>b.max-a.max),n=gs.length,nm=g=>g.e&&(g.e.fantasia||g.e.razao||g.e.nome)||'Cliente';
+  const tela=priVe('inadimp')?'inadimp':'financeiro';
+  const total=gs.reduce((a,g)=>a+(+g.total||0),0),val=n&&!FIN.oculto&&finLiberado()?' · '+esc(brlF(total)):'';
+  c.splice(1,2,`<div class="vv-c g2 ctl-hon"><div class="ctl-hon-a"><span class="vv-l">Honorários atrasados${val}</span>${n?`<span class="vv-u">${vvNum('dev',n)} ${n===1?'cliente':'clientes'}</span>`:'<span class="vv-n m">Ninguém devendo</span>'}<span class="vv-bs"><button class="vv-b${n?' pri':''}" data-go="${tela}">${n?'Cobrar clientes':'Ver financeiro'}</button></span></div>${n?`<ul>${gs.slice(0,3).map(g=>`<li><span>${esc(nm(g))}</span><em>${plural(g.max,'dia','dias')}</em></li>`).join('')}${n>3?`<li class="mais">e mais ${n-3}</li>`:''}</ul>`:''}</div>`);
+}
+function ctlLinha(t){const i=info(t),das=ctlEhDas(t),g=das?ctlGuiasN():null,f=[];
+  if(!t.responsavel)f.push('<span class="flag red">Sem responsável</span>');
+  if(i.parado)f.push(`<span class="flag amb">Parada há ${plural(i.semUpd,'dia','dias')}</span>`);
+  if(g&&g.tot)f.push(`<span class="flag ${g.ok===g.tot?'grn':'amb'}">${g.ok} de ${g.tot} guias emitidas</span>`);
+  return `<div class="ctl-ln"><div class="ctl-t" data-open="${t.id}"><b>${esc(t.titulo)}</b><small>${[MODL[modDe(t)],t.empresaId?empNome(t.empresaId):'',t.responsavel].filter(Boolean).map(esc).join(' · ')}</small>${f.length?`<div class="ctl-fl">${f.join('')}</div>`:''}</div><span class="pd-pz ${i.ate===0?'hoje':''}">${i.ate===0?'Hoje':i.ate===1?'Amanhã':'em '+plural(i.ate,'dia','dias')}</span>${!t.responsavel?`<button class="btn sm" data-edit-task="${t.id}">Definir responsável</button>`:i.parado?`<button class="btn sm" data-cobrar="${t.id}">Cobrar</button>`:''}</div>`}
+function ctlProx(prox){return `<section class="pd-card" style="animation-delay:.12s"><div class="ctl-h"><h3>Próximos 7 dias</h3><span>${plural(prox.length,'prazo','prazos')}</span></div>${prox.length?`<div>${prox.slice(0,6).map(ctlLinha).join('')}</div>${prox.length>6?`<button class="btn ghost sm" data-go="tarefas">Ver todos (${prox.length})</button>`:''}`:'<div class="pd-vz">Nenhum prazo nos próximos 7 dias.</div>'}</section>`}
+function ctlGuias(){const {l,tot,ok}=ctlGuiasN();if(!tot)return '';
+  const falta=l.filter(x=>!(x.d&&(x.d.enviada||x.d.paga))).sort((a,b)=>(a.d&&a.d.emitida?1:0)-(b.d&&b.d.emitida?1:0)),vis=falta.slice(0,6),dv=dias(hoje(),dasVenc());
+  const tela=mode==='db'&&WS!=='pessoal';
+  return `<section class="pd-card ctl-das"><div class="ctl-h"><h3>Guias DAS-MEI · ${compTxt(l[0].comp)}</h3><span>${dv<0?'venceu em '+fmt(dasVenc()):dv===0?'vence hoje':'vence em '+plural(dv,'dia','dias')+' · '+fmt(dasVenc())}</span></div>
+  <div class="ctl-pg"><div class="pd-bar"><i style="width:${Math.round(ok*100/tot)}%"></i></div><b>${ok} de ${tot} emitidas</b></div>
+  ${vis.length?`<div>${vis.map(x=>{const em=x.d&&x.d.emitida;return `<div class="ctl-g"><div class="ctl-t"><b>${esc(x.e.fantasia||x.e.razao)}</b><small class="mono">${esc(x.e.cnpj||'CNPJ não cadastrado')}</small></div><span class="flag ${em?'amb':''}">${em?'Falta enviar':'Pendente'}</span><div class="ctl-a">${x.e.cnpj?`<button class="btn ghost sm" data-copy="${esc(x.e.cnpj.replace(/\D/g,''))}">Copiar CNPJ</button>`:''}<a class="btn ghost sm" href="${PGMEI}" target="_blank" rel="noopener">PGMEI</a>${em?`${x.e.whatsapp?`<a class="wabtn" href="${waLink(x.e.whatsapp,dasMsg(x))}" target="_blank" rel="noopener" title="Enviar no WhatsApp" aria-label="Enviar no WhatsApp">${svg('wa',2)}</a>`:''}<button class="btn sm" data-das="${x.id}|enviada">Enviada</button>`:`<button class="btn sm" data-das="${x.id}|emitida">Emitida</button>`}</div></div>`}).join('')}</div>`:'<div class="pd-vz">Todas as guias foram emitidas e enviadas.</div>'}
+  ${tela?`<div><button class="btn ghost sm" data-go="dasmei">${falta.length>6?'Ver as outras '+(falta.length-6):'Abrir Guias DAS-MEI'}</button></div>`:''}</section>`}
+// Reaproveita o topo do Gestor e só muda os blocos de lugar; se ele mudar, mostra como veio
+function ctlTopo(html,prox){
+  try{const tira=re=>{const m=html.match(re);if(!m)throw new Error('bloco não encontrado');html=html.replace(m[0],()=>'');return m[0]};
+    const orig=html;
+    try{const st=tira(/<section class="pd-stats" aria-label="Resumo">[\s\S]*?<\/section>/);
+      const sem=tira(/<section class="pd-card" style="animation-delay:\.15s">[\s\S]*?<\/section>/);
+      const ag=tira(/<section class="pd-card" style="animation-delay:\.2s">[\s\S]*?<\/section>/);
+      const a='<div class="pd-grid">',b='<aside ',m='<div class="pd-mais">Visão do escritório</div>';
+      if(![a,b,m].every(x=>html.split(x).length===2))throw new Error('estrutura mudou');
+      return html.replace(a,()=>a+'<div class="ctl-col">').replace(b,()=>ctlProx(prox)+(/>0 prazos<\/span>/.test(sem)?'':sem)+'</div>'+b).replace('</aside>',()=>(ag.includes('pd-ev')?ag:'')+'</aside>').replace(m,()=>ctlGuias()+m+st)
+    }catch(e){console.warn('Início do Painel:',e.message);return orig+ctlGuias()}
+  }catch(e){return html}}
+function ctlFim(x){const ids=new Set(x.prox.map(t=>t.id)),cob=x.cob.filter(t=>!ids.has(t.id)),prot=protLista().length,vazio=[];
+  if(!cob.length)vazio.push('tarefas a cobrar');if(!prot)vazio.push('protocolos em órgãos');if(!x.ag.size)vazio.push('empresas aguardando');
+  const p=[];
+  if(cob.length)p.push(`<section class="panel cobrar"><div class="ph"><h2>Preciso cobrar</h2><span class="flag red">${cob.length}</span><span class="sp"></span>${cob.length>5?'<button class="btn ghost sm" data-go="cobrancas">Ver todas</button>':''}</div><div class="cb-list">${cob.slice(0,5).map(cbItem).join('')}</div></section>`);
+  if(prot)p.push(protPanel());
+  if(x.ag.size)p.push(`<section class="panel"><div class="ph"><h2>Empresas aguardando</h2><span class="flag">${x.ag.size}</span></div><div class="rows">${x.agHtml}</div></section>`);
+  if(x.concl.length)p.push(`<section class="panel"><div class="ph"><h2>Concluídas recentemente</h2></div><div class="rows">${x.concl.map(rowTask).join('')}</div></section>`);
+  return `<div class="ctl-fim">${p.join('')}</div>${vazio.length?`<p class="ctl-vz">Nada em: ${vazio.join(', ')}.</p>`:''}`}
+document.head.insertAdjacentHTML('beforeend',`<style id="ctl-inicio">
+.ctl-col{display:flex;flex-direction:column;gap:22px;min-width:0}
+.ctl-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.ctl-h span{font-size:12.5px;color:var(--mut)}
+.ctl-ln,.ctl-g{display:flex;align-items:center;gap:14px;padding:12px 0;border-top:1px solid var(--line);min-width:0}.ctl-ln:first-child,.ctl-g:first-child{border-top:0}
+.ctl-t{flex:1;min-width:0}.ctl-ln .ctl-t{cursor:pointer}.ctl-t b{display:block;font-size:14px;font-weight:600;overflow-wrap:anywhere}.ctl-t small{display:block;font-size:12.5px;color:var(--mut);margin-top:2px}
+.ctl-fl{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.ctl-a{display:flex;align-items:center;gap:6px;flex:none}
+.ctl-das{margin-top:0}.ctl-pg{display:flex;align-items:center;gap:14px}.ctl-pg .pd-bar{flex:1;margin:0;height:6px}.ctl-pg b{font-size:13px;font-weight:600;white-space:nowrap}
+.vv .ctl-hon{flex-direction:row;gap:20px}.ctl-hon-a{display:flex;flex-direction:column;flex:0 0 auto}.ctl-hon-a .vv-bs{padding-top:14px}
+.ctl-hon ul{list-style:none;margin:0;padding:0;flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center}
+.ctl-hon li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid var(--vq);font-size:13px}.ctl-hon li:first-child{border-top:0}
+.ctl-hon li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.ctl-hon li em{font-style:normal;color:#ff8a57;white-space:nowrap}.ctl-hon li.mais{color:var(--vm)}
+.ctl-fim{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px;align-items:start}
+.ctl-vz{margin:0;font-size:13px;color:var(--mut)}
+.mod-strip{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important}
+@media(max-width:760px){.ctl-ln,.ctl-g{flex-wrap:wrap;gap:10px}.ctl-ln .ctl-t{flex:1 1 60%}.ctl-a{width:100%;flex-wrap:wrap}.vv .ctl-hon{flex-direction:column;gap:12px}}
+</style>`);
 function vDashboard(){
   const all=tarefas(),h=hoje();
   const ab=all.filter(t=>t.status!=='concluida');
@@ -2612,7 +2680,7 @@ function vDashboard(){
   const concl=all.filter(t=>t.status==='concluida').sort((a,b)=>(b.concluidoEm||'').localeCompare(a.concluidoEm||'')).slice(0,6);
   const dt=new Date();
   return `
-  ${versHtml()}${dashTopo(all,ab,cHoje,cAtr,cAg,cConc)}
+  ${versHtml()}${ctlTopo(dashTopo(all,ab,cHoje,cAtr,cAg,cConc),prox)}
   ${kpiGestao()}
   ${empNovasHtml()}
   ${mode==='local'?'<div class="banner">Modo local: os dados ficam salvos apenas neste navegador.</div>':''}
@@ -2624,7 +2692,8 @@ function vDashboard(){
   ${WS!=='pessoal'?(()=>{const hj=aniversariantes().filter(p=>p.a.dias===0),nv=muralNovos(),fx=avisosLista().filter(a=>a.fixo).length;return (hj.length?`<div class="reminder bdr">${svg('bolo')}<div style="flex:1;min-width:200px"><b>Aniversário hoje:</b> ${hj.map(p=>esc(p.nome)).join(', ')} 🎉</div><button class="btn sm" data-festa>🎉 Comemorar</button><button class="btn sm" data-go="mural">Ver mural</button></div>`:'')+(nv||fx?`<div class="reminder">${svg('mural')}<div style="flex:1;min-width:200px">${nv?`<b>${plural(nv,'aviso novo','avisos novos')}</b> no mural`:''}${nv&&fx?' · ':''}${fx?plural(fx,'aviso fixado','avisos fixados'):''}</div><button class="btn sm" data-go="mural">Abrir mural</button></div>`:'')})():''}
 
   ${graficos(all)}
-  <div class="grid2">
+  ${ctlFim({cob,prox,ag,agHtml,concl})}`;
+  return `<div class="grid2">
     <div class="col">
       <section class="panel cobrar"><div class="ph"><h2>Preciso cobrar</h2><span class="flag ${cob.length?'red':''}">${cob.length}</span><span class="sp"></span>${cob.length>5?'<button class="btn ghost sm" data-go="cobrancas">Ver todas</button>':''}</div>
         <div class="cb-list">${cob.length?cob.slice(0,5).map(cbItem).join(''):empty('Nada para cobrar. Nenhuma tarefa atrasada ou parada há mais de '+SEM_UPD+' dias.')}</div>
@@ -3394,7 +3463,7 @@ document.addEventListener('click',function pedirNotif(){try{if('Notification' in
 function render(){document.documentElement.dataset.cad=podeCadastro()?'1':'0';
   if(mode==='loading')return;
   const n=cobrarList().filter(t=>!t._i.cobradoHoje).length;
-  const nFin=finAtrasados().length;const nRb=rbPendN();let nPri=0;try{nPri=priUrgentes()}catch(e){}
+  const nFin=finAtrasados().length;const nRb=rbPendN();let nPri=0;try{nPri=priAtivos().length}catch(e){}
   const NGRP={dashboard:'Visão geral',tarefas:'Trabalho',empresas:'Clientes',abertura:'Societário',equipe:'Gestão'};
   telasLigar();const navHtml=VIEWS.filter(([k])=>!telaOculta(k)&&(k!=='financeiro'||true)&&(k!=='inadimp'||true)&&(k!=='painel'||WS==='pessoal')&&(k!=='contratos'||WS==='pessoal')&&(k!=='reembolso'||WS!=='pessoal')&&(k!=='mural'||WS!=='pessoal')&&(k!=='chat'||(WS!=='pessoal'&&mode==='db'))&&(k!=='rendimento'||WS!=='pessoal')&&(k!=='acessos'||gaPode())&&(k!=='carga'||(WS!=='pessoal'&&mode==='db'&&GT.gestor()))&&(k!=='obrigacoes'||(WS!=='pessoal'&&mode==='db'))&&(k!=='alvaras'||WS!=='pessoal')&&(k!=='protocolos'||WS!=='pessoal')&&(k!=='dasmei'||(WS!=='pessoal'&&mode==='db'))&&(k!=='irpf'||(WS!=='pessoal'&&mode==='db'))&&(k!=='salmat'||(WS!=='pessoal'&&mode==='db'))&&(k!=='abertura'||(WS!=='pessoal'&&mode==='db'))&&(k!=='baixa'||(WS!=='pessoal'&&mode==='db'))&&(k!=='folha'||WS==='pessoal')&&(k!=='prospec'||prSouLucas())&&(k!=='saude'||APP_PAINEL||WS==='pessoal')&&(k!=='notas'||APP_PAINEL||WS==='pessoal')&&(k!=='waspeed'||APP_PAINEL)).map(([k,l,ic])=>`${NGRP[k]?`<div class="nav-g">${NGRP[k]}</div>`:''}<button class="${(UI.view===k||(UI.view==='empresa'&&k==='empresas'))?'on':''}" data-go="${k}">${svg(ic)}<span>${l}</span>${k==='prioridades'&&nPri?`<span class="ct">${nPri}</span>`:''}${k==='cobrancas'&&n?`<span class="ct">${n}</span>`:''}${k==='financeiro'&&nFin?`<span class="ct">${nFin}</span>`:''}${k==='reembolso'&&nRb?`<span class="ct">${nRb}</span>`:''}${k==='chat'&&chatNaoLidas()?`<span class="ct">${chatNaoLidas()}</span>`:''}${k==='acessos'&&GA.pd.length?`<span class="ct">${GA.pd.length}</span>`:''}${k==='rendimento'&&rdMeusAlertas()?`<span class="ct">${rdMeusAlertas()}</span>`:''}${k==='alvaras'&&alvAlerta().length?`<span class="ct" style="background:var(--amb);color:#1a1200">${alvAlerta().length}</span>`:''}${k==='mural'&&muralNovos()?`<span class="ct" style="background:var(--acc);color:var(--acc-ink)">${muralNovos()}</span>`:''}</button>`).join('');
   const navG=WS==='pessoal'?navHtml:navAgrupar(navHtml);$('#nav').innerHTML=navG;UI.navHtml=navG;$('#mobNav').innerHTML=mobNavHtml(navG);
@@ -5199,6 +5268,7 @@ document.addEventListener('click',e=>{const pop=document.getElementById('agPop')
 
 /* ---------- Novidades (o que mudou em cada atualização) ---------- */
 const NOVIDADES=[
+ {id:'2026-12-16-inicio',data:'16/12/2026',itens:['🏠 Início reorganizado: primeiro o que vence, depois quem está devendo, as guias DAS-MEI e a visão do escritório.','Tarefa sem responsável ou parada agora aparece avisada no topo.','Inadimplência abre direto pelo menu, com a senha do Financeiro.']},
  {id:'2026-12-15r',data:'15/12/2026',itens:['📡 Novo Radar de Clientes (só Lucas), feito para o celular: mostra as empresas em volta de você, de 300 m a 5 km, com ramo, distância e telefone. Toque em Coletar e chamar: o contato entra no funil e o WhatsApp abre com a mensagem pronta. Abra em Gerador de leads, botão Abrir o Radar.']},
  {id:'2026-12-14b',data:'14/12/2026',itens:['🎯 Nova Central de prioridades (menu Visão geral ou G depois P): junta num lugar só tarefas atrasadas, urgentes ou paradas, protocolos parados, alvarás vencendo, retornos de cliente, leads e propostas sem resposta, honorários atrasados, reajustes, DAS-MEI vencido, reembolsos e cadastros incompletos, do mais urgente ao menos, com o botão para resolver na hora. “Adiar” esconde um item até amanhã.','📊 Início mais limpo: as prioridades ficam num cartão ao lado do seu dia, e os avisos que antes se empilhavam no meio da tela foram para a Central. Novos indicadores: empresas ativas, tarefas em andamento, prazos fiscais da semana e, onde o Financeiro aparece, honorários a receber e atrasados.','🔎 Pesquisa (Ctrl K) também encontra telas, leads e clientes de IR, e já abre com atalhos para nova tarefa, nova empresa e as telas mais usadas.']},
  {id:'2026-12-14a',data:'14/12/2026',itens:['📈 Nova tela de entrada: o painel azul agora mostra um gráfico financeiro em 3D animado, que avança no tempo e inclina levemente seguindo o mouse (ou o dedo no celular). Os números do painel são ilustrativos.']},
@@ -5331,7 +5401,7 @@ function dasmeiRotItem(comp){const ob=obDe('DAS-MEI');if(!ob)return null;
   const id='dasmei-rot-'+comp.replace('-','');if(TALL.has(id))return null;
   const [y,m]=comp.split('-').map(Number);const ant=new Date(y,m-2,1);const compPrev=pad(ant.getMonth()+1)+'/'+ant.getFullYear();
   const rg=pzRegra('DAS-MEI');
-  return {id,t:{modulo:ob.dep||'fiscal',titulo:'DAS-MEI · competência '+compPrev,categoria:'DAS-MEI',empresaId:'',responsavel:ob.respInterno||'',solicitante:'Rotina mensal',departamento:'',prazo:rg?pzCalc(rg,comp+'-01'):'',prioridade:'media',status:'afazer',descricao:'Emitir no PGMEI, enviar ao cliente pelo WhatsApp e marcar o pagamento das guias dos '+meis.length+' clientes MEI. Faça tudo na tela Fiscal › Guias DAS-MEI.',obs:'',origem:'rotina',criadoEm:agora(),criadoPor:'Rotina mensal',hist:[{em:agora(),tipo:'criada',txt:'Criada automaticamente pela rotina mensal do DAS-MEI',por:'Sistema'}]}}}
+  return {id,t:{modulo:ob.dep||'fiscal',titulo:'DAS-MEI · competência '+compPrev,categoria:'DAS-MEI',empresaId:'',responsavel:ob.respInterno||'',solicitante:'Rotina mensal',departamento:'',prazo:rg?pzCalc(rg,comp+'-01'):'',prioridade:'media',status:'afazer',descricao:'Emitir no PGMEI, enviar ao cliente pelo WhatsApp e marcar o pagamento das guias dos clientes MEI. Faça tudo na tela Fiscal › Guias DAS-MEI.',obs:'',origem:'rotina',criadoEm:agora(),criadoPor:'Rotina mensal',hist:[{em:agora(),tipo:'criada',txt:'Criada automaticamente pela rotina mensal do DAS-MEI',por:'Sistema'}]}}}
 async function dasmeiRotAuto(){if(mode!=='db'||WS==='pessoal'||!loaded.tarefas||!loaded.empresas||rotConf().dasmei===false)return;
   const comp=hoje().slice(0,7);const k='gt.dasrot.'+comp;if(lsGet(k,false))return;lsSet(k,true);
   const x=dasmeiRotItem(comp);if(!x)return;
@@ -5417,7 +5487,7 @@ function taskView(id){
         <form class="note-add" id="ckF" style="margin-top:6px"><input class="inp" id="ckN" placeholder="Adicionar item ao checklist"><button class="btn sm" type="submit">Adicionar</button></form></div>`})():''}
       ${mode==='db'?`<div><div class="sec-t" style="display:flex;align-items:center;gap:8px">Anexos${(t.anexos||[]).length?` <small style="font-weight:400;color:var(--dim)">${t.anexos.length}</small>`:''}<span style="flex:1"></span><label class="btn sm" style="cursor:pointer">${svg('plus',2.2)}Anexar<input type="file" id="axIn" multiple hidden></label></div>
         ${(t.anexos||[]).map((a,j)=>`<div class="ck-it"><button type="button" class="lg-link" data-ax="${j}" style="all:unset;cursor:pointer;color:var(--acc);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1">📎 ${esc(a.nome)}</button><small style="color:var(--dim);font-size:11px">${fmtTam(a.tam||0)} · ${esc(a.por||'')}</small><button type="button" class="xbtn" data-axdel="${j}" aria-label="Apagar anexo">${svg('x',2)}</button></div>`).join('')||'<div style="font-size:12px;color:var(--dim)">Protocolos, guias, comprovantes… até 10 MB cada.</div>'}</div>`:''}
-      ${t.descricao?`<div><div class="sec-t">Descrição</div><div style="white-space:pre-wrap">${esc(t.descricao)}</div></div>`:''}
+      ${t.descricao?`<div><div class="sec-t">Descrição</div><div style="white-space:pre-wrap">${esc(ctlDesc(t))}</div></div>`:''}
       ${t.obs?`<div><div class="sec-t">Observações</div><div style="white-space:pre-wrap;color:var(--mut)">${esc(t.obs)}</div></div>`:''}
       <div><div class="sec-t">Mudar status</div><select class="sel" id="v_st" style="width:100%">${STK.map(k=>`<option value="${k}" ${t.status===k?'selected':''}>${ST[k].l}</option>`).join('')}</select></div>
     </div>
@@ -7082,7 +7152,7 @@ document.addEventListener('change',ev=>{if(ev.target&&ev.target.id==='rbPessoa')
 function waBtn(t,cls){const n=telDe(t.responsavel);return `<a class="${cls||'wabtn'}" href="${waLink(n,msgTarefa(t))}" target="_blank" rel="noopener" data-stop title="${n?'Avisar '+esc(t.responsavel)+' no WhatsApp':'Enviar pelo WhatsApp (escolher contato)'}" aria-label="WhatsApp">${svg('wa',2)}</a>`}
 function msgCliente(t){const e=empresa(t.empresaId)||{};return `Olá${e.responsavel?' '+e.responsavel.split(' ')[0]:''}! Tudo bem? Aqui é da Londe & Rodrigues, sobre: *${t.titulo}*.${t.obs&&/pend/i.test(t.obs)?`\n\n${t.obs}`:''}\n\nPode nos retornar, por favor? Obrigado!`}
 function telDe(nome){const p=equipeLista().find(x=>norm(x.nome)===norm(nome));return p&&p.whatsapp||''}
-function msgTarefa(t){const i=info(t);return `*Tarefa: ${t.titulo}*\nEmpresa: ${empNome(t.empresaId)}\nPrazo: ${fmt(t.prazo)}${i.atraso?` (atrasada ${i.atraso} dia${i.atraso>1?'s':''})`:''}\nStatus: ${ST[t.status].l}${t.prioridade&&t.prioridade!=='normal'?`\nPrioridade: ${PRI[t.prioridade]}`:''}${t.descricao?`\n\n${t.descricao}`:''}\n\n_Gestor de Tarefas_`}
+function msgTarefa(t){const i=info(t);return `*Tarefa: ${t.titulo}*\nEmpresa: ${empNome(t.empresaId)}\nPrazo: ${fmt(t.prazo)}${i.atraso?` (atrasada ${i.atraso} dia${i.atraso>1?'s':''})`:''}\nStatus: ${ST[t.status].l}${t.prioridade&&t.prioridade!=='normal'?`\nPrioridade: ${PRI[t.prioridade]}`:''}${t.descricao?`\n\n${ctlDesc(t)}`:''}\n\n_Gestor de Tarefas_`}
 function msgResumo(nome){const h=hoje();const ts=tarefas().filter(t=>norm(t.responsavel)===norm(nome)&&t.status!=='concluida').sort(byPrazo);
   const atr=ts.filter(t=>atrT(t,h)),hj=ts.filter(t=>t.prazo===h),prox=ts.filter(t=>!t.prazo||t.prazo>h);
   const l=t=>`• ${t.titulo} — ${empNome(t.empresaId)}${t.prazo?` (${fmtC(t.prazo)})`:''}`;
@@ -8295,7 +8365,6 @@ function irpfOffLigar(){if(irpfOffLigar.on||mode!=='db'||!db)return;irpfOffLigar
 function irpfFin(){const arr=[...IRPFOFF.entries()].map(([id,r])=>Object.assign({id},r)).filter(r=>+r.valor>0);const cob=arr.reduce((s,r)=>s+(+r.valor||0),0);const rec=arr.filter(r=>r.pago).reduce((s,r)=>s+(+r.valor||0),0);const aberto=arr.filter(r=>!r.pago).sort((a,b)=>(+b.valor||0)-(+a.valor||0));return {arr,cob,rec,aberto,abertoTot:aberto.reduce((s,r)=>s+(+r.valor||0),0)}}
 function irMsg(r){const nm=r.nome?' '+r.nome.split(' ')[0]:'';if(+r.valor>0&&!r.pago)return 'Olá'+nm+'! Sobre a sua declaração de Imposto de Renda, o valor do serviço é '+brl(r.valor)+'.'+(FIN.pix?' Pode pagar via Pix: '+FIN.pix+'.':'')+' Qualquer dúvida estou à disposição. Lucas';return 'Olá'+nm+'! Aqui é da Londe & Rodrigues, sobre o seu Imposto de Renda.'}
 function vInadimplencia(){
-  if(WS!=='pessoal')return `<section class="panel">${empty('A Inadimplência fica no espaço Lucas, junto do Financeiro.')}</section>`;
   if(!finLiberado())return finLockView();
   const gs=finAgrupar(finAtrasados());const tot=gs.reduce((s,g)=>s+g.total,0);const crit=gs.filter(g=>g.max>45).length;
   const q=norm(UI.inaQ||'');const vis=q?gs.filter(g=>norm((g.e.fantasia||'')+' '+(g.e.razao||'')+' '+(g.e.responsavel||'')).includes(q)):gs;
