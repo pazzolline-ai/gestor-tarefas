@@ -1638,54 +1638,51 @@ window.GTLock=(function(){
 .trofeu-mini{position:fixed;right:18px;bottom:18px;z-index:160;display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid color-mix(in srgb,#f5b82e 55%,var(--line));border-radius:14px;box-shadow:var(--shadow);padding:12px 16px;transform:translateY(20px) scale(.96);opacity:0;transition:.35s cubic-bezier(.2,.9,.3,1.3)}.trofeu-mini.on{transform:none;opacity:1}.trofeu-mini span{font-size:34px;animation:tfp 1s ease}.trofeu-mini b{display:block;font-size:14px}.trofeu-mini small{font-size:12px;color:var(--mut)}@keyframes tfp{0%{transform:scale(.3) rotate(-20deg)}60%{transform:scale(1.25) rotate(8deg)}100%{transform:none}}@media (prefers-reduced-motion:reduce){.trofeu-mini span{animation:none}}
 .pw-w{position:relative;display:block}.pw-w .inp{padding-right:40px}.pw-eye{all:unset;position:absolute;right:8px;top:50%;transform:translateY(-50%);cursor:pointer;color:var(--mut);display:grid;place-items:center;width:28px;height:28px;border-radius:6px}.pw-eye:hover{color:var(--fg)}.pw-eye:focus-visible{outline:2px solid var(--acc)}
 .as-motor{font-weight:600;border:1px solid var(--line)!important;border-radius:999px!important;padding:0 10px!important;white-space:nowrap}.as-motor[data-m=muse]{color:#fff!important;background:linear-gradient(135deg,#0866ff,#a033ff)!important;border-color:transparent!important}
-/* ---------- Entrada (15/12/2026): pôr do sol, bolhas com física e formulário em vidro ---------- */
-#sbLogin{--bg:#16090b;--fg:#fff7f2;--mut:#e3c3b6;--dim:#c9a89b;--acc:#ffc9a8;--red:#ffc2ad;--grn:#bfe8c8;--line:rgba(255,235,225,.2);--mola:cubic-bezier(.16,1,.3,1);position:fixed;inset:0;z-index:200;overflow:hidden;background:#16090b;color:var(--fg);color-scheme:dark;font-size:15px}
+/* ---------- Entrada (15/12/2026): abertura, fotos da equipe flutuando e folha de vidro ---------- */
+#sbLogin{--bg:#16090b;--fg:#fff;--mut:#e0c6bc;--dim:#c9a89b;--acc:#ffd0b4;--red:#ffc2ad;--grn:#bfe8c8;--line:rgba(255,255,255,.16);--mola:cubic-bezier(.16,1,.3,1);position:fixed;inset:0;z-index:200;overflow:hidden;background:#16090b;color:var(--fg);color-scheme:dark;font-size:15px}
 #sbLogin *{box-sizing:border-box}
-#sbLogin .lg-card{position:absolute;inset:0;overflow:hidden}
-.lx-ceu{position:absolute;inset:-12%;background:radial-gradient(58% 46% at 74% 10%,#ff7a3c 0,rgba(255,106,43,.72) 34%,transparent 74%),radial-gradient(70% 52% at 16% 4%,#b83a1c 0,rgba(150,42,26,.66) 46%,transparent 80%),radial-gradient(90% 46% at 60% 52%,rgba(122,26,38,.85),transparent 76%),linear-gradient(#6e1a1c,#3a0f18 52%,#16090b 82%);transition:filter .5s var(--mola)}
-.in>.lx-ceu{animation:lxFoco 1.1s var(--mola) both}@keyframes lxFoco{from{filter:blur(26px) brightness(.55);transform:scale(1.12)}}
-.lx-bol{position:absolute;inset:0;transition:filter .45s var(--mola),opacity .45s}
-.lx-b{all:unset;box-sizing:border-box;position:absolute;left:0;top:0;border-radius:50%;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;display:grid;place-items:center;color:#fff3ea;will-change:transform;background:radial-gradient(circle at 32% 24%,rgba(255,240,228,.6),rgba(255,190,150,.2) 34%,rgba(90,18,22,.4) 78%);box-shadow:inset 0 0 0 1px rgba(255,214,190,.5),inset 0 -8px 18px rgba(255,130,70,.34),0 12px 30px -10px rgba(30,4,8,.7)}
-.lx-b:active{cursor:grabbing}.lx-b:focus-visible{outline:2px solid #fff;outline-offset:4px}
-.lx-b svg{width:44%;height:44%;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
-.lx-b span{position:absolute;top:calc(100% + 7px);left:50%;transform:translate(-50%,-6px);opacity:0;white-space:nowrap;font-size:14px;font-weight:500;text-shadow:0 1px 8px rgba(30,4,8,.9);transition:opacity .25s,transform .35s var(--mola);pointer-events:none}
-.lx-b.on span{opacity:1;transform:translate(-50%,0)}
-.lx-b::after{content:"";position:absolute;inset:0;border-radius:50%;border:1px solid rgba(255,226,206,.7);opacity:0;pointer-events:none}.lx-b.on::after{animation:lxOnda 1.5s ease-out 2}@keyframes lxOnda{from{transform:scale(1);opacity:.8}to{transform:scale(1.9);opacity:0}}
-.lx-b.fundo{cursor:default;pointer-events:none;opacity:.5;filter:blur(3px)}
-#sbLogin .lg-wel{position:absolute;left:clamp(24px,6vw,96px);top:0;bottom:0;width:min(46vw,620px);display:flex;flex-direction:column;justify-content:space-between;padding:clamp(24px,5vh,52px) 0 clamp(36px,9vh,96px);pointer-events:none;transition:opacity .35s,transform .5s var(--mola)}
-#sbLogin .lg-top{display:flex;align-items:center;gap:12px}#sbLogin .lg-top b{display:block;font-size:16px;font-weight:600}#sbLogin .lg-top span{font-size:13px;color:var(--mut)}
-#sbLogin .lg-ic{width:42px;height:42px;border-radius:13px;background:rgba(255,240,230,.18);display:grid;place-items:center;font-weight:700;flex:none;overflow:hidden}
-#sbLogin .lg-wtx h2{margin:0 0 12px;font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;font-size:clamp(46px,6vw,88px);line-height:.96;letter-spacing:-.025em;text-wrap:balance}
-#sbLogin .lg-wtx p{margin:0;text-wrap:balance;max-width:40ch;font-size:16px;line-height:1.5;color:#f2d8cc}
-#sbLogin .lg-form{position:absolute;right:clamp(24px,6vw,96px);top:50%;width:min(390px,40vw);max-height:calc(100% - 32px);overflow:auto;transform:translateY(-50%);padding:30px;border-radius:32px;background:rgba(38,14,18,.66);-webkit-backdrop-filter:blur(26px) saturate(1.3);backdrop-filter:blur(26px) saturate(1.3);box-shadow:inset 0 0 0 1px rgba(255,226,210,.16),0 40px 80px -30px rgba(12,2,4,.8);display:flex;flex-direction:column;gap:18px}
-.in>.lg-form{animation:lxSobe .8s .18s var(--mola) both}@keyframes lxSobe{from{opacity:0;transform:translateY(calc(-50% + 70px))}}
-.in>.lg-wel .lg-wtx{animation:lxTxt .9s .1s var(--mola) both}@keyframes lxTxt{from{opacity:0;transform:translateY(26px);filter:blur(8px)}}
-#sbLogin .lg-h{margin:0;font-size:24px;font-weight:600;letter-spacing:-.02em}#sbLogin .lg-h:empty{display:none}
-#sbLogin .lg-fields{display:flex;flex-direction:column;gap:14px;transition:opacity .18s,transform .3s var(--mola)}#sbLogin .troca .lg-fields{opacity:0;transform:translateY(10px)}
+#sbLogin .lg-card{position:absolute;inset:0;overflow:hidden;overflow:clip;touch-action:none}
+.lx-ceu{position:absolute;inset:-12%;background:radial-gradient(64% 44% at 72% 8%,#ff7a45 0,rgba(255,94,58,.78) 36%,transparent 76%),radial-gradient(76% 50% at 14% 2%,#ff5e3a 0,rgba(168,48,30,.7) 44%,transparent 80%),radial-gradient(90% 44% at 56% 54%,rgba(122,26,38,.9),transparent 76%),linear-gradient(#8a2420,#4a121a 50%,#2d0a10 68%,#100708 90%);transition:filter .6s var(--mola),transform .9s var(--mola)}
+.lx-bol,.lx-mar{position:absolute;inset:0;transition:filter .45s var(--mola),opacity .6s,transform .9s var(--mola)}.lx-mar{pointer-events:none}
+.lx-mar i{position:absolute;left:0;top:0;width:150px;height:150px;margin:-75px;border-radius:50%;border:1px solid rgba(255,236,220,.34);opacity:0;animation:lxMar 6s linear infinite}.lx-mar i:nth-child(2){animation-delay:-2s}.lx-mar i:nth-child(3){animation-delay:-4s}@keyframes lxMar{0%{transform:scale(.5);opacity:0}14%{opacity:.75}to{transform:scale(4.6);opacity:0}}
+.lx-pal{position:absolute;left:0;top:0;transform:translate(-50%,-50%);font-size:19px;font-weight:600;letter-spacing:.06em;white-space:nowrap;text-shadow:0 2px 18px rgba(40,6,10,.8)}.lx-pal.tr{animation:lxPal .5s var(--mola)}@keyframes lxPal{from{opacity:0;filter:blur(8px);letter-spacing:.3em}}
+.lx-b{all:unset;box-sizing:border-box;position:absolute;left:0;top:0;border-radius:50%;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;display:grid;place-items:center;color:#fff;will-change:transform;background:radial-gradient(circle at 32% 24%,rgba(255,240,228,.5),rgba(255,180,140,.2) 36%,rgba(90,18,22,.42) 80%);box-shadow:0 0 0 2px rgba(255,200,150,.62),0 0 26px rgba(255,170,80,.36),0 16px 30px -12px rgba(30,4,8,.8)}
+.lx-b:active{cursor:grabbing}
+.lx-b img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover;pointer-events:none}.lx-b b{font-size:calc(var(--r)*.66px);font-weight:600;letter-spacing:-.02em;pointer-events:none}
+.lx-b svg{width:46%;height:46%;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}.lx-b.vazia{box-shadow:0 0 0 1px rgba(255,214,190,.3),0 14px 28px -12px rgba(30,4,8,.7)}.lx-b.vazia svg{opacity:.55}.lx-b.mais{cursor:pointer}
+.lx-b span{position:absolute;top:calc(100% + 7px);left:50%;transform:translate(-50%,-6px);opacity:0;white-space:nowrap;font-size:14px;font-weight:500;text-shadow:0 1px 8px rgba(30,4,8,.9);transition:opacity .25s,transform .35s var(--mola);pointer-events:none}.lx-b.on{z-index:2}.lx-b.on span{opacity:1;transform:translate(-50%,0)}
+.lx-b::after{content:"";position:absolute;inset:0;border-radius:50%;border:1px solid rgba(255,226,206,.8);opacity:0;pointer-events:none}.lx-b.on::after{animation:lxOnda 1.5s ease-out 2}@keyframes lxOnda{from{transform:scale(1);opacity:.8}to{transform:scale(1.8);opacity:0}}
+#sbLogin .lg-wel{position:absolute;left:24px;right:24px;top:0;max-width:640px;margin:0 auto;padding-top:calc(clamp(22px,6vh,64px) + env(safe-area-inset-top,0px));text-align:center;pointer-events:none;transition:opacity .45s,transform .6s var(--mola),filter .45s}
+#sbLogin .lg-wel>span{font-size:14px;font-weight:600;color:#ffe3d3}
+#sbLogin .lg-wel h2{margin:8px 0 10px;font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;font-size:clamp(36px,5.4vmin + 14px,64px);line-height:1;letter-spacing:-.02em;text-wrap:balance}
+#sbLogin .lg-wel p{margin:0 auto;max-width:38ch;font-size:15px;line-height:1.45;color:#f4ddd2;text-wrap:balance}
+.lx-doca{position:absolute;left:22px;right:22px;bottom:calc(clamp(16px,3.6vh,34px) + env(safe-area-inset-bottom,0px));max-width:440px;margin:0 auto;display:flex;flex-direction:column;gap:10px;transition:opacity .35s,transform .6s var(--mola)}
+.lx-doca small{font-size:12.5px;line-height:1.4;color:var(--dim);text-align:center;margin-top:4px;text-wrap:balance}
+.lx-capa{all:unset;box-sizing:border-box;position:absolute;inset:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:calc(9vh + env(safe-area-inset-bottom,0px));opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
+.lx-capa i{width:84px;height:84px;border-radius:50%;background:radial-gradient(circle at 50% 42%,#d9f4ff,#37a6ff 34%,#1a62ff 62%,rgba(26,98,255,0) 72%);filter:drop-shadow(0 0 34px #1a62ff);animation:lxOrbe 1.9s ease-in-out infinite}@keyframes lxOrbe{50%{transform:translateY(-12px) scale(1.12)}}
+.lx-capa b{margin-top:26px;font-size:16px;font-weight:500;animation:lxPisca 1.9s ease-in-out infinite}@keyframes lxPisca{50%{opacity:.55}}
+.capa .lx-capa{opacity:1;visibility:visible;transition:none}.capa .lx-ceu{filter:blur(20px) brightness(.8);transform:scale(1.1)}.capa .lx-bol{filter:blur(14px);opacity:.4;transform:scale(.86)}#sbLogin .capa .lg-wel{opacity:0;transform:translateY(40px);filter:blur(8px)}.capa .lx-doca{opacity:0;transform:translateY(90px);pointer-events:none}
+#sbLogin .lg-form{position:absolute;left:0;right:0;bottom:0;margin:0 auto;width:min(440px,100%);max-height:94%;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:18px 24px calc(26px + env(safe-area-inset-bottom,0px));border-radius:34px 34px 0 0;background:rgba(30,20,25,.82);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 -30px 80px -30px rgba(12,2,4,.8);display:flex;flex-direction:column;gap:16px;transform:translateY(105%);visibility:hidden;transition:transform .45s cubic-bezier(.2,.9,.3,1),visibility 0s .45s}
+#sbLogin .aberta .lg-form{transform:none;visibility:visible;transition:transform .45s cubic-bezier(.2,.9,.3,1),visibility 0s}
+#sbLogin .aberta .lx-doca{opacity:0;transform:translateY(40px);pointer-events:none;visibility:hidden}#sbLogin .aberta :is(.lx-bol,.lx-mar){filter:blur(8px) brightness(.5);pointer-events:none}#sbLogin .aberta .lx-ceu{filter:brightness(.6)}#sbLogin .aberta .lg-wel{opacity:.35;transform:translateY(-20px) scale(.95)}#sbLogin .fixa :is(.lg-wel,.lx-doca){display:none}
+.lx-fecha{all:unset;display:grid;place-items:center;width:44px;height:44px;margin:0 0 -50px -10px;border-radius:50%;cursor:pointer;position:relative;z-index:1}.lx-fecha svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#sbLogin .fixa .lx-fecha{display:none}
+.lx-pil{display:flex;justify-content:center;min-height:56px;align-items:center}.lx-pil>*{width:52px;height:52px;border-radius:50%;border:2px solid #3a2226;object-fit:cover;background:#7a2a24;display:grid;place-items:center;font-weight:600;font-size:17px;overflow:hidden}.lx-pil>*+*{margin-left:-14px}.lx-pil.um>*{width:84px;height:84px;font-size:28px;border-color:rgba(255,200,150,.6)}.lx-pil>img[data-marca]{border-radius:16px;border:0}
+#sbLogin .lg-cab{text-align:center}#sbLogin .lg-h{margin:0;font-family:"Cormorant Garamond",Georgia,serif;font-size:34px;font-weight:500;letter-spacing:-.015em;line-height:1.05}#sbLogin .lg-cab p{margin:6px auto 0;max-width:34ch;font-size:14px;line-height:1.45;color:var(--mut);text-wrap:balance}#sbLogin .lg-cab p:empty{display:none}
+#sbLogin .lg-fields{display:flex;flex-direction:column;gap:12px}#sbLogin :is(.lg-fields,.lg-cab,.lx-pil){transition:opacity .18s,transform .3s var(--mola)}#sbLogin .troca :is(.lg-fields,.lg-cab,.lx-pil){opacity:0;transform:translateY(10px)}
 #sbLogin label{display:flex;flex-direction:column;gap:6px;font-size:13.5px;font-weight:500;color:var(--mut)}
-#sbLogin .inp{width:100%;height:52px;border-radius:16px;border:1px solid var(--line)!important;background:rgba(18,6,8,.5)!important;color:var(--fg)!important;padding:0 16px;font-size:16px;transition:border-color .2s,box-shadow .2s}#sbLogin .inp:focus{outline:0;border-color:#ffb58c!important;box-shadow:0 0 0 3px rgba(255,160,110,.28)!important}
-#sbLogin .inp:-webkit-autofill{-webkit-text-fill-color:#fff7f2;box-shadow:inset 0 0 0 60px #2a1013!important;caret-color:#fff7f2}
+#sbLogin .inp{width:100%;height:52px;border-radius:16px;border:1px solid var(--line)!important;background:rgba(10,6,8,.5)!important;color:var(--fg)!important;padding:0 16px;font-size:16px;transition:border-color .2s,box-shadow .2s}#sbLogin .inp:focus{outline:0;border-color:#ffb58c!important;box-shadow:0 0 0 3px rgba(255,160,110,.28)!important}
+#sbLogin .inp:-webkit-autofill{-webkit-text-fill-color:#fff;box-shadow:inset 0 0 0 60px #22151a!important;caret-color:#fff}
 #sbLogin .pw-w .inp{padding-right:48px}#sbLogin .pw-eye{color:var(--mut);width:36px;height:36px}
-#sbLogin .btn{position:relative;justify-content:center;height:52px;border:0;border-radius:999px;font-size:15.5px;font-weight:600;background:rgba(255,235,225,.14)!important;color:var(--fg)!important;box-shadow:none!important;transition:transform .22s cubic-bezier(.34,1.56,.64,1),background-color .2s}#sbLogin .btn:hover{background:rgba(255,235,225,.22)!important}#sbLogin .btn.pri{background:#fff7f2!important;color:#2a0d10!important}#sbLogin .btn.pri:hover{background:#fff!important}#sbLogin .btn:active{transform:scale(.97)}#sbLogin .btn:focus-visible,#sbLogin .lg-link:focus-visible,.lx-fecha:focus-visible{outline:2px solid #ffb58c;outline-offset:3px}
-#sbLogin .btn.ld{color:transparent!important;pointer-events:none}#sbLogin .btn.ld::after{content:"";position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border:2px solid #2a0d10;border-right-color:transparent;border-radius:50%;animation:lgSp .7s linear infinite}
-#sbLogin .lg-msg{font-size:13.5px;line-height:1.4;color:var(--red)}#sbLogin .lg-msg:empty{display:none}#sbLogin .lg-msg.ok{color:var(--grn)}
-#sbLogin .lg-sub{font-size:14px;line-height:1.5;color:var(--mut)}#sbLogin .lg-link{all:unset;cursor:pointer;font-size:14px;color:var(--acc);text-align:center;padding:6px;border-radius:8px}
-.lx-doca,.lx-fecha{display:none!important}
+#sbLogin .btn{position:relative;width:100%;justify-content:center;height:54px;border:0;border-radius:999px;font-size:15.5px;font-weight:600;background:rgba(255,255,255,.06)!important;color:#fff!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)!important;transition:transform .22s cubic-bezier(.34,1.56,.64,1),background-color .2s}#sbLogin .btn:hover{background:rgba(255,255,255,.14)!important}#sbLogin .btn.pri{background:#fff!important;color:#111!important;box-shadow:none!important}#sbLogin .btn:active{transform:scale(.97)}#sbLogin .btn[hidden]{display:none}#sbLogin :is(.btn,.lg-link,.lx-fecha,.lx-foto):focus-visible{outline:2px solid #ffb58c;outline-offset:3px}
+#sbLogin .btn.ld{color:transparent!important;pointer-events:none}#sbLogin .btn.ld::after{content:"";position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border:2px solid #111;border-right-color:transparent;border-radius:50%;animation:lgSp .7s linear infinite}
+#sbLogin .lg-msg{font-size:14px;line-height:1.4;color:var(--red);text-align:center}#sbLogin .lg-msg:empty{display:none}#sbLogin .lg-msg.ok{color:var(--grn)}
+#sbLogin .lg-link{all:unset;cursor:pointer;font-size:14px;color:var(--acc);text-align:center;padding:8px;border-radius:8px}
+.lx-foto{all:unset;box-sizing:border-box;cursor:pointer;align-self:center;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:14px;font-weight:600;border-radius:20px;padding:2px 12px}.lx-foto i{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 2px rgba(255,200,150,.6);transition:transform .35s cubic-bezier(.34,1.56,.64,1)}.lx-foto:hover i{transform:scale(1.04)}.lx-foto.tem i{box-shadow:0 0 0 2px rgba(255,200,150,.7),0 0 26px rgba(255,170,80,.4)}.lx-foto svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.lx-foto img{width:100%;height:100%;object-fit:cover}.lx-foto.gr i{width:148px;height:148px}.lx-nota{font-size:12.5px;line-height:1.4;color:var(--dim);text-align:center}
 #sbLogin .shk .lg-fields{animation:lgShk .42s}@keyframes lgSp{to{transform:rotate(360deg)}}@keyframes lgShk{0%,100%{transform:none}20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
-#sbLogin.saindo{pointer-events:none;animation:lxSai .75s .12s ease-in both}#sbLogin.saindo .lg-form,#sbLogin.saindo .lg-wel{opacity:0;transition:opacity .22s}#sbLogin.saindo .lx-doca{opacity:0}@keyframes lxSai{55%{opacity:1}to{opacity:0}}
-#sbLogin.saindo .lx-ceu{animation:none;transform:scale(1.35);filter:brightness(1.5);transition:transform .85s ease-in,filter .7s ease-in}
-@media(max-width:820px){
- #sbLogin .lg-wel{left:22px;right:22px;width:auto;bottom:auto;justify-content:flex-start;gap:clamp(22px,5vh,44px);padding:calc(22px + env(safe-area-inset-top,0px)) 0 0}
- #sbLogin .lg-wtx h2{font-size:clamp(44px,13.4vw,60px);margin-bottom:8px}#sbLogin .lg-wtx p{font-size:15px}
- .lx-doca{display:block!important;position:absolute;left:22px;right:22px;bottom:calc(26px + env(safe-area-inset-bottom,0px));transition:opacity .25s,transform .4s var(--mola)}#sbLogin .lx-doca .btn{width:100%;height:56px}
- #sbLogin .lg-form{left:0;right:0;top:auto;bottom:0;width:auto;max-height:92%;border-radius:32px 32px 0 0;padding:22px 22px calc(26px + env(safe-area-inset-bottom,0px));background:rgba(36,13,17,.84);transform:translateY(105%);visibility:hidden;transition:transform .5s var(--mola),visibility 0s .5s}
- .in>.lg-form{animation:none!important}
- #sbLogin .aberta .lg-form{transform:none;visibility:visible;transition:transform .5s var(--mola),visibility 0s}
- #sbLogin .aberta .lx-doca{opacity:0;transform:translateY(30px);pointer-events:none}#sbLogin .aberta .lx-bol{filter:blur(7px) brightness(.6);pointer-events:none}#sbLogin .aberta .lx-ceu{filter:brightness(.72)}#sbLogin .aberta .lg-wel{transform:translateY(-8px) scale(.97);transform-origin:left top}
- .lx-fecha{all:unset;display:grid!important;place-items:center;width:44px;height:44px;margin:-6px 0 -8px -10px;border-radius:50%;cursor:pointer}.lx-fecha svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#sbLogin .fixa .lx-fecha{display:none!important}
-}
-@media(max-height:600px) and (min-width:821px){#sbLogin .lg-form{padding:20px 26px;gap:10px}#sbLogin .inp,#sbLogin .btn{height:44px}#sbLogin .lg-fields{gap:9px}}
-@media(max-height:620px) and (max-width:820px){#sbLogin .aberta .lg-wtx{opacity:0}}
+#sbLogin.saindo{pointer-events:none;animation:lxSai .75s .12s ease-in both}#sbLogin.saindo :is(.lg-form,.lg-wel,.lx-doca,.lx-mar,.lx-capa){opacity:0!important;transition:opacity .22s}#sbLogin.saindo .lx-bol{filter:none!important}@keyframes lxSai{55%{opacity:1}to{opacity:0}}
+#sbLogin.saindo .lx-ceu{transform:scale(1.35);filter:brightness(1.5)!important;transition:transform .85s ease-in,filter .7s ease-in}
+@media(min-width:821px){#sbLogin .lg-form{bottom:50%;border-radius:34px;padding-bottom:28px;transform:translateY(calc(50% + 100vh))}#sbLogin .aberta .lg-form{transform:translateY(50%)}.lx-doca{max-width:460px;display:grid;grid-template-columns:1fr 1fr}.lx-doca small,.lx-doca.um .btn{grid-column:1/-1}#sbLogin .aberta .lg-wel{opacity:0}}
+@media(max-height:640px){#sbLogin .lg-wel{padding-top:16px}#sbLogin .lg-wel h2{font-size:34px;margin:4px 0}.lx-doca small{display:none}#sbLogin .lg-form{gap:10px;padding-top:14px}.lx-pil{min-height:44px}#sbLogin :is(.inp,.btn){height:46px}}
 @media(prefers-reduced-motion:reduce){#sbLogin,#sbLogin *,#sbLogin *::after{animation:none!important;transition:none!important}}
 #gtFaixa{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:150;display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:calc(100% - 24px);background:var(--panel);border:1px solid var(--acc);border-radius:12px;box-shadow:var(--shadow);padding:10px 14px;font-size:13px}
 #bomDia .bd-k{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#bomDia .bd-k div{border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}#bomDia .bd-k b{display:block;font-size:22px;font-family:var(--f-mono)}#bomDia .bd-k span{font-size:11.5px;color:var(--mut)}
@@ -1712,36 +1709,57 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 
 /* ---------- Tela de login ---------- */
 function marcaSalva(){try{return JSON.parse(localStorage.getItem('gt.marca')||'{}')||{}}catch(e){return {}}}
+/* Rostos da entrada: quem já entrou neste aparelho deixa aqui as fotos da equipe. Aparelho novo não mostra ninguém. */
+const ROS='gt.rostos',prim=n=>String(n||'').trim().split(/\s+/)[0]||'';
+const fotoVale=f=>/^(data:image\/(jpeg|png|webp);base64,|https:\/\/)/.test(f||'');
+function rostos(){try{const o=JSON.parse(localStorage.getItem(ROS)||'{}')||{},v=new Map();Object.values(o).flat().forEach(x=>{const k=x.n.toLowerCase();if(!v.has(k)||(!v.get(k).f&&x.f))v.set(k,x)});return [...v.values()].sort((a,b)=>!!b.f-!!a.f)}catch(e){return []}}
+function guardaRostos(k,l){try{const o=JSON.parse(localStorage.getItem(ROS)||'{}')||{};o[k]=(l||[]).filter(x=>x.nome).slice(0,24).map(x=>({n:x.nome,f:fotoVale(x.foto)?x.foto:''}));localStorage.setItem(ROS,JSON.stringify(o))}catch(e){}}
+// A equipe do escritório, com a permissão que a pessoa já tem (serve também para o painel, que é separado)
+async function buscaRostos(){try{const {data:{session}}=await sb.auth.getSession();if(!session)return;const r=await fetch(SB_URL+'/rest/v1/membros?select=nome,foto&ativo=eq.true',{headers:{apikey:SB_KEY,Authorization:'Bearer '+session.access_token}});if(r.ok){const l=await r.json();if(Array.isArray(l)&&l.length)guardaRostos('equipe',l)}}catch(e){}}
+const fotoPronta=f=>new Promise((ok,ruim)=>{const e=()=>ruim(new Error('Não consegui abrir essa imagem. Use uma foto JPG ou PNG.'));if(!f||!/^image\//.test(f.type))return e();const u=URL.createObjectURL(f),im=new Image();im.onerror=()=>{URL.revokeObjectURL(u);e()};
+  im.onload=()=>{const l=Math.min(im.width,im.height),c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,256,256);x.drawImage(im,(im.width-l)/2,(im.height-l)*.35,l,l,0,0,256,256);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.84))};im.src=u});
+const CAM='<svg viewBox="0 0 24 24"><path d="M4 8.500A2.500 2.500 0 0 1 6.500 6H8l1.500-2h5L16 6h1.500A2.500 2.500 0 0 1 20 8.500v8a2.500 2.500 0 0 1-2.500 2.500h-11A2.500 2.500 0 0 1 4 16.500z"/><circle cx="12" cy="12.500" r="3.500"/></svg>';
+const campoFoto=gr=>`<button type="button" class="lx-foto${gr?' gr':''}" id="ftB"><i>${CAM}</i><span>Escolher foto</span></button><input type="file" id="ftA" accept="image/*" hidden>`;
+function ligaFoto(el,o){const b=el.querySelector('#ftB'),a=el.querySelector('#ftA');b.onclick=()=>a.click();a.onchange=async()=>{if(!a.files[0])return;try{o.f=await fotoPronta(a.files[0]);msg('');b.classList.add('tem');b.querySelector('i').innerHTML=`<img src="${o.f}" alt="Sua foto">`;b.querySelector('span').textContent='Trocar foto';LXB.entra(o.f)}catch(e){msg(e.message)}a.value=''}}
+const rosto=x=>fotoVale(x.f)?`<img src="${esc(x.f)}" alt="">`:`<span>${esc(inic(x.n))}</span>`;
+function pilha(eu){const p=document.querySelector('#sbLogin .lx-pil');if(!p)return;const l=eu?[eu]:rostos().filter(x=>x.f).slice(0,3);p.classList.toggle('um',!!eu);p.hidden=!l.length;p.innerHTML=l.map(rosto).join('')}
+function cabeca(o){const c=document.querySelector('#sbLogin .lg-card');c.querySelector('.lg-h').textContent=o.h||'';c.querySelector('.lg-cab p').textContent=o.s||'';if(o.pil===false)c.querySelector('.lx-pil').hidden=true;else pilha(o.eu)}
 function tela(html,o){o=o||{};let el=document.getElementById('sbLogin'),novo=false;if(el&&el.classList.contains('saindo')){el.remove();el=null}if(!el){el=document.createElement('div');el.id='sbLogin';document.body.appendChild(el);novo=true}
-  const mk=marcaSalva();const ic=mk.app_logo?`<img src="${esc(mk.app_logo)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">`:'LR';
-  const ja=el.querySelector('.lg-card');
-  el.innerHTML=`<div class="lg-card${novo||!ja?' in':''}${o.direto?' aberta fixa':''}"><div class="lx-ceu" aria-hidden="true"></div><div class="lx-bol" aria-hidden="true"></div>
-  <div class="lg-wel"><div class="lg-top"><div class="lg-ic">${ic}</div><div><b>${esc(mk.app_nome||'Gestor de Tarefas')}</b><span>${esc(mk.app_sub||'Londe & Rodrigues')}</span></div></div>
-   <div class="lg-wtx"><h2>${esc(o.wt||'Bem-vindo de volta')}</h2><p>${esc(o.wp||'As tarefas, as guias e os prazos do escritório estão aqui.')}</p></div></div>
-  <div class="lx-doca"><button class="btn pri" type="button" data-lx>Entrar</button></div>
-  <div class="lg-form"><button class="lx-fecha" type="button" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><h3 class="lg-h">${esc(o.h||'')}</h3><div class="lg-fields">${html}</div></div></div>`;
-  olhos(el);const cd=el.querySelector('.lg-card');cd.querySelector('[data-lx]').onclick=()=>lxAbre(true);cd.querySelector('.lx-fecha').onclick=()=>lxAbre(false);
-  let y0=null;cd.addEventListener('pointerdown',e=>{y0=e.target.closest('.lx-b,.lg-form')?null:e.clientY});cd.addEventListener('pointerup',e=>{if(y0!=null&&y0-e.clientY>50)lxAbre(true);y0=null});
-  LXB.liga(el,novo||!ja);return el}
-/* Bolhas da entrada: física própria (flutua, bate, arrasta e arremessa). Os nomes são as áreas do sistema, nenhum dado real. */
+  const capa=novo&&!o.direto&&!LXB.calmo()&&!tela.viu;tela.viu=true;
+  el.innerHTML=`<div class="lg-card${o.direto?' aberta fixa':''}${capa?' capa':''}"><div class="lx-ceu" aria-hidden="true"></div><div class="lx-mar" aria-hidden="true"><i></i><i></i><i></i></div><div class="lx-bol" aria-hidden="true"></div>
+  <div class="lg-wel"><span>Boas-vindas à</span><h2>Londe &amp; Rodrigues, onde a equipe anda junto</h2><p>Guias, notas e prazos em um lugar só, no ritmo de cada um.</p></div>
+  <div class="lx-doca um"><button class="btn pri" type="button" data-lx="entrar">Entrar</button><button class="btn" type="button" data-lx="criar" hidden>Criar meu usuário</button><small hidden>O escritório confere cada cadastro antes de liberar o acesso.</small></div>
+  <button class="lx-capa" type="button"><i></i><b>Deslize para cima para começar</b></button>
+  <div class="lg-form"><button class="lx-fecha" type="button" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="lx-pil" aria-hidden="true"></div><div class="lg-cab"><h3 class="lg-h"></h3><p></p></div><div class="lg-fields">${html}</div></div></div>`;
+  cabeca(o);olhos(el);const cd=el.querySelector('.lg-card');cd.querySelector('.lx-fecha').onclick=()=>lxAbre(false);cd.querySelector('[data-lx=entrar]').onclick=()=>lxAbre(true);
+  let y0=null;cd.addEventListener('pointerdown',e=>{y0=e.target.closest('.lx-b,.lg-form')?null:e.clientY});cd.addEventListener('pointerup',e=>{const sobe=y0!=null&&y0-e.clientY>40;y0=null;if(cd.classList.contains('capa'))lxComeca();else if(sobe)lxAbre(true)});
+  cd.addEventListener('wheel',()=>lxComeca(),{passive:true});cd.querySelector('.lx-capa').onclick=()=>lxComeca();
+  LXB.liga(el);if(capa){clearTimeout(tela.t);tela.t=setTimeout(lxComeca,4200);const k=e=>{if(!el.isConnected||!cd.classList.contains('capa')){removeEventListener('keydown',k,true);return}e.preventDefault();removeEventListener('keydown',k,true);lxComeca()};addEventListener('keydown',k,true);cd.querySelector('.lx-capa').focus({preventScroll:true})}
+  return el}
+function lxComeca(){const c=document.querySelector('#sbLogin .lg-card');if(!c||!c.classList.contains('capa'))return;c.classList.remove('capa');LXB.solta();if(innerWidth>820){const b=c.querySelector('[data-lx=entrar]');if(b)b.focus({preventScroll:true,focusVisible:false})}}
+/* Bolhas da entrada: física própria (flutua, bate, arrasta e arremessa). */
 const LXB=(()=>{
-  const I={guia:'<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12v5M11.5 12v5M14 12v5M16 12v5"/>',nota:'<path d="M5 3h14v18l-2.3-1.6L14.3 21 12 19.4 9.7 21l-2.4-1.6L5 21z"/><path d="M8.5 8h7M8.5 11.5h7M8.5 15h4"/>',prazo:'<circle cx="12" cy="13" r="7.5"/><path d="M12 8.8V13l2.8 2M9.5 2.8h5"/>',folha:'<circle cx="9" cy="8.5" r="3.2"/><path d="M3.2 19.5c.5-3.6 2.8-5.4 5.8-5.4s5.300 1.800 5.800 5.400M15.500 5.600a3.200 3.200 0 0 1 0 5.800M17.600 14.600c1.900.800 3 2.500 3.300 4.900"/>',alvara:'<circle cx="12" cy="9" r="5.500"/><path d="M8.600 13.600L7.500 21l4.500-2.500L16.500 21l-1.100-7.400M9.800 9l1.600 1.600 2.900-3"/>',emp:'<path d="M4 21V5l9-2v18M13 9l7 2v10M3 21h18M7 8h3M7 12h3M7 16h3M16.500 14v.01M16.500 17.500v.01"/>',ir:'<path d="M18 6L6 18"/><circle cx="7.500" cy="7.500" r="2.500"/><circle cx="16.500" cy="16.500" r="2.500"/>',tarefa:'<rect x="4" y="4" width="16" height="16" rx="4.500"/><path d="M8.500 12.200l2.400 2.400 4.800-5.100"/>',agenda:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8.500 3v4M15.500 3v4"/>',bal:'<path d="M4 20h16M7 16.500v-5M12 16.500V5M17 16.500V9"/>',conta:'<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M8.500 7h7M8.700 12v.01M12 12v.01M15.300 12v.01M8.700 16.500v.01M12 16.500v.01M15.300 16.500v.01"/>'};
-  const N=[['guia','Guias',1],['prazo','Prazos',.78],['nota','Notas fiscais',.92],['tarefa','Tarefas',.7],['folha','Folha de pagamento',.86],['ir','Imposto de renda',.64],['emp','Empresas',.96],['agenda','Agenda',.72],['alvara','Alvarás',.8],['bal','Balanço',.66],['conta','Cálculos',.74]];
+  const PES='<svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="3.800"/><path d="M4.800 20c.800-4 3.600-6 7.200-6s6.400 2 7.200 6"/></svg>',MAIS='<svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg>';
+  const TAM=[1,.8,.92,.7,.86,.66,.96,.74,.82,.62,.78],PAL=['Guias','Notas','Prazos','Tarefas','Folha','Empresas'];let ip=0,S={t:0,b:0};
+  function palavra(){const p=el&&el.querySelector('.lx-pal');if(!p)return;ip=(ip+1)%PAL.length;p.textContent=PAL[ip];p.classList.remove('tr');void p.offsetWidth;p.classList.add('tr')}
   let el=null,B=[],raf=0,W=0,H=0,ob=[],ult=0,tRot=0,foco=-1,pega=null,fim=0;
   const calmo=()=>matchMedia('(prefers-reduced-motion:reduce)').matches,cel=()=>innerWidth<=820;
-  function medidas(){const c=el.querySelector('.lg-card');W=c.clientWidth;H=c.clientHeight;ob=[];const q=cel()?['.lg-top','.lg-wtx','.lx-doca']:['.lg-top','.lg-wtx','.lg-form'];
-    q.forEach(s=>{const e=c.querySelector(s);if(!e)return;let x=0,y=0,n=e;while(n&&n!==c){x+=n.offsetLeft;y+=n.offsetTop;n=n.offsetParent}if(s==='.lg-form')y=H/2-e.offsetHeight/2;ob.push([x-10,y-10,x+e.offsetWidth+10,y+e.offsetHeight+10])})}
-  function liga(raizEl,entrada){el=raizEl;const cx=el.querySelector('.lx-bol');cx.innerHTML='';medidas();B=[];foco=-1;fim=0;
-    const base=Math.max(30,Math.min(62,Math.sqrt(W*H)*(cel()?.076:.052))),q=H<560&&cel()?6:N.length;
-    const cxx=cel()?W*.5:W*.46,cyy=cel()?H*.64:H*.36;
-    N.slice(0,q).forEach(([ic,nm,s],i)=>{const r=base*s,b=document.createElement('button');b.type='button';b.className='lx-b';b.tabIndex=-1;b.setAttribute('aria-hidden','true');b.innerHTML=`<svg viewBox="0 0 24 24">${I[ic]}</svg><span>${nm}</span>`;b.style.width=b.style.height=r*2+'px';b.dataset.i=i;cx.appendChild(b);
-      const a=i*2.399,d=base*.5*Math.sqrt(i);B.push({b,r,x:cxx+Math.cos(a)*d,y:cyy+Math.sin(a)*d,vx:Math.cos(a)*(entrada?260:0),vy:Math.sin(a)*(entrada?260:0),e:entrada&&!calmo()?-.04*i:1,s:1,f:Math.random()*6.28})});
-    for(let i=0;i<5;i++){const b=document.createElement('i'),r=base*(.22+.12*(i%3));b.className='lx-b fundo';b.style.width=b.style.height=r*2+'px';const x=W*(.12+.19*i),y=H*(.3+.5*((i*.37)%1));b.style.transform=`translate(${x}px,${y}px)`;cx.prepend(b)}
+  function medidas(){const c=el.querySelector('.lg-card');W=c.clientWidth;H=c.clientHeight;ob=[];const cx=(q,m)=>{const e=c.querySelector(q);if(!e||!e.offsetHeight)return null;ob.push([e.offsetLeft+m,e.offsetTop-6,e.offsetLeft+e.offsetWidth-m,e.offsetTop+e.offsetHeight+8]);return e};
+    const a=cx('.lg-wel',0),b=cx('.lx-doca',-6);if(b)ob[ob.length-1][1]-=20;S.t=a?a.offsetTop+a.offsetHeight:H*.12;S.b=b?b.offsetTop-20:H*.9;const y=(S.t+S.b)/2;[['.lx-pal',0],['.lx-mar i',1]].forEach(([q])=>c.querySelectorAll(q).forEach(e=>{e.style.left=W/2+'px';e.style.top=y+'px'}));ob.push([W/2-50,y-12,W/2+50,y+12])}
+  function bolha(x,s,i,base){const r=base*s,b=document.createElement('button');b.type='button';b.tabIndex=-1;b.dataset.i=i;b.style.setProperty('--r',r);b.style.width=b.style.height=r*2+'px';b.className='lx-b'+(x.mais?' mais vazia':x.n?'':' vazia');b.innerHTML=x.mais?MAIS+'<span>Coloque a sua</span>':x.n?(x.f?`<img src="${esc(x.f)}" alt="" draggable="false">`:`<b>${esc(inic(x.n))}</b>`)+`<span>${esc(prim(x.n))}</span>`:PES;return {b,r,mais:!!x.mais,vz:!x.n,vx:0,vy:0,e:calmo()?1:-.05*i,s:1,f:Math.random()*6.28}}
+  function liga(raizEl){el=raizEl;const cx=el.querySelector('.lx-bol');cx.innerHTML='<div class="lx-pal">'+PAL[ip]+'</div>';medidas();B=[];foco=-1;fim=0;
+    const hs=Math.max(120,S.b-S.t),base=Math.max(24,Math.min(76,Math.sqrt(Math.min(W,1000)*hs)*.128)),q=hs<190?7:W<600?9:11,l=rostos().slice(0,q);while(l.length<Math.min(q,9))l.push({});
+    l.forEach((x,i)=>{const o=bolha(x,TAM[i]*(x.n?1:.82),i,base),a=i*2.399,d=base*(.9+.5*Math.sqrt(i));o.x=W/2+Math.cos(a)*d*(W>820?1.5:1);o.y=(S.t+S.b)/2+Math.sin(a)*d;cx.appendChild(o.b);B.push(o)});
+    if(criar)poeMais();
     if(calmo()){for(let k=0;k<500;k++)passo(1/60,k/60);pinta();return}
     ult=performance.now();tRot=ult+1500;cancelAnimationFrame(raf);raf=requestAnimationFrame(laco)}
-  function passo(dt,t){const cx=cel()?W*.5:W*.5,cy=cel()?H*.62:H*.42;
+  let criar=false;
+  function poeMais(){criar=true;const i=B.findIndex(o=>o.vz&&!o.mais);if(i<0)return;const o=B[i];o.mais=true;o.b.className='lx-b mais vazia';o.b.innerHTML=MAIS+'<span>Coloque a sua</span>'}
+  // A foto escolhida no cadastro entra no meio das outras
+  function entra(f){let o=B.find(x=>x.minha)||B.find(x=>x.mais)||B.find(x=>x.vz)||B[B.length-1];if(!o)return;o.minha=true;o.vz=o.mais=false;o.b.className='lx-b';o.b.innerHTML=`<img src="${esc(f)}" alt="" draggable="false"><span>Você</span>`;if(!calmo()){o.e=0;o.vy=-500}}
+  function passo(dt,t){const cx=W/2,cy=(S.t+S.b)/2;
     B.forEach((o,i)=>{if(pega&&pega.o===o){const k=Math.min(1,dt*22);const nx=o.x+(pega.x-o.x)*k,ny=o.y+(pega.y-o.y)*k;o.vx=o.vx*.6+(nx-o.x)/dt*.4;o.vy=o.vy*.6+(ny-o.y)/dt*.4;o.x=nx;o.y=ny;return}
-      o.vx+=(Math.sin(t*.55+o.f)*13+(cx-o.x)*.05)*dt;o.vy+=(Math.cos(t*.47+o.f*1.7)*13+(cy-o.y)*.09)*dt;
+      o.vx+=(Math.sin(t*.55+o.f)*13+(cx-o.x)*(W>820?.3:.08))*dt;o.vy+=(Math.cos(t*.47+o.f*1.7)*13+(cy-o.y)*.16)*dt;
       const v=Math.hypot(o.vx,o.vy),a=v>60?.982:.996;o.vx*=Math.pow(a,dt*60);o.vy*=Math.pow(a,dt*60);if(v>1500){o.vx*=1500/v;o.vy*=1500/v}o.x+=o.vx*dt;o.y+=o.vy*dt;
       const m=8;if(o.x<o.r+m){o.x=o.r+m;o.vx=Math.abs(o.vx)*.72}if(o.x>W-o.r-m){o.x=W-o.r-m;o.vx=-Math.abs(o.vx)*.72}if(o.y<o.r+m){o.y=o.r+m;o.vy=Math.abs(o.vy)*.72}if(o.y>H-o.r-m){o.y=H-o.r-m;o.vy=-Math.abs(o.vy)*.72}
       for(const [x0,y0,x1,y1] of ob){const px=Math.max(x0,Math.min(o.x,x1)),py=Math.max(y0,Math.min(o.y,y1));let dx=o.x-px,dy=o.y-py,d=Math.hypot(dx,dy);if(d>=o.r)continue;
@@ -1755,22 +1773,21 @@ const LXB=(()=>{
   function laco(a){if(!el||!el.isConnected){raf=0;B=[];return}const dt=Math.min(.032,(a-ult)/1000)||.016;ult=a;
     if(fim){const k=(a-fim)/700;B.forEach(o=>{const dx=o.x-W/2,dy=o.y-H/2,d=Math.hypot(dx,dy)||1;o.vx+=dx/d*5200*dt;o.vy+=dy/d*5200*dt;o.x+=o.vx*dt;o.y+=o.vy*dt;o.s+=dt*1.6;o.op=Math.max(0,1-k*1.2)})}
     else{B.forEach((o,i)=>{if(o.e<1)o.e=Math.min(1,o.e+dt*1.25);const al=pega&&pega.o===o?1.16:i===foco?1.1:1;o.s+=(al-o.s)*Math.min(1,dt*11)});passo(dt,a/1000);
-      if(!pega&&a>tRot){tRot=a+2800;let n=(foco+1+Math.floor(Math.random()*(B.length-1)))%B.length;acende(n)}}
+      if(!pega&&a>tRot&&B.length>1){tRot=a+2800;palavra();let n=(foco+1+Math.floor(Math.random()*(B.length-1)))%B.length;acende(n)}}
     pinta();raf=document.hidden?0:requestAnimationFrame(laco)}
   const pos=e=>{const r=el.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
-  document.addEventListener('pointerdown',e=>{if(!el||!el.isConnected||fim)return;const b=e.target.closest&&e.target.closest('.lx-b[data-i]');if(!b)return;e.preventDefault();const o=B[+b.dataset.i],[x,y]=pos(e);pega={o,id:e.pointerId,x:o.x,y:o.y,dx:o.x-x,dy:o.y-y};acende(+b.dataset.i);try{b.setPointerCapture(e.pointerId)}catch(_){}});
+  document.addEventListener('pointerdown',e=>{if(!el||!el.isConnected||fim)return;const b=e.target.closest&&e.target.closest('.lx-b[data-i]');if(!b)return;e.preventDefault();const o=B[+b.dataset.i],[x,y]=pos(e);pega={o,id:e.pointerId,x:o.x,y:o.y,dx:o.x-x,dy:o.y-y};pega.t0=performance.now();pega.x0=e.clientX;pega.y0=e.clientY;acende(+b.dataset.i);palavra();try{b.setPointerCapture(e.pointerId)}catch(_){}});
   document.addEventListener('pointermove',e=>{if(!pega||e.pointerId!==pega.id)return;const [x,y]=pos(e);pega.x=x+pega.dx;pega.y=y+pega.dy});
-  const solta=e=>{if(pega&&e.pointerId===pega.id){pega=null;tRot=performance.now()+2600}};document.addEventListener('pointerup',solta);document.addEventListener('pointercancel',solta);
-  addEventListener('resize',()=>{if(el&&el.isConnected)medidas()});
+  const solta=e=>{if(pega&&e.pointerId===pega.id){const t=pega;pega=null;if(e.type==='pointerup'&&t.o.mais&&Math.hypot(e.clientX-t.x0,e.clientY-t.y0)<8){const b=el.querySelector('[data-lx=criar]');if(b)b.click()}tRot=performance.now()+2600}};document.addEventListener('pointerup',solta);document.addEventListener('pointercancel',solta);
+  addEventListener('resize',()=>{if(el&&el.isConnected&&!pega)medidas()});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&el&&el.isConnected&&!raf&&!calmo()&&B.length){ult=performance.now();raf=requestAnimationFrame(laco)}});
-  return{liga,medidas:()=>{if(el&&el.isConnected)medidas()},sai:()=>{pega=null;fim=performance.now()},calmo,cel,_b:()=>B,_o:()=>ob}})();
-function lxAbre(sim){const c=document.querySelector('#sbLogin .lg-card');if(!c||c.classList.contains('fixa')&&!sim)return;c.classList.toggle('aberta',!!sim);const f=c.querySelector('.lg-form');
-  if(sim){const i=[...f.querySelectorAll('input')].find(x=>!x.value)||f.querySelector('input');if(i)i.focus({preventScroll:true})}else{if(document.activeElement)document.activeElement.blur()}}
+  return{liga,entra,poeMais,solta:()=>{B.forEach(o=>{const dx=o.x-W/2,dy=o.y-(S.t+S.b)/2,d=Math.hypot(dx,dy)||1;o.vx+=dx/d*340;o.vy+=dy/d*340});tRot=performance.now()+900},medidas:()=>{if(el&&el.isConnected)medidas()},sai:()=>{pega=null;fim=performance.now()},calmo,cel,_b:()=>B,_o:()=>ob}})();
+function lxAbre(sim){const c=document.querySelector('#sbLogin .lg-card');if(!c||c.classList.contains('fixa')&&!sim)return;clearTimeout(tela.t);c.classList.remove('capa');c.classList.toggle('aberta',!!sim);const f=c.querySelector('.lg-form');
+  if(sim){const i=[...f.querySelectorAll('input:not([type=file])')].find(x=>!x.value)||f.querySelector('input:not([type=file])');if(i&&!f.querySelector('#ftB:not(.tem)'))i.focus({preventScroll:true})}else{if(document.activeElement)document.activeElement.blur();LXB.medidas()}}
 // Saída: as bolhas passam por quem está entrando e o sistema aparece atrás
 function lgSai(){const el=document.getElementById('sbLogin');if(!el)return;if(LXB.calmo()||NO_PC&&GT.membro&&!liberar.login&&!GT.travado&&!lgSai.ok){el.remove();return}lgSai.ok=false;el.id='sbLogin';el.classList.add('saindo');LXB.sai();setTimeout(()=>el.remove(),880)}
-function lgTroca(html,o,bind){const el=document.getElementById('sbLogin');if(!el)return;const c=el.querySelector('.lg-card');if(!c)return;c.classList.add('troca');setTimeout(()=>{c.classList.remove('troca');
-  c.querySelector('.lg-fields').innerHTML=html;c.querySelector('.lg-h').textContent=o.h||'';c.querySelector('.lg-wtx h2').textContent=o.wt||'';c.querySelector('.lg-wtx p').textContent=o.wp||'';
-  olhos(el);bind&&bind();LXB.medidas();const i=c.querySelector('.lg-fields input');if(i)setTimeout(()=>i.focus({preventScroll:true}),60)},LXB.calmo()?0:190)}
+function lgTroca(html,o,bind,ja){const c=document.querySelector('#sbLogin .lg-card');if(!c)return;const faz=()=>{c.classList.remove('troca');c.querySelector('.lg-fields').innerHTML=html;cabeca(o);olhos(c);bind&&bind();c.querySelector('.lg-form').scrollTop=0;
+  if(c.classList.contains('aberta'))lxAbre(true)};if(ja||LXB.calmo())return faz();c.classList.add('troca');setTimeout(faz,190)}
 const OLHO='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',OLHO_X='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6C3.9 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
 function olhos(root){root.querySelectorAll('input[type=password]').forEach(i=>{if(i.dataset.olho)return;i.dataset.olho='1';const w=document.createElement('span');w.className='pw-w';i.parentNode.insertBefore(w,i);w.appendChild(i);
   const b=document.createElement('button');b.type='button';b.className='pw-eye';b.setAttribute('aria-label','Mostrar senha');b.innerHTML=OLHO;w.appendChild(b);
@@ -1784,7 +1801,7 @@ GT.aplicarMarca=aplicarMarca;
 GT.gestor=()=>!!(GT.membro&&GT.membro.ativo&&(GT.membro.dono||GT.membro.papel==='gestor'||GT.membro.papel==='diretoria'));
 function msg(t,boa){const m=document.querySelector('#sbLogin .lg-msg');if(m){m.textContent=t||'';m.classList.toggle('ok',!!boa)}
   const c=document.querySelector('#sbLogin .lg-card');if(!c)return;const b=c.querySelector('.lg-fields .btn.pri');if(b)b.classList.toggle('ld',!!(boa&&/…$/.test(t||'')));
-  if(t&&!boa&&!c.classList.contains('aberta'))c.classList.add('aberta');if(t&&!boa){c.classList.remove('shk');void c.offsetWidth;c.classList.add('shk')}}
+  if(t&&!c.classList.contains('aberta'))lxAbre(true);if(t&&!boa){c.classList.remove('shk');void c.offsetWidth;c.classList.add('shk')}}
 function traduz(e){const m=(e&&e.message)||String(e||'');if(/Invalid login/i.test(m))return 'E-mail ou senha incorretos.';if(/Email not confirmed/i.test(m))return 'E-mail ainda não confirmado.';if(/banned|User is banned/i.test(m))return 'Seu acesso foi desativado. Fale com a diretoria.';if(/network|fetch/i.test(m))return 'Sem conexão com a internet.';if(/should be different/i.test(m))return 'A nova senha precisa ser diferente da atual.';if(/at least|weak/i.test(m))return 'Senha fraca: use pelo menos 8 caracteres, com letras e números.';return m}
 function telaLogin(){
   const F=`<label>E-mail<input class="inp" id="lgE" type="email" autocomplete="username" required></label>
@@ -1793,31 +1810,50 @@ function telaLogin(){
   <button class="btn pri" id="lgGo">Entrar</button>
   <button class="btn" id="lgGoogle" type="button" hidden>Entrar com Google</button>
   <button class="lg-link" id="lgEsq" type="button">Esqueci minha senha</button>`;
-  const R=`<div class="lg-sub">Digite o e-mail que você usa no sistema. Vamos mandar um link para criar uma senha nova.</div>
-  <label>E-mail<input class="inp" id="rsE" type="email" autocomplete="username" required></label>
+  const R=`<label>E-mail<input class="inp" id="rsE" type="email" autocomplete="username" required></label>
   <div class="lg-msg" role="alert"></div>
   <button class="btn pri" id="rsGo">Enviar link</button>
   <button class="lg-link" id="rsVolta" type="button">Voltar para entrar</button>`;
-  const hr=new Date().getHours(),W1={h:'Entrar',wt:hr<5?'Boa noite':hr<12?'Bom dia':hr<18?'Boa tarde':'Boa noite',wp:'As tarefas, as guias e os prazos do escritório estão aqui.'},W2={h:'Recuperar senha',wt:'Esqueceu a senha?',wp:'Sem problema. Em poucos minutos você cria uma nova pelo link no e-mail.'};
-  const el=tela(F,W1);
-  const bindL=()=>{const go=async()=>{const e=el.querySelector('#lgE').value.trim(),s=el.querySelector('#lgS').value;if(!e||!s){msg('Preencha e-mail e senha.');return}
+  const N=`${campoFoto()}<label>Nome completo<input class="inp" id="cdN" autocomplete="name" maxlength="120"></label>
+  <label>E-mail<input class="inp" id="cdE" type="email" autocomplete="email"></label>
+  <label>Crie uma senha<input class="inp" id="cdS" type="password" autocomplete="new-password" placeholder="Pelo menos 8 caracteres"></label>
+  <div class="lg-msg" role="alert"></div><button class="btn pri" id="cdGo">Enviar cadastro</button>
+  <div class="lx-nota">Sua foto aparece na tela de entrada para a equipe do escritório.</div>`;
+  const hr=new Date().getHours(),bom=hr<5?'Boa noite':hr<12?'Bom dia':hr<18?'Boa tarde':'Boa noite';
+  const W1={h:bom,s:'Entre com o seu e-mail e senha.'},W2={h:'Esqueceu a senha?',s:'Digite o e-mail que você usa no sistema. Vamos mandar um link para criar uma senha nova.'},W3={h:'Crie seu usuário',s:'Comece pela sua foto. Leva menos de um minuto.',pil:false};
+  const el=tela(F,W1);let t='entrar';
+  const bindL=()=>{t='entrar';const go=async()=>{const e=el.querySelector('#lgE').value.trim(),s=el.querySelector('#lgS').value;if(!e||!s){msg('Preencha e-mail e senha.');return}
     msg('Entrando…',true);const {error}=await sb.auth.signInWithPassword({email:e,password:s});if(error){msg(traduz(error));return}liberar.login=true;await depoisLogin()};
     el.querySelector('#lgGo').onclick=go;el.querySelectorAll('.lg-fields input').forEach(i=>i.addEventListener('keydown',ev=>{if(ev.key==='Enter')go()}));
-    const gb=el.querySelector('#lgGoogle');if(!NO_PC&&!NO_APP)GT.google().then(ok=>{if(ok){gb.hidden=false;LXB.medidas()}});
+    const gb=el.querySelector('#lgGoogle');if(!NO_PC&&!NO_APP)GT.google().then(ok=>{if(ok)gb.hidden=false});
     gb.onclick=async()=>{msg('Abrindo o Google…',true);const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.href.split('#')[0].split('?')[0],queryParams:{prompt:'select_account'}}});if(error)msg(traduz(error))};
     el.querySelector('#lgEsq').onclick=()=>{const e=el.querySelector('#lgE').value.trim();lgTroca(R,W2,()=>{el.querySelector('#rsE').value=e;bindR()})}};
-  const bindR=()=>{const go=async()=>{const e=el.querySelector('#rsE').value.trim();if(!e){msg('Digite o seu e-mail.');return}msg('Enviando…',true);
+  const bindR=()=>{t='senha';const go=async()=>{const e=el.querySelector('#rsE').value.trim();if(!e){msg('Digite o seu e-mail.');return}msg('Enviando…',true);
     const {error}=await sb.auth.resetPasswordForEmail(e,{redirectTo:location.href.split('#')[0]});msg(error?traduz(error):'Enviamos um link para o seu e-mail. Abra e crie a nova senha.',!error)};
     el.querySelector('#rsGo').onclick=go;el.querySelector('#rsE').addEventListener('keydown',ev=>{if(ev.key==='Enter')go()});
     el.querySelector('#rsVolta').onclick=()=>{const e=el.querySelector('#rsE').value.trim();lgTroca(F,W1,()=>{el.querySelector('#lgE').value=e;bindL()})}};
+  const bindN=()=>{t='criar';const o={f:''};ligaFoto(el,o);const v=i=>el.querySelector(i).value.trim();
+    const go=async()=>{const b=el.querySelector('#cdGo');if(b.disabled)return;const n=v('#cdN'),e=v('#cdE'),s=el.querySelector('#cdS').value;
+      if(!o.f){msg('Coloque sua foto para continuar.');return}if(n.length<5||!/\s/.test(n)){msg('Informe seu nome completo.');return}if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)){msg('Confira o e-mail.');return}if(s.length<8){msg('A senha precisa ter pelo menos 8 caracteres.');return}
+      msg('Enviando…',true);b.disabled=true;const {error}=await sb.rpc('op_pedir',{p_nome:n,p_email:e,p_senha:s,p_foto:o.f});if(error){b.disabled=false;msg(traduz(error));return}
+      lgTroca(`<button class="btn pri" id="cdOk" type="button">Entendi</button>`,{h:'Cadastro enviado',s:'Assim que o escritório liberar, é só entrar com '+e+' e a senha que você criou.',eu:{n,f:o.f}},()=>{t='ok';el.querySelector('#cdOk').onclick=()=>lxAbre(false)})};
+    el.querySelector('#cdGo').onclick=go;el.querySelectorAll('.lg-fields input:not([type=file])').forEach(i=>i.addEventListener('keydown',ev=>{if(ev.key==='Enter')go()}))};
   bindL();
-  if(!LXB.cel())setTimeout(()=>{const i=el.querySelector('#lgE');if(i)i.focus({preventScroll:true})},50);
+  el.querySelector('[data-lx=entrar]').onclick=()=>{if(t!=='entrar'&&t!=='senha')lgTroca(F,W1,bindL,1);lxAbre(true)};
+  el.querySelector('[data-lx=criar]').onclick=()=>{if(t!=='criar')lgTroca(N,W3,bindN,1);lxAbre(true)};
+  podeCriar().then(ok=>{if(!ok||!el.isConnected)return;const d=el.querySelector('.lx-doca');if(!d)return;d.classList.remove('um');d.querySelectorAll('[hidden]').forEach(x=>x.hidden=false);LXB.medidas();LXB.poeMais();if(/^#criar/.test(location.hash)&&!podeCriar.foi){podeCriar.foi=true;el.querySelector('[data-lx=criar]').click()}});
 }
+// O cadastro próprio só aparece quando o servidor já aceita pedidos
+function podeCriar(){return podeCriar.p||(podeCriar.p=(async()=>{try{const {error}=await sb.rpc('op_pedir',{p_nome:'',p_email:'',p_senha:'',p_foto:''});return !!(error&&error.code==='22023')}catch(e){return false}})())}
+/* Quem ainda não tem foto é convidado uma vez a colocar */
+function pedeFoto(q,depois){const k='gt.fotoPedida.'+q.id;let ja=!!q.foto;try{ja=ja||!!localStorage.getItem(k)}catch(e){}if(ja)return depois();try{localStorage.setItem(k,'1')}catch(e){}
+  const el=tela(`${campoFoto(1)}<div class="lg-msg" role="alert"></div><button class="btn pri" id="ftGo" type="button">Salvar e entrar</button><button class="lg-link" id="ftNao" type="button">Agora não</button>`,{direto:1,h:'Coloque sua foto, '+prim(q.nome),s:'Ela aparece na tela de entrada para a equipe do escritório.',pil:false}),o={f:''};ligaFoto(el,o);
+  el.querySelector('#ftNao').onclick=depois;el.querySelector('#ftGo').onclick=async()=>{if(!o.f){el.querySelector('#ftB').click();return}msg('Salvando…',true);const {error}=await q.salva(o.f);if(error){msg(traduz(error));return}depois()}}
+const pedeFotoEq=(m,depois)=>pedeFoto({id:m.user_id,nome:m.nome,foto:m.foto,salva:async f=>{const r=await sb.rpc('salvar_perfil',{p_uid:m.user_id,p_nome:null,p_foto:f});if(!r.error){m.foto=f;buscaRostos()}return r}},depois);
 function telaNovaSenha(titulo,texto,depois){
-  const el=tela(`<div class="lg-sub"><b style="color:var(--fg)">${esc(titulo)}</b><br>${esc(texto)}</div>
-  <label>Nova senha<input class="inp" id="ns1" type="password" autocomplete="new-password"></label>
+  const el=tela(`<label>Nova senha<input class="inp" id="ns1" type="password" autocomplete="new-password"></label>
   <label>Repita a nova senha<input class="inp" id="ns2" type="password" autocomplete="new-password"></label>
-  <div class="lg-msg" role="alert"></div><button class="btn pri" id="nsGo">Salvar senha</button>`,{direto:1,wt:'Quase lá',wp:'Use pelo menos 8 caracteres, com letras e números.'});
+  <div class="lg-msg" role="alert"></div><button class="btn pri" id="nsGo">Salvar senha</button>`,{direto:1,h:titulo,s:texto+' Use pelo menos 8 caracteres, com letras e números.'});
   el.querySelector('#nsGo').onclick=async()=>{const a=el.querySelector('#ns1').value,b=el.querySelector('#ns2').value;
     if(a.length<8){msg('Use pelo menos 8 caracteres.');return}if(a!==b){msg('As senhas não são iguais.');return}
     const {error}=await sb.auth.updateUser({password:a});if(error){msg(traduz(error));return}
@@ -1826,15 +1862,15 @@ function telaNovaSenha(titulo,texto,depois){
 async function carregarMembro(){
   const {data:{user}}=await sb.auth.getUser();if(!user)return null;
   const {data:ms}=await sb.from('membros').select('user_id,org_id,nome,email,papel,ativo,trocar_senha,dono,foto');
-  GT.membros=ms||[];GT.membro=(ms||[]).find(m=>m.user_id===user.id)||null;
+  GT.membros=ms||[];GT.membro=(ms||[]).find(m=>m.user_id===user.id)||null;if(GT.membro&&GT.membro.ativo){guardaRostos('app',GT.membros.filter(m=>m.ativo));buscaRostos()}
   try{const {data:og}=await sb.from('orgs').select('app_nome,app_sub,app_logo').maybeSingle();GT.org=og||{};aplicarMarca()}catch(e){}
   return GT.membro}
 async function depoisLogin(){
   const m=await carregarMembro();
   if(!m||!m.ativo){let op=false;try{op=window.GT_OP?await window.GT_OP.tentar():false}catch(e){}if(op===true)return;
     try{await sb.auth.signOut()}catch(e){}telaLogin();msg(typeof op==='string'?op:'Seu usuário não tem acesso ao sistema. Fale com a diretoria.');return}
-  if(m.trocar_senha){telaNovaSenha('Primeiro acesso','Crie uma senha só sua para continuar.',()=>{m.trocar_senha=false;liberar()});return}
-  liberar()}
+  if(m.trocar_senha){telaNovaSenha('Primeiro acesso','Crie uma senha só sua para continuar.',()=>{m.trocar_senha=false;pedeFotoEq(m,liberar)});return}
+  if(liberar.login)pedeFotoEq(m,liberar);else liberar()}
 /* ---------- Programa do PC: pede senha ao abrir e depois de 15 min fora ---------- */
 /* ---------- Temporizador das senhas (30/11/2026) ---------- */
 window.GT_SENHA=(()=>{const L=k=>{try{return localStorage.getItem(k)}catch(e){return null}},S=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
@@ -1848,12 +1884,11 @@ window.GT_SENHA=(()=>{const L=k=>{try{return localStorage.getItem(k)}catch(e){re
 const NO_PC=/Electron/.test(navigator.userAgent);
 let foraDesde=0;
 function travar(){if(!NO_PC||!GT.membro||document.getElementById('sbLogin'))return;GT.travado=true;
-  const m=GT.membro;const el=tela(`<div class="lg-sub">Olá, <b style="color:var(--fg)">${esc((m.nome||'').split(' ')[0])}</b>! Digite sua senha para entrar.</div>
-  <label>Senha<input class="inp" id="lkS" type="password" autocomplete="current-password"></label><div class="lg-msg" role="alert"></div>
-  <button class="btn pri" id="lkGo">Entrar</button><button class="lg-link" id="lkOut" type="button">Entrar com outro usuário</button>`,{direto:1,h:'Desbloquear',wt:`Olá, ${(m.nome||'').split(' ')[0]||'tudo bem'}!`,wp:'O programa foi bloqueado por segurança enquanto você esteve fora.'});
+  const m=GT.membro;const el=tela(`<label>Senha<input class="inp" id="lkS" type="password" autocomplete="current-password"></label><div class="lg-msg" role="alert"></div>
+  <button class="btn pri" id="lkGo">Entrar</button><button class="lg-link" id="lkOut" type="button">Entrar com outro usuário</button>`,{direto:tela.viu?1:0,h:'Olá, '+(prim(m.nome)||'tudo bem?'),s:'Digite sua senha para entrar.',eu:{n:m.nome,f:m.foto}});
   const go=async()=>{const s=el.querySelector('#lkS').value;if(!s){msg('Digite a senha.');return}msg('Conferindo…',true);
     const {error}=await sb.auth.signInWithPassword({email:m.email,password:s});if(error){msg(traduz(error));return}
-    try{sessionStorage.setItem('gt.pc','1')}catch(e){}GT_SENHA.marcar('pc');GT.travado=false;lgSai.ok=true;lgSai();window.dispatchEvent(new Event('gt-liberado'))};
+    try{sessionStorage.setItem('gt.pc','1')}catch(e){}GT_SENHA.marcar('pc');pedeFotoEq(m,()=>{GT.travado=false;lgSai.ok=true;lgSai();window.dispatchEvent(new Event('gt-liberado'))})};
   el.querySelector('#lkGo').onclick=go;el.querySelector('#lkS').addEventListener('keydown',ev=>{if(ev.key==='Enter')go()});
   el.querySelector('#lkOut').onclick=()=>GT.sair();setTimeout(()=>{const i=el.querySelector('#lkS');if(i)i.focus()},50)}
 document.addEventListener('visibilitychange',()=>{if(!NO_PC)return;if(document.hidden){foraDesde=Date.now();return}
@@ -1998,13 +2033,13 @@ GT.motor=v=>{if(v){try{localStorage.setItem('gt.ia.motor',v)}catch(e){}return v}
 GT.museLigado=async()=>{try{const {data:{session}}=await sb.auth.getSession();const r=await fetch(SB_URL+'/functions/v1/muse',{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+(session?session.access_token:'')},body:JSON.stringify({ping:true})});const j=await r.json();return !!(r.ok&&j&&j.ligado)}catch(e){return false}};
 GT.ia=async(messages,signal)=>{const {data:{session}}=await sb.auth.getSession();const r=await fetch(SB_URL+'/functions/v1/'+(GT.motor()==='muse'?'muse':'ia'),{method:'POST',signal,headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+(session?session.access_token:'')},body:JSON.stringify({messages})});let j={};try{j=await r.json()}catch(e){}if(!r.ok||j.erro){const er=new Error(j.erro||'A IA não respondeu agora.');er.code=j.code;er.fromFn=true;throw er}return j};
 GT.linkAgenda=async(novo)=>{const {data,error}=await sb.rpc('meu_link_agenda',{novo:!!novo});if(error)throw error;return SB_URL+'/functions/v1/agenda?t='+data};
-GT.recarregarMembros=carregarMembro;GT.telaLogin=telaLogin;GT.lgSai=()=>{lgSai.ok=true;lgSai()};GT.msgLogin=msg;GT.telaNovaSenha=telaNovaSenha;
+GT.recarregarMembros=carregarMembro;GT.telaLogin=telaLogin;GT.lgSai=()=>{lgSai.ok=true;lgSai()};GT.msgLogin=msg;GT.pedeFoto=pedeFoto;GT.guardaRostos=guardaRostos;GT.telaNovaSenha=telaNovaSenha;
 let gOk=null;GT.google=()=>gOk||(gOk=fetch(SB_URL+'/auth/v1/settings',{headers:{apikey:SB_KEY}}).then(r=>r.json()).then(j=>!!(j&&j.external&&j.external.google)).catch(()=>{gOk=null;return null}));
 GT.senhaProv=()=>{const a='ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';let s='';const v=crypto.getRandomValues(new Uint32Array(10));v.forEach(n=>s+=a[n%a.length]);return s+'7'};
 
 /* ---------- Início ---------- */
 async function iniciar(){
-  if(!sb){tela('<div class="lg-sub">Não foi possível carregar o sistema. Verifique a internet e abra novamente.</div><button class="btn pri" onclick="location.reload()">Tentar de novo</button>');return}
+  if(!sb){tela('<div class="lx-nota">Não foi possível carregar o sistema. Verifique a internet e abra novamente.</div><button class="btn pri" onclick="location.reload()">Tentar de novo</button>',{direto:1,h:'Sem conexão'});return}
   sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY')telaNovaSenha('Nova senha','Crie a sua nova senha de acesso.',()=>depoisLogin());if(ev==='SIGNED_OUT'&&GT.membro)location.reload()});
   const {data:{session}}=await sb.auth.getSession();
   if(/type=recovery/.test(location.hash))return;
@@ -3403,7 +3438,7 @@ function render(){document.documentElement.dataset.cad=podeCadastro()?'1':'0';
   const n=cobrarList().filter(t=>!t._i.cobradoHoje).length;
   const nFin=WS==='pessoal'?finAtrasados().length:0;const nRb=rbPendN();let nPri=0;try{nPri=priUrgentes()}catch(e){}
   const NGRP={dashboard:'Visão geral',tarefas:'Trabalho',empresas:'Clientes',abertura:'Societário',equipe:'Gestão'};
-  telasLigar();const navHtml=VIEWS.filter(([k])=>!telaOculta(k)&&(k!=='financeiro'||WS==='pessoal')&&(k!=='inadimp'||WS==='pessoal')&&(k!=='painel'||WS==='pessoal')&&(k!=='contratos'||WS==='pessoal')&&(k!=='reembolso'||WS!=='pessoal')&&(k!=='mural'||WS!=='pessoal')&&(k!=='chat'||(WS!=='pessoal'&&mode==='db'))&&(k!=='rendimento'||WS!=='pessoal')&&(k!=='acessos'||gaPode())&&(k!=='carga'||(WS!=='pessoal'&&mode==='db'&&GT.gestor()))&&(k!=='obrigacoes'||(WS!=='pessoal'&&mode==='db'))&&(k!=='alvaras'||WS!=='pessoal')&&(k!=='protocolos'||WS!=='pessoal')&&(k!=='dasmei'||(WS!=='pessoal'&&mode==='db'))&&(k!=='irpf'||(WS!=='pessoal'&&mode==='db'))&&(k!=='salmat'||(WS!=='pessoal'&&mode==='db'))&&(k!=='abertura'||(WS!=='pessoal'&&mode==='db'))&&(k!=='baixa'||(WS!=='pessoal'&&mode==='db'))&&(k!=='folha'||WS==='pessoal')&&(k!=='prospec'||prSouLucas())&&(k!=='saude'||APP_PAINEL||WS==='pessoal')&&(k!=='notas'||APP_PAINEL||WS==='pessoal')&&(k!=='waspeed'||APP_PAINEL)).map(([k,l,ic])=>`${NGRP[k]?`<div class="nav-g">${NGRP[k]}</div>`:''}<button class="${(UI.view===k||(UI.view==='empresa'&&k==='empresas'))?'on':''}" data-go="${k}">${svg(ic)}<span>${l}</span>${k==='prioridades'&&nPri?`<span class="ct">${nPri}</span>`:''}${k==='cobrancas'&&n?`<span class="ct">${n}</span>`:''}${k==='financeiro'&&WS==='pessoal'&&nFin?`<span class="ct">${nFin}</span>`:''}${k==='reembolso'&&nRb?`<span class="ct">${nRb}</span>`:''}${k==='chat'&&chatNaoLidas()?`<span class="ct">${chatNaoLidas()}</span>`:''}${k==='rendimento'&&rdMeusAlertas()?`<span class="ct">${rdMeusAlertas()}</span>`:''}${k==='alvaras'&&alvAlerta().length?`<span class="ct" style="background:var(--amb);color:#1a1200">${alvAlerta().length}</span>`:''}${k==='mural'&&muralNovos()?`<span class="ct" style="background:var(--acc);color:var(--acc-ink)">${muralNovos()}</span>`:''}</button>`).join('');
+  telasLigar();const navHtml=VIEWS.filter(([k])=>!telaOculta(k)&&(k!=='financeiro'||WS==='pessoal')&&(k!=='inadimp'||WS==='pessoal')&&(k!=='painel'||WS==='pessoal')&&(k!=='contratos'||WS==='pessoal')&&(k!=='reembolso'||WS!=='pessoal')&&(k!=='mural'||WS!=='pessoal')&&(k!=='chat'||(WS!=='pessoal'&&mode==='db'))&&(k!=='rendimento'||WS!=='pessoal')&&(k!=='acessos'||gaPode())&&(k!=='carga'||(WS!=='pessoal'&&mode==='db'&&GT.gestor()))&&(k!=='obrigacoes'||(WS!=='pessoal'&&mode==='db'))&&(k!=='alvaras'||WS!=='pessoal')&&(k!=='protocolos'||WS!=='pessoal')&&(k!=='dasmei'||(WS!=='pessoal'&&mode==='db'))&&(k!=='irpf'||(WS!=='pessoal'&&mode==='db'))&&(k!=='salmat'||(WS!=='pessoal'&&mode==='db'))&&(k!=='abertura'||(WS!=='pessoal'&&mode==='db'))&&(k!=='baixa'||(WS!=='pessoal'&&mode==='db'))&&(k!=='folha'||WS==='pessoal')&&(k!=='prospec'||prSouLucas())&&(k!=='saude'||APP_PAINEL||WS==='pessoal')&&(k!=='notas'||APP_PAINEL||WS==='pessoal')&&(k!=='waspeed'||APP_PAINEL)).map(([k,l,ic])=>`${NGRP[k]?`<div class="nav-g">${NGRP[k]}</div>`:''}<button class="${(UI.view===k||(UI.view==='empresa'&&k==='empresas'))?'on':''}" data-go="${k}">${svg(ic)}<span>${l}</span>${k==='prioridades'&&nPri?`<span class="ct">${nPri}</span>`:''}${k==='cobrancas'&&n?`<span class="ct">${n}</span>`:''}${k==='financeiro'&&WS==='pessoal'&&nFin?`<span class="ct">${nFin}</span>`:''}${k==='reembolso'&&nRb?`<span class="ct">${nRb}</span>`:''}${k==='chat'&&chatNaoLidas()?`<span class="ct">${chatNaoLidas()}</span>`:''}${k==='acessos'&&GA.pd.length?`<span class="ct">${GA.pd.length}</span>`:''}${k==='rendimento'&&rdMeusAlertas()?`<span class="ct">${rdMeusAlertas()}</span>`:''}${k==='alvaras'&&alvAlerta().length?`<span class="ct" style="background:var(--amb);color:#1a1200">${alvAlerta().length}</span>`:''}${k==='mural'&&muralNovos()?`<span class="ct" style="background:var(--acc);color:var(--acc-ink)">${muralNovos()}</span>`:''}</button>`).join('');
   const navG=WS==='pessoal'?navHtml:navAgrupar(navHtml);$('#nav').innerHTML=navG;UI.navHtml=navG;$('#mobNav').innerHTML=mobNavHtml(navG);
   const d=new Date();
   $('#sideFoot').innerHTML=`${WS==='pessoal'?'<button class="btn sm" data-bloquear style="align-self:flex-start">Bloquear espaço Lucas</button>':''}<span id="gDot">${gDotTxt()}</span>${mode==='db'&&ME?`<div class="side-me">${aviHtml(ME_AV,meuNome(),'')}<span>${esc(meuNome())}</span></div>`:''}${onlineHtml()}<span>${mode==='db'?'Dados compartilhados':'Modo local'}</span>`;
@@ -7359,16 +7394,19 @@ function vCarga(){
 }
 /* ================= Gestão de acessos: usuário operacional (15/12/2026) =================
    Guias e notas fiscais, só nas empresas liberadas. Quem manda é o banco (funções op_*); aqui é só o cadastro. */
-const GA={l:null,at:null,aba:'usuarios',q:'',erro:'',em:0,google:null};
-const GA_AC={entrou:'Entrou no sistema',abriu:'Abriu a empresa',guia:'Emitiu guia',nota:'Emitiu nota fiscal',baixou:'Baixou documento',senha_gov:'Viu o login do emissor',criado:'Acesso criado',editado:'Acesso alterado',bloqueado:'Acesso bloqueado',desbloqueado:'Acesso desbloqueado',excluido:'Acesso excluído',senha_nova:'Senha nova gerada'};
+const GA={pd:[],l:null,at:null,aba:'usuarios',q:'',erro:'',em:0,google:null};
+const GA_AC={entrou:'Entrou no sistema',abriu:'Abriu a empresa',guia:'Emitiu guia',nota:'Emitiu nota fiscal',baixou:'Baixou documento',senha_gov:'Viu o login do emissor',criado:'Acesso criado',editado:'Acesso alterado',bloqueado:'Acesso bloqueado',desbloqueado:'Acesso desbloqueado',excluido:'Acesso excluído',senha_nova:'Senha nova gerada',recusado:'Cadastro recusado'};
 const GA_MT={senha:'E-mail e senha',google:'Google',ambos:'E-mail e Google'};
 function gaPode(){return mode==='db'&&WS!=='pessoal'&&!!(GT.membro&&GT.membro.ativo&&(GT.membro.dono||GT.membro.papel==='diretoria'))}
 async function gaFn(acao,b){const {data:{session}}=await GT.sb.auth.getSession();let r,j={};
   try{r=await fetch(GT.url+'/functions/v1/operacional',{method:'POST',headers:{'Content-Type':'application/json',apikey:GT.sb.supabaseKey,Authorization:'Bearer '+(session?session.access_token:'')},body:JSON.stringify(Object.assign({acao,app:APP_PAINEL?'controle':'gestor'},b))})}catch(e){throw new Error('Sem conexão com a internet.')}
   try{j=await r.json()}catch(e){}if(!r.ok||j.erro)throw new Error(j.erro||'Não foi possível concluir.');return j}
 async function gaCarregar(){GA.em=Date.now();const org=GT.membro.org_id;
-  const [u,a,g]=await Promise.all([GT.sb.from('operacionais').select('*').eq('org_id',org).order('nome'),GT.sb.from('op_atividades').select('*').eq('org_id',org).order('em',{ascending:false}).limit(600),GT.google()]);
-  GA.erro=(u.error||a.error||{}).message||'';GA.l=u.data||[];GA.at=a.data||[];GA.google=g;if(UI.view==='acessos'||(UI.view==='equipe'&&!document.querySelector('#modalRoot .ov')))render()}
+  const [u,a,g,pd]=await Promise.all([GT.sb.from('operacionais').select('*').eq('org_id',org).order('nome'),GT.sb.from('op_atividades').select('*').eq('org_id',org).order('em',{ascending:false}).limit(600),GT.google(),GT.sb.from('op_pedidos').select('id,nome,email,foto,em').eq('org_id',org).order('em')]);
+  const antes=GA.pd.length;GA.pd=(!pd.error&&pd.data)||[];if(GA.pd.length>antes)toast(GA.pd.length===1?'Um cadastro novo espera você aceitar':GA.pd.length+' cadastros esperam você aceitar');
+  GA.erro=(u.error||a.error||{}).message||'';GA.l=u.data||[];GA.at=a.data||[];GA.google=g;if(!u.error)GT.guardaRostos('operacionais',GA.l.filter(x=>x.ativo));const ed=document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName),md=document.querySelector('#modalRoot .ov');if(UI.view==='acessos'||(UI.view==='equipe'&&!md)||(GA.pd.length!==antes&&!md&&!ed))render()}
+/* Confere de tempos em tempos se chegou cadastro para aceitar */
+setInterval(()=>{if(!document.hidden&&!GT.travado&&GT.membro&&gaPode()&&Date.now()-GA.em>240e3)gaCarregar()},20e3);
 const gaDt=s=>{if(!s)return 'Nunca entrou';const d=new Date(s);return d.toLocaleDateString('pt-BR')+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
 const gaPerm=u=>[u.perm_guias?'Guias':'',u.perm_notas?'Notas fiscais':'',u.perm_gov?'Login do emissor':''].filter(Boolean);
 const gaEmps=u=>(u.empresas||[]).filter(i=>D.empresas.has(i)).map(i=>empNome(i));
@@ -7378,10 +7416,11 @@ function vAcessos(){if(!gaPode())return `<section class="panel">${empty('Só a d
   const topo=`<div class="bar" style="gap:6px;flex-wrap:wrap">${tab('usuarios','Usuários')}${tab('historico','Histórico')}<span style="flex:1"></span><button class="btn pri" data-ga-novo>Novo usuário</button></div>`;
   if(!GA.l)return topo+`<section class="panel">${empty('Carregando os acessos…')}</section>`;
   if(GA.erro)return topo+`<section class="panel">${empty('Não foi possível carregar: '+esc(GA.erro))}</section>`;
-  return topo+(GA.aba==='historico'?gaHistHtml():gaUsersHtml()+gaSemAcesso())}
+  return topo+(GA.aba==='historico'?gaHistHtml():gaPedHtml()+gaUsersHtml()+gaSemAcesso())}
+function gaPedHtml(){return GA.pd.length?`<section class="panel"><div class="ph"><h2>Esperando você aceitar</h2><span class="flag">${GA.pd.length}</span></div><div class="rows">${GA.pd.map(p=>`<div class="row ga-pd" style="cursor:default;flex-wrap:wrap;gap:12px">${aviHtml(p.foto,p.nome,'')}<div class="main-t" style="min-width:180px"><div>${esc(p.nome)}</div><div class="sub">${esc(p.email)} · ${gaDt(p.em)}</div></div><div style="display:flex;gap:6px"><button class="btn sm" data-ga-nao="${p.id}">Recusar</button><button class="btn sm pri" data-ga-sim="${p.id}">Aceitar</button></div></div>`).join('')}</div></section>`:''}
 function gaUsersHtml(){const l=GA.l;if(!l.length)return `<section class="panel"><div style="padding:34px 20px;text-align:center"><b style="font-size:16px">Nenhum usuário operacional ainda</b><p style="margin:6px auto 16px;max-width:460px;color:var(--mut)">Cadastre quem vai emitir guias ou notas. A pessoa vê só as empresas e as funções que você liberar.</p><button class="btn pri" data-ga-novo>Cadastrar o primeiro</button></div></section>`;
   return `<section class="panel"><div class="ga-t" role="table"><div class="ga-r ga-h" role="row"><span>Usuário</span><span>Entra com</span><span>Empresas</span><span>Permissões</span><span>Último acesso</span><span>Situação</span><span></span></div>
-  ${l.map(u=>{const es=gaEmps(u);return `<div class="ga-r ${u.ativo?'':'off'}" role="row"><div><b>${esc(u.nome||'Nome vem do Google')}</b><small>${esc(u.email)}</small></div><div data-l="Entra com">${GA_MT[u.metodo]}</div>
+  ${l.map(u=>{const es=gaEmps(u);return `<div class="ga-r ${u.ativo?'':'off'}" role="row"><div style="display:flex;gap:10px;align-items:center">${aviHtml(u.foto,u.nome||u.email,'')}<div style="min-width:0"><b>${esc(u.nome||'Nome vem do Google')}</b><small>${esc(u.email)}</small></div></div><div data-l="Entra com">${GA_MT[u.metodo]}</div>
    <div data-l="Empresas" title="${esc(es.join(', '))}">${es.length?esc(es.slice(0,2).join(', '))+(es.length>2?` e mais ${es.length-2}`:''):'Nenhuma'}</div><div data-l="Permissões">${gaPerm(u).map(p=>`<span class="flag">${p}</span>`).join(' ')}</div><div data-l="Último acesso">${gaDt(u.ultimo_acesso)}</div><div data-l="Situação"><span class="flag ${u.ativo?'grn':'red'}">${u.ativo?'Liberado':'Bloqueado'}</span></div>
    <div class="ga-a"><button class="btn sm" data-ga-ed="${u.id}">Editar</button><button class="btn sm" data-ga-bl="${u.id}">${u.ativo?'Bloquear':'Desbloquear'}</button>${u.metodo!=='google'?`<button class="btn sm ghost" data-ga-sn="${u.id}">Nova senha</button>`:''}<button class="btn sm ghost" data-ga-ex="${u.id}" style="color:var(--red)">Excluir</button></div></div>`}).join('')}</div></section>`}
 function gaHistHtml(){const q=norm(GA.q);const l=GA.at.filter(a=>!q||norm([a.nome,a.email,a.empresa,a.detalhe,GA_AC[a.acao]].join(' ')).includes(q));
@@ -7390,15 +7429,16 @@ function gaHistHtml(){const q=norm(GA.q);const l=GA.at.filter(a=>!q||norm([a.nom
 function gaForm(id,pre){pre=pre||{};const u=id?GA.l.find(x=>x.id===id):null;if(id&&!u)return;const sel=new Set(u?u.empresas:[]);let mt=u?u.metodo:'senha';
   const todas=[...D.empresas.entries()].filter(([i,e])=>!e.inativa||sel.has(i)).sort((a,b)=>(a[1].fantasia||a[1].razao||'').localeCompare(b[1].fantasia||b[1].razao||'','pt'));
   const chk=(i,t,s,on)=>`<label class="chk ga-ck"><input type="checkbox" id="${i}" ${on?'checked':''}> <span><b>${t}</b><small>${s}</small></span></label>`;
-  openModal(`${mh(u?'Editar acesso':'Novo usuário operacional')}<form id="gaF"><div class="mb">
-   <div class="fd"><label>Como a pessoa entra</label><div class="seg" id="gaMt" role="radiogroup">${(u?['senha','google','ambos']:['senha','google']).map(k=>`<button type="button" role="radio" data-m="${k}" aria-checked="${k===mt}" class="${k===mt?'on':''}">${GA_MT[k]}</button>`).join('')}</div></div>
+  const pd=pre.pedido;openModal(`${mh(u?'Editar acesso':pd?'Aceitar cadastro':'Novo usuário operacional')}<form id="gaF"><div class="mb">
+   ${pd?`<div style="display:flex;gap:14px;align-items:center">${pd.foto?`<img src="${esc(pd.foto)}" alt="Foto de ${esc(pd.nome)}" style="width:72px;height:72px;border-radius:50%;object-fit:cover;flex:none">`:''}<div>Confira se você conhece a pessoa e se o e-mail é mesmo dela. Ela entra com a senha que já criou.</div></div>`:''}
+   <div class="fd" ${pd?'hidden':''}><label>Como a pessoa entra</label><div class="seg" id="gaMt" role="radiogroup">${(u?['senha','google','ambos']:['senha','google']).map(k=>`<button type="button" role="radio" data-m="${k}" aria-checked="${k===mt}" class="${k===mt?'on':''}">${GA_MT[k]}</button>`).join('')}</div></div>
    <div class="banner" id="gaGo" hidden style="color:var(--fg)"><b>O login com Google ainda não foi ligado no servidor.</b> Você já pode cadastrar a pessoa, mas ela só entra depois que ele for ligado.</div>
-   <div class="fg"><div class="fd"><label for="ga_n" id="gaNl">Nome completo</label><input class="inp" id="ga_n" maxlength="120" value="${esc(u?u.nome:pre.nome||'')}"></div><div class="fd"><label for="ga_e" id="gaEl">E-mail</label><input class="inp" id="ga_e" type="email" autocomplete="off" required value="${esc(u?u.email:pre.email||'')}" ${u?'disabled':''}></div></div>
-   ${u?'':`<div id="gaSn"><div class="fg"><div class="fd"><label for="ga_s">Senha</label><input class="inp" id="ga_s" type="text" autocomplete="new-password" minlength="8"></div><div class="fd"><label for="ga_s2">Confirme a senha</label><input class="inp" id="ga_s2" type="text" autocomplete="new-password"></div></div><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn sm" id="gaGer">Gerar senha</button><label class="chk"><input type="checkbox" id="ga_t" checked> <span>Pedir para trocar no primeiro acesso</span></label></div></div>`}
+   <div class="fg"><div class="fd"><label for="ga_n" id="gaNl">Nome completo</label><input class="inp" id="ga_n" maxlength="120" value="${esc(u?u.nome:pre.nome||'')}"></div><div class="fd"><label for="ga_e" id="gaEl">E-mail</label><input class="inp" id="ga_e" type="email" autocomplete="off" required value="${esc(u?u.email:pre.email||'')}" ${u||pd?'disabled':''}></div></div>
+   ${u||pd?'':`<div id="gaSn"><div class="fg"><div class="fd"><label for="ga_s">Senha</label><input class="inp" id="ga_s" type="text" autocomplete="new-password" minlength="8"></div><div class="fd"><label for="ga_s2">Confirme a senha</label><input class="inp" id="ga_s2" type="text" autocomplete="new-password"></div></div><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn sm" id="gaGer">Gerar senha</button><label class="chk"><input type="checkbox" id="ga_t" checked> <span>Pedir para trocar no primeiro acesso</span></label></div></div>`}
    <div class="fd"><label>O que pode fazer</label><div class="ga-ps">${chk('ga_g','Emitir guias','Consulta, registra e baixa guias',u?u.perm_guias:true)}${chk('ga_nf','Emitir notas fiscais','Consulta, registra e baixa notas',u?u.perm_notas:false)}${chk('ga_gov','Ver CPF e senha gov.br','Só para entrar no emissor. Cada consulta fica no histórico. A senha gov.br abre outros serviços do titular, então libere só para quem você confia.',u?u.perm_gov:false)}</div></div>
    <div class="fd"><label for="ga_q">Empresas liberadas <span id="gaCt"></span></label><div class="ga-bq" style="display:flex;gap:8px"><input class="inp" id="ga_q" placeholder="Buscar nome ou CNPJ" autocomplete="off" style="flex:1"><button type="button" class="btn sm" id="gaTd">Marcar as da lista</button><button type="button" class="btn sm ghost" id="gaLp">Limpar</button></div><div class="ga-es" id="gaEs"></div></div>
    <div id="gaMsg" role="alert" style="color:var(--red);font-size:13px"></div></div>
-   <div class="mf"><button type="button" class="btn" data-close>Cancelar</button><button class="btn pri" type="submit">${u?'Salvar':'Criar acesso'}</button></div></form>`,true);
+   <div class="mf"><button type="button" class="btn" data-close>Cancelar</button><button class="btn pri" type="submit">${u?'Salvar':pd?'Aceitar e liberar':'Criar acesso'}</button></div></form>`,true);
   const vis=()=>{const q=norm($('#ga_q').value),n=soNum($('#ga_q').value);return todas.filter(([i,e])=>!q||norm((e.fantasia||'')+' '+(e.razao||'')).includes(q)||(n&&soNum(e.cnpj).includes(n)))};
   const conta=()=>{$('#gaCt').textContent='('+sel.size+')';$('#gaMsg').textContent=''};
   const pinta=()=>{const l=vis();$('#gaEs').innerHTML=l.length?l.map(([i,e])=>`<label class="chk"><input type="checkbox" data-gae="${esc(i)}" ${sel.has(i)?'checked':''}> <span>${esc(e.fantasia||e.razao||'')}<small>${esc(e.cnpj||'sem CNPJ')}</small></span></label>`).join(''):'<div style="padding:12px;color:var(--mut)">Nenhuma empresa encontrada.</div>';conta()};
@@ -7412,13 +7452,15 @@ function gaForm(id,pre){pre=pre||{};const u=id?GA.l.find(x=>x.id===id):null;if(i
   $('#gaF').onsubmit=async ev=>{ev.preventDefault();const msg=t=>{$('#gaMsg').textContent=t};msg('');const b=$('#gaF [type=submit]');
     const d={nome:val('ga_n'),metodo:mt,empresas:[...sel],perm_guias:$('#ga_g').checked,perm_notas:$('#ga_nf').checked,perm_gov:$('#ga_gov').checked};
     if(mt==='senha'&&!d.nome)return msg('Informe o nome completo.');if(!d.perm_guias&&!d.perm_notas)return msg('Escolha pelo menos uma função: guias ou notas fiscais.');if(!sel.size)return msg('Escolha pelo menos uma empresa.');
-    let s='';if(!u){d.email=val('ga_e').toLowerCase();if(mt!=='google'){s=$('#ga_s').value;if(s.length<8)return msg('A senha precisa ter pelo menos 8 caracteres.');if(s!==$('#ga_s2').value)return msg('As senhas não são iguais.');d.senha=s;d.trocar_senha=$('#ga_t').checked}}else d.id=u.id;
-    b.disabled=true;try{await gaFn(u?'editar':'criar',d);closeModal();toast(u?'Acesso atualizado':'Acesso criado');await gaCarregar();if(!u)gaConvite(d.nome,d.email,s,mt)}catch(e){msg(e.message);b.disabled=false}}}
-function gaConvite(nome,email,senha,mt){const link=(GT.siteUrl||location.href.split('#')[0]);const tx=`Olá${nome?', '+nome.split(' ')[0]:''}! Seu acesso para emissão está pronto.\n\nLink: ${link}\nE-mail: ${email}\n${mt==='google'?'Entre pelo botão "Entrar com Google", com esta mesma conta.':'Senha: '+senha}`;
+    let s='';if(pd)d.id=pd.id;else if(!u){d.email=val('ga_e').toLowerCase();if(mt!=='google'){s=$('#ga_s').value;if(s.length<8)return msg('A senha precisa ter pelo menos 8 caracteres.');if(s!==$('#ga_s2').value)return msg('As senhas não são iguais.');d.senha=s;d.trocar_senha=$('#ga_t').checked}}else d.id=u.id;
+    b.disabled=true;try{await gaFn(u?'editar':pd?'aceitar':'criar',d);closeModal();toast(u?'Acesso atualizado':pd?'Cadastro aceito':'Acesso criado');await gaCarregar();if(!u)gaConvite(d.nome,pd?pd.email:d.email,s,mt)}catch(e){msg(e.message);b.disabled=false}}}
+function gaConvite(nome,email,senha,mt){const link=(GT.siteUrl||location.href.split('#')[0]);const tx=`Olá${nome?', '+nome.split(' ')[0]:''}! Seu acesso para emissão está pronto.\n\nLink: ${link}\nE-mail: ${email}\n${mt==='google'?'Entre pelo botão "Entrar com Google", com esta mesma conta.':senha?'Senha: '+senha:'Senha: a que você criou no cadastro.'}`;
   openModal(`${mh('Envie o acesso')}<div class="mb"><textarea class="inp" id="gaTx" rows="7" readonly>${esc(tx)}</textarea></div><div class="mf"><button type="button" class="btn" data-close>Fechar</button><button type="button" class="btn pri" id="gaCp">Copiar mensagem</button></div>`);$('#gaCp').onclick=()=>copiarTexto(tx,'Mensagem copiada')}
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-ga-dar],[data-ga-aba],[data-ga-novo],[data-ga-ed],[data-ga-bl],[data-ga-sn],[data-ga-ex]');if(!t||!gaPode())return;const d=t.dataset;
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-ga-dar],[data-ga-aba],[data-ga-novo],[data-ga-ed],[data-ga-bl],[data-ga-sn],[data-ga-ex],[data-ga-sim],[data-ga-nao]');if(!t||!gaPode())return;const d=t.dataset;
   const faz=async(f,m)=>{try{await f();toast(m);await gaCarregar()}catch(x){toast(x.message)}};const u=GA.l&&GA.l.find(x=>x.id===(d.gaBl||d.gaSn||d.gaEx));const nm=u?esc(u.nome||u.email):'';
   if(d.gaDar){const p=D.equipe.get(d.gaDar);if(p)gaForm(null,{nome:p.nomeCompleto||p.nome,email:p.email});return}
+  const pd=GA.pd.find(x=>x.id===(d.gaSim||d.gaNao));if(d.gaSim){if(pd)gaForm(null,{pedido:pd,nome:pd.nome,email:pd.email});return}
+  if(d.gaNao){if(pd)confirmBox(`Recusar o cadastro de <b>${esc(pd.nome)}</b>? Os dados e a foto enviados são apagados.`,'Recusar',()=>faz(()=>gaFn('recusar',{id:pd.id}),'Cadastro recusado'));return}
   if(d.gaAba){GA.aba=d.gaAba;render();if(Date.now()-GA.em>5e3)gaCarregar()}
   else if(d.gaNovo!==undefined)gaForm();else if(d.gaEd)gaForm(d.gaEd);
   else if(d.gaBl&&u)confirmBox(u.ativo?`Bloquear <b>${nm}</b>? A pessoa sai do sistema na hora e não consegue mais entrar.`:`Desbloquear <b>${nm}</b>?`,u.ativo?'Bloquear':'Desbloquear',()=>faz(()=>gaFn('bloquear',{id:u.id,ativo:!u.ativo}),u.ativo?'Acesso bloqueado':'Acesso desbloqueado'));
@@ -9026,9 +9068,10 @@ function liga(){GT.org=C.marca||{};GT.aplicarMarca();GT.lgSai();document.documen
   inicio();clearInterval(timer);timer=setInterval(confere,45000)}
 window.addEventListener('focus',()=>confere());
 /* Chamado no login quando a pessoa não é da equipe. true = é operacional e entrou; texto = motivo da recusa */
-window.GT_OP={async tentar(){const {data,error}=await sb.rpc('op_contexto');if(error)return error.message||'Seu acesso foi encerrado.';if(!data)return false;C=data;
-  if(C.trocar_senha){GT.telaNovaSenha('Primeiro acesso','Crie uma senha só sua para continuar.',async()=>{try{await sb.rpc('op_senha_trocada')}catch(e){}liga()});return true}
-  liga();return true}};
+window.GT_OP={async tentar(){const {data,error}=await sb.rpc('op_contexto');if(error)return error.message||'Seu acesso foi encerrado.';if(!data)return false;C=data;GT.guardaRostos('eu',[C]);
+  const entra=()=>'foto' in C?GT.pedeFoto({id:C.email,nome:C.nome,foto:C.foto,salva:async f=>{const r=await sb.rpc('op_foto',{p_foto:f});if(!r.error){C.foto=f;GT.guardaRostos('eu',[C])}return r}},liga):liga();
+  if(C.trocar_senha){GT.telaNovaSenha('Primeiro acesso','Crie uma senha só sua para continuar.',async()=>{try{await sb.rpc('op_senha_trocada')}catch(e){}entra()});return true}
+  entra();return true}};
 })();
 </script>
 <style>
