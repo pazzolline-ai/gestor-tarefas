@@ -35,8 +35,7 @@ trocas = [
     ("gestor-tarefas/releases/download/app-android/Gestor-de-Tarefas.apk", "gestor-tarefas/releases/download/app-android-controle/Controle-Lucas.apk", 1),
     # nome
     ("<title>Gestor de Tarefas</title>", "<title>Painel Lucas</title>", 1),
-    ("mk.app_nome||'Gestor de Tarefas'", "mk.app_nome||'Painel Lucas'", 2),
-    ("mk.app_sub||'Londe & Rodrigues'", "mk.app_sub||'Lucas Pazolline'", 1),
+    ("mk.app_nome||'Gestor de Tarefas'", "mk.app_nome||'Painel Lucas'", 1),
     ("o.app_nome||'Gestor de Tarefas'", "o.app_nome||'Painel Lucas'", 2),
     ("o.app_sub||'Londe & Rodrigues'", "o.app_sub||'Lucas Pazolline'", 2),
     # Painel Lucas: Financeiro (honorários e IR) também no espaço principal, onde ficam as MEIs
