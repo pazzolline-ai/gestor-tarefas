@@ -1683,7 +1683,8 @@ window.GTLock=(function(){
 @media(prefers-reduced-motion:reduce){#sbLogin,#sbLogin *,#sbLogin *::after{animation:none!important;transition:none!important}}
 #gtFaixa{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:150;display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:calc(100% - 24px);background:var(--panel);border:1px solid var(--acc);border-radius:12px;box-shadow:var(--shadow);padding:10px 14px;font-size:13px}
 #bomDia .bd-k{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#bomDia .bd-k div{border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}#bomDia .bd-k b{display:block;font-size:22px;font-family:var(--f-mono)}#bomDia .bd-k span{font-size:11.5px;color:var(--mut)}
-.ck-it{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px dashed var(--line)}.ck-it.ok span{text-decoration:line-through;color:var(--dim)}.ck-bar{height:5px;border-radius:3px;background:var(--line);overflow:hidden}.ck-bar i{display:block;height:100%;background:var(--grn)}
+.ck-it{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px dashed var(--line)}.ck-it.ok span{text-decoration:line-through;color:var(--dim)}.ck-bar{height:5px;border-radius:3px;background:var(--line);overflow:hidden}
+.fx-l{list-style:none;margin:0;padding:0;display:grid;gap:6px}.fx-l li{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-size:13.5px}.fx-l li small{margin-left:auto;color:var(--dim);font-size:11.5px;white-space:nowrap}.fx-n{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:600;background:var(--line);color:var(--dim)}.fx-ok .fx-n{background:var(--grn);color:#fff}.fx-ok .fx-t{color:var(--dim);text-decoration:line-through}.fx-and{border-color:var(--blu)!important}.fx-and .fx-n{background:var(--blu);color:#fff}.fx-esp{opacity:.55}@media(max-width:600px){.fx-l li{flex-wrap:wrap}.fx-l li small{margin-left:34px}}.ck-bar i{display:block;height:100%;background:var(--grn)}
 .us-row{display:grid;grid-template-columns:minmax(0,1fr) 130px auto;gap:8px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
 .us-row small{display:block;color:var(--mut);font-size:11.5px}
 .us-row.off{opacity:.55}
@@ -2022,7 +2023,7 @@ const ST={
 };
 const STK=Object.keys(ST);
 const PRI={normal:'Normal',alta:'Alta',urgente:'Urgente'};
-const CATS=['Abertura de empresa','Alteração contratual','Alteração de endereço','Alteração de sócios','Entrada de sócio','Saída de sócio','Alteração de capital social','Alteração de CNAE','Alteração de nome empresarial','Alteração cadastral','DBE','Junta Comercial','Receita Federal','Prefeitura','Inscrição Estadual','Certidões','Baixa de empresa','Desenquadramento','Outros'];
+const CATS=['Abertura de empresa','Alteração contratual','Alteração de endereço','Alteração de sócios','Entrada de sócio','Saída de sócio','Alteração de capital social','Alteração de CNAE','Alteração de nome empresarial','Alteração cadastral','DBE','Junta Comercial','Receita Federal','Prefeitura','Inscrição Estadual','Certidões','Baixa de empresa','Desenquadramento','Entrada de cliente (outra contabilidade)','Outros'];
 const TIPOS=['WhatsApp','Ligação','E-mail','Reunião','Solicitação','Observação'];
 const REGIMES=['Simples Nacional','MEI','Lucro Presumido','Lucro Real','Imune / Isenta','Outro'];
 const SEM_UPD=3;      // dias sem atualização para entrar em "Preciso cobrar"
@@ -2186,7 +2187,7 @@ function assinar(){
     UNSUB.push(C(col).onSnapshot(snap=>{
       if(ws!==WS)return;
       const m=new Map();snap.docs.forEach(d=>{if(d.exists)m.set(d.id,d.data())});
-      if(col==='tarefas')tarefasNovas(m);if(col==='empresas')empresasNovas(m);let mv=m;if(col==='tarefas'){TALL=m;mv=visTarefas(m)}D[col]=mv;loaded[col]=true;if(col==='equipe'&&loaded.tarefas)D.tarefas=visTarefas(TALL);render();
+      if(col==='tarefas')tarefasNovas(m);if(col==='empresas')empresasNovas(m);let mv=m;if(col==='tarefas'){TALL=m;mv=visTarefas(m)}D[col]=mv;loaded[col]=true;if(col==='equipe'&&loaded.tarefas)D.tarefas=visTarefas(TALL);render();if(col==='tarefas'||col==='empresas'){clearTimeout(fxVerificarTodas.t);fxVerificarTodas.t=setTimeout(fxVerificarTodas,4000)}
       if(col==='equipe'&&WS==='pessoal'&&!m.size&&!assinar.semeado){assinar.semeado=true;put('equipe','eu',{nome:ME!=='Gestor'?ME:'Lucas',departamento:'Titular',ativo:true})}
       if(loaded.tarefas&&loaded.empresas)gcalSchedule(firstSync?400:2500);
     },err=>{toast('Conexão com os dados interrompida. Recarregue a página.')}));
@@ -2279,6 +2280,7 @@ async function put(col,id,data){
     catch(e){D[col].delete(id);if(col==='tarefas')TALL.delete(id);render();toast(e&&e.code==='quota_exceeded'?'Limite de registros atingido.':col==='equipe'?'Só a diretoria pode alterar a equipe.':(e&&e.message&&!/permission|42501|row-level/i.test(e.message)?e.message:'Seu acesso não permite essa alteração.'))}
   }else persistLocal();
   render();gcalSchedule();
+  if(col==='tarefas'&&clean.origem==='fluxo-entrada'&&clean.status==='concluida'&&clean.empresaId)setTimeout(()=>fluxoAvancar(clean.empresaId),50);
 }
 async function del(col,id){
   if(col==='tarefas')TN.eu.set(id,Date.now());const old=D[col].get(id);if(old)gcalDrop(old,col==='empresas'?'c':'t');
@@ -2768,6 +2770,7 @@ function vEmpresa(id){
       <div><div class="l">Último contato</div><div class="v">${ultimo?fmt(ultimo.data):'—'}</div>${ultimo?`<div style="font-size:12px;color:var(--mut)">${esc(ultimo.tipo)}</div>`:''}</div>
     </div>
   </section>
+  ${fluxoPainel(id,e)}
   ${vPasta(id)}
   <div class="grid2">
     <div class="col">
@@ -3728,6 +3731,63 @@ async function alvAutoRenov(){if(alvAutoBusy||WS==='pessoal'||mode!=='db'||!load
     const cur=D.alvaras.get(a.id);if(cur){const n=Object.assign({},cur,{tarefaRenov:a.validade});D.alvaras.set(a.id,n);try{await C('alvaras').doc(a.id).set(JSON.parse(JSON.stringify(n)))}catch(e){}}}
   }catch(e){console.error(e)}alvAutoBusy=false}
 setInterval(alvAutoRenov,30*60e3);setTimeout(alvAutoRenov,15e3);setTimeout(alvAutoRenov,60e3);
+/* ================= Etapas automáticas de entrada de empresa (18/12/2026) ================= */
+const FLUXOS={
+ abertura:{nome:'Abertura de empresa',cat:'Abertura de empresa',passos:[
+  {k:'uso_solo',t:'Consulta de uso de solo (nº do IPTU)',d:5,dep:[],ck:['Pegar o nº do IPTU com o cliente','Consultar se as atividades são permitidas no local','Uso de solo aprovado']},
+  {k:'cnae',t:'Estudo de CNAEs e escolha do regime (MEI, Simples, Presumido ou Real)',d:3,dep:['uso_solo'],ck:['Definir os CNAEs','Comparar os regimes','Regime aprovado com o cliente']},
+  {k:'junta',t:'Entrada na Junta Comercial',d:7,dep:['cnae'],ck:['Protocolar o processo','Cumprir exigências (se houver)','Processo deferido']},
+  {k:'cnpj',t:'CNPJ na Receita Federal',d:3,dep:['junta'],ck:['CNPJ emitido','Atualizar o cadastro da empresa no sistema']},
+  {k:'ie',t:'Inscrição Estadual',d:5,dep:['cnpj'],so:'comercio'},
+  {k:'im',t:'Inscrição Municipal',d:5,dep:['ie','cnpj']},
+  {k:'taxas',t:'Gerar as taxas municipais (anuais)',d:5,dep:['im']},
+  {k:'vig',t:'Alvará da Vigilância Sanitária',d:15,dep:['im'],so:'vig'},
+  {k:'bomb',t:'Alvará do Corpo de Bombeiros',d:15,dep:['im']},
+  {k:'habite',t:'Habite-se ou carta de ocupação do local',d:15,dep:['im']},
+  {k:'definitivo',t:'Alvará definitivo',d:10,dep:['vig','bomb','habite'],ck:['Uso de solo aprovado','Vigilância Sanitária (se exigida)','Corpo de Bombeiros','Habite-se ou carta de ocupação']},
+  {k:'sistemas',t:'Cadastros nos sistemas e certificado digital',d:5,dep:['cnpj']}]},
+ transf:{nome:'Empresa vinda de outra contabilidade',cat:'Entrada de cliente (outra contabilidade)',passos:[
+  {k:'docs',t:'Solicitar toda a documentação à contabilidade anterior',d:5,dep:[]},
+  {k:'estado',t:'Alterar o contador responsável perante o Estado',d:5,dep:['docs']},
+  {k:'pref',t:'Alterar o contador perante a Prefeitura',d:5,dep:['docs']},
+  {k:'fiscal',t:'Levantar toda a situação fiscal da empresa',d:5,dep:['estado','pref'],ck:['Estado','Prefeitura','Receita Federal']},
+  {k:'empweb',t:'Pegar a senha do Empregador Web',d:5,dep:['docs']},
+  {k:'sistemas',t:'Cadastros nos sistemas e certificado digital',d:5,dep:['docs']}]}};
+function fxPassos(f){const F=FLUXOS[f&&f.tipo];if(!F)return [];const op=f.op||{};return F.passos.filter(p=>!p.so||op[p.so])}
+function fxTid(empId,k){return 'fx_'+empId+'_'+k}
+function fxTask(empId,k){const id=fxTid(empId,k);return TALL.get(id)||D.tarefas.get(id)}
+let fxBusy=false;const fxDepois=new Set();
+async function fluxoAvancar(empId){const e=D.empresas.get(empId);if(!e||!e.fluxo)return;if(fxBusy){fxDepois.add(empId);return}fxBusy=true;
+ try{const f=e.fluxo,F=FLUXOS[f.tipo],ps=fxPassos(f),tem=new Set(ps.map(p=>p.k)),now=agora(),tot=ps.length;
+  const ok=k=>{const t=fxTask(empId,k);return t&&t.status==='concluida'};const cri=new Set(f.criadas||[]);let novo=false;
+  for(let i=0;i<ps.length;i++){const p=ps[i];if(cri.has(p.k)||fxTask(empId,p.k)){cri.add(p.k);continue}
+   const deps=p.dep.filter(d=>tem.has(d));const dd=p.k==='im'&&tem.has('ie')?['ie']:deps;
+   if(!dd.every(ok))continue;
+   await put('tarefas',fxTid(empId,p.k),{modulo:'societario',titulo:`${i+1}/${tot} · ${p.t} – ${e.fantasia||e.razao||''}`,categoria:F.cat,empresaId:empId,solicitante:'Sistema',departamento:'Societário',responsavel:f.resp||respPadrao('societario'),prazo:addD(hoje(),p.d),prioridade:'normal',status:'afazer',
+    descricao:`Etapa ${i+1} de ${tot} do fluxo "${F.nome}". Criada sozinha pelo sistema. Ao concluir, a próxima etapa aparece automaticamente.`,obs:'',check:(p.ck||[]).map(x=>({txt:x,ok:false})),origem:'fluxo-entrada',fluxoPasso:p.k,criadoEm:now,atualizadoEm:now,concluidoEm:'',hist:[{em:now,tipo:'criada',txt:'Etapa criada automaticamente ('+F.nome+')',por:'Sistema'}]});cri.add(p.k);novo=true}
+  if(novo)await put('empresas',empId,Object.assign({},D.empresas.get(empId),{fluxo:Object.assign({},f,{criadas:[...cri]})}));
+  if(!f.fim&&ps.every(p=>ok(p.k))){const e2=D.empresas.get(empId);await put('empresas',empId,Object.assign({},e2,{fluxo:Object.assign({},e2.fluxo,{fim:hoje()})}));toast('🎉 Todas as etapas de '+(e.fantasia||e.razao||'')+' concluídas')}
+ }finally{fxBusy=false;if(fxDepois.size){const n=[...fxDepois][0];fxDepois.delete(n);setTimeout(()=>fluxoAvancar(n),30)}}}
+function fxVerificarTodas(){if(WS==='pessoal'||mode!=='db'||!loaded.tarefas||!loaded.empresas||!(GT.gestor&&GT.gestor()))return;D.empresas.forEach((e,id)=>{if(e.fluxo&&!e.fluxo.fim)fluxoAvancar(id)})}
+function fluxoCampos(e){const sem=!soNum(e.cnpj||'').length;return `<div class="fd full fx-box"><label for="e_fx">Etapas automáticas (Societário)</label><select class="sel" id="e_fx"><option value="">Não gerar etapas</option><option value="abertura" ${sem?'selected':''}>Abertura de empresa (uso de solo até o alvará)</option><option value="transf" ${sem?'':'selected'}>Vinda de outra contabilidade</option></select>
+ <div id="e_fxop" style="display:${sem?'flex':'none'};gap:14px;flex-wrap:wrap;margin-top:6px"><label class="chk"><input type="checkbox" id="e_fxc"> Atividade de comércio (precisa de inscrição estadual)</label><label class="chk"><input type="checkbox" id="e_fxv"> Atividade sujeita à Vigilância Sanitária</label></div>
+ <div style="font-size:12px;color:var(--dim);margin-top:4px">A primeira etapa vira tarefa na hora. Cada etapa concluída libera a próxima sozinha.</div></div>`}
+function fluxoLerCampos(){const s=document.getElementById('e_fx');if(!s||!s.value)return null;return {tipo:s.value,op:s.value==='abertura'?{comercio:!!(document.getElementById('e_fxc')||{}).checked,vig:!!(document.getElementById('e_fxv')||{}).checked}:{},ini:hoje(),por:ME}}
+function fluxoPainel(id,e){if(WS==='pessoal')return '';const f=e.fluxo;
+ if(!f)return e.inativa?'':`<section class="panel fx-pn"><div class="ph"><h2>Etapas de entrada</h2><span style="flex:1"></span><button class="btn sm" data-fx-ini="${id}">${svg('plus',2.2)}Iniciar etapas</button></div><div class="pb" style="font-size:13px;color:var(--dim)">Gere as etapas de abertura ou de empresa vinda de outra contabilidade. Cada etapa vira tarefa quando a anterior é concluída.</div></section>`;
+ const ps=fxPassos(f),F=FLUXOS[f.tipo];let feitas=0;
+ const li=ps.map((p,i)=>{const t=fxTask(id,p.k);const st=!t?((f.criadas||[]).includes(p.k)?'and':'esp'):t.status==='concluida'?'ok':'and';if(st==='ok')feitas++;
+  return `<li class="fx-${st}" ${t?`data-open="${fxTid(id,p.k)}" style="cursor:pointer"`:''}><span class="fx-n">${st==='ok'?'✓':i+1}</span><span class="fx-t">${esc(p.t)}</span><small>${st==='ok'?'Concluída'+(t.concluidoEm?' '+fmtC(t.concluidoEm.slice(0,10)):''):st==='and'?(t?(ST[t.status]||{}).l+(t.prazo?' · prazo '+fmtC(t.prazo):''):'Tarefa criada'):'Aguardando etapa anterior'}</small></li>`}).join('');
+ const pc=ps.length?Math.round(feitas/ps.length*100):0;
+ return `<section class="panel fx-pn"><div class="ph"><h2>Etapas · ${esc(F?F.nome:'')}</h2><span class="flag ${pc===100?'grn':''}">${feitas}/${ps.length}</span><span style="flex:1"></span><button class="btn ghost sm" data-fx-off="${id}">Encerrar etapas</button></div><div class="pb"><div class="ck-bar" style="margin-bottom:10px"><i style="width:${pc}%"></i></div><ol class="fx-l">${li}</ol></div></section>`}
+function fluxoIniciarModal(id){const e=D.empresas.get(id);if(!e)return;
+ openModal(`${mh('Iniciar etapas · '+esc(e.fantasia||e.razao||''))}<form id="fxF"><div class="mb"><div class="fg">${fluxoCampos(e)}</div></div><div class="mf"><button type="button" class="btn" data-close>Cancelar</button><button class="btn pri" type="submit">Iniciar</button></div></form>`);
+ fluxoLigarCampos();
+ $('#fxF').addEventListener('submit',async ev=>{ev.preventDefault();const f=fluxoLerCampos();if(!f){toast('Escolha o tipo de etapas.');return}
+  await put('empresas',id,Object.assign({},D.empresas.get(id),{fluxo:f}));closeModal();await fluxoAvancar(id);toast('Etapas iniciadas')})}
+function fluxoLigarCampos(){const s=document.getElementById('e_fx');if(!s)return;s.addEventListener('change',()=>{document.getElementById('e_fxop').style.display=s.value==='abertura'?'flex':'none'})}
+document.addEventListener('click',ev=>{const a=ev.target.closest('[data-fx-ini]');if(a){ev.preventDefault();fluxoIniciarModal(a.dataset.fxIni);return}
+ const b=ev.target.closest('[data-fx-off]');if(b){ev.preventDefault();const id=b.dataset.fxOff,e=D.empresas.get(id);if(!e)return;confirmBox('Encerrar as etapas automáticas desta empresa? As tarefas já criadas continuam.','Encerrar',()=>{const n=Object.assign({},e);delete n.fluxo;put('empresas',id,n)})}});
 /* empresas novas: aviso para todos por 10 dias */
 function empNovasHtml(){if(WS==='pessoal')return '';const lim=addD(hoje(),-10);const l=[...D.empresas.entries()].filter(([i,e])=>!e.inativa&&!e.exemplo&&String(e.criadoEm||'').slice(0,10)>=lim).sort((a,b)=>String(b[1].criadoEm).localeCompare(String(a[1].criadoEm)));if(!l.length)return '';
   return `<div class="reminder" style="align-items:flex-start">${svg('bld')}<div style="flex:1;min-width:200px"><b>${plural(l.length,'empresa nova','empresas novas')} no escritório</b> <span style="color:var(--dim);font-size:12px">· aviso fica por 10 dias</span><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${l.slice(0,12).map(([i,e])=>`<button class="btn sm" data-emp="${i}">${esc(e.fantasia||e.razao||'Empresa')} <small style="color:var(--dim)">${fmtC(String(e.criadoEm).slice(0,10))}</small></button>`).join('')}${l.length>12?`<span class="flag">+${l.length-12}</span>`:''}</div></div></div>`}
@@ -5199,6 +5259,7 @@ document.addEventListener('click',e=>{const pop=document.getElementById('agPop')
 
 /* ---------- Novidades (o que mudou em cada atualização) ---------- */
 const NOVIDADES=[
+ {id:'2026-12-18fx',data:'18/12/2026',itens:['🧭 Etapas automáticas de entrada: ao cadastrar uma empresa nova, escolha "Abertura de empresa" ou "Vinda de outra contabilidade". A primeira etapa vira tarefa na hora e cada etapa concluída libera a próxima sozinha (uso de solo → CNAEs → Junta → CNPJ → inscrições → taxas → alvarás). O andamento aparece na página da empresa, e dá para iniciar as etapas em empresas já cadastradas.']},
  {id:'2026-12-15r',data:'15/12/2026',itens:['📡 Novo Radar de Clientes (só Lucas), feito para o celular: mostra as empresas em volta de você, de 300 m a 5 km, com ramo, distância e telefone. Toque em Coletar e chamar: o contato entra no funil e o WhatsApp abre com a mensagem pronta. Abra em Gerador de leads, botão Abrir o Radar.']},
  {id:'2026-12-14b',data:'14/12/2026',itens:['🎯 Nova Central de prioridades (menu Visão geral ou G depois P): junta num lugar só tarefas atrasadas, urgentes ou paradas, protocolos parados, alvarás vencendo, retornos de cliente, leads e propostas sem resposta, honorários atrasados, reajustes, DAS-MEI vencido, reembolsos e cadastros incompletos, do mais urgente ao menos, com o botão para resolver na hora. “Adiar” esconde um item até amanhã.','📊 Início mais limpo: as prioridades ficam num cartão ao lado do seu dia, e os avisos que antes se empilhavam no meio da tela foram para a Central. Novos indicadores: empresas ativas, tarefas em andamento, prazos fiscais da semana e, onde o Financeiro aparece, honorários a receber e atrasados.','🔎 Pesquisa (Ctrl K) também encontra telas, leads e clientes de IR, e já abre com atalhos para nova tarefa, nova empresa e as telas mais usadas.']},
  {id:'2026-12-14a',data:'14/12/2026',itens:['📈 Nova tela de entrada: o painel azul agora mostra um gráfico financeiro em 3D animado, que avança no tempo e inclina levemente seguindo o mouse (ou o dedo no celular). Os números do painel são ilustrativos.']},
@@ -5504,6 +5565,7 @@ function empForm(id){
     <div class="fd"><label for="e_tel">Telefone</label><input class="inp" id="e_tel" inputmode="tel" value="${esc(e.telefone||'')}"></div>
     <div class="fd"><label for="e_wa">WhatsApp</label><input class="inp" id="e_wa" inputmode="tel" value="${esc(e.whatsapp||'')}" placeholder="(62) 9 9999-9999"></div>
     <div class="fd full"><label for="e_em">E-mail</label><input class="inp" id="e_em" type="email" value="${esc(e.email||'')}"></div>
+    ${!id&&WS!=='pessoal'?fluxoCampos(e):''}
     <div class="fd full"><label for="e_obs">Observações</label><textarea class="inp" id="e_obs">${esc(e.obs||'')}</textarea></div>
     ${WS==='pessoal'?`<div class="fd full"><label for="e_gov">Senha gov.br (fica criptografada)</label><div class="note-add"><input class="inp" type="password" id="e_gov" autocomplete="off" placeholder="${e.govEnc?'•••••••• guardada · digite para trocar':'Digite a senha'}"><button type="button" class="btn sm" id="e_govVer">Mostrar</button>${e.govEnc?'<button type="button" class="btn sm danger" id="e_govDel">Remover</button>':''}</div><div id="e_govBox"></div></div>`:''}
     <label class="chk fd full" style="flex-direction:row"><input type="checkbox" id="e_das" ${e.guiaMensal!==false?'checked':''}> Emite guia DAS-MEI todo mês (aparece no painel de guias quando o regime é MEI)</label>
@@ -5521,6 +5583,7 @@ function empForm(id){
   $('#e_cnpj').addEventListener('blur',ev=>{ev.target.value=maskCNPJ(ev.target.value);cnTenta(false)});
   $('#cnGo').addEventListener('click',()=>{if(val('e_cnpj').replace(/\D/g,'').length!==14){toast('Digite os 14 números do CNPJ.');return}cnTenta(true)});
   if(!id)cnUlt=val('e_cnpj').replace(/\D/g,'');
+  fluxoLigarCampos();
   let govDel=false;
   if(document.getElementById('e_govVer'))$('#e_govVer').addEventListener('click',()=>{const inp=$('#e_gov');
     const show=async()=>{if(!inp.value&&e.govEnc){try{inp.value=await cofreDec(e.govEnc)}catch(x){toast('Não consegui abrir a senha.')}}inp.type=inp.type==='password'?'text':'password';$('#e_govVer').textContent=inp.type==='password'?'Mostrar':'Ocultar';$('#e_govBox').innerHTML=''};
@@ -5532,10 +5595,10 @@ function empForm(id){
     if(govTxt&&!COFRE.key){cofreInline($('#e_govBox'),()=>{$('#e_govBox').innerHTML='';$('#ef').requestSubmit()},'Para guardar a senha, digite a senha do espaço Lucas.');return}
     const n=Object.assign({},e,{razao:val('e_rz'),fantasia:val('e_fn'),cnpj:maskCNPJ(val('e_cnpj')),responsavel:val('e_resp'),regime:val('e_reg'),telefone:val('e_tel'),whatsapp:val('e_wa'),email:val('e_em'),obs:val('e_obs'),ie:val('e_ie'),im:val('e_im'),cpf:(soNum(val('e_cpf')).length===11?maskCPF(val('e_cpf')):val('e_cpf')),municipio:val('e_mun'),endereco:val('e_end'),ramo:val('e_ramo'),respInterno:val('e_ri'),grupoWa:val('e_gw'),envioGuias:val('e_eg'),guiaMensal:document.getElementById('e_das').checked,servicos:[...document.querySelectorAll('.e_srv:checked')].map(c=>c.value),servicoOutro:val('e_srvO'),donos:[...document.querySelectorAll('.e_dono:checked')].map(c=>c.value)});
     if(document.getElementById('e_hon')){const v=parseFloat(val('e_hon').replace(/\./g,'').replace(',','.'));n.honorario=isNaN(v)?null:v;const d=parseInt(val('e_dia'),10);n.diaPagamento=d>=1&&d<=31?d:null;n.formaPagamento=val('e_forma');n.inicioCobranca=val('e_ini')||hoje().slice(0,7);n.dataAbertura=val('e_abert');n.contratoBase=val('e_base');const fm=parseFloat(val('e_fatmei').replace(/\./g,'').replace(',','.'));n.faturMEI=isNaN(fm)?null:fm}
-    if(!id){n.criadoEm=agora();n.criadoPor=ME}
+    if(!id){n.criadoEm=agora();n.criadoPor=ME;const fx=WS!=='pessoal'?fluxoLerCampos():null;if(fx)n.fluxo=fx}
     if(APP_PAINEL){const sg=document.getElementById('e_sg');if(sg)n.senhaGov=sg.value}
     if(WS==='pessoal'){if(govDel)n.govEnc=null;if(govTxt){try{n.govEnc=await cofreEnc(govTxt)}catch(x){toast('Não foi possível criptografar a senha.');return}}}else delete n.govEnc;
-    const nid=id||uid();put('empresas',nid,n);closeModal();toast('Empresa salva');
+    const nid=id||uid();put('empresas',nid,n);closeModal();toast('Empresa salva');if(!id&&n.fluxo)setTimeout(()=>fluxoAvancar(nid),300);
     if(!id&&WS!=='pessoal')put('avisos',uid(),{tipo:'empresa',titulo:'Nova empresa: '+(n.fantasia||n.razao||''),texto:[n.razao&&n.fantasia?n.razao:'',n.cnpj?'CNPJ '+n.cnpj:'',n.regime?'Regime: '+n.regime:''].filter(Boolean).join(' · '),empresaId:nid,autor:ME,criadoEm:agora(),fixo:false,ate:addD(hoje(),15)});
     if(!id){UI.empresaId=nid;go('empresa');EN.ids.add(nid);if(WS!=='pessoal')setTimeout(()=>trofeu(n,true,()=>avisarEmpresaModal(nid)),350)}
   });
