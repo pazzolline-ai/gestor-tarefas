@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "PGMEI com CNPJ preenchido",
+  "version": "1.0.0",
+  "description": "Ao abrir o PGMEI pelo sistema Gestão, o CNPJ do cliente já entra preenchido.",
+  "icons": { "128": "icon.png" },
+  "content_scripts": [
+    { "matches": ["https://www8.receita.fazenda.gov.br/SimplesNacional/Aplicacoes/ATSPO/pgmei.app/*"], "js": ["pgmei.js"], "run_at": "document_idle" },
+    { "matches": ["https://pazzolline-ai.github.io/gestor-tarefas/*"], "js": ["gestao.js"], "run_at": "document_start" }
+  ]
+}
