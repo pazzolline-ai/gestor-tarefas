@@ -29,6 +29,8 @@ jobs:
           mkdir site && cp index.html manifest.webmanifest sw.js icon-*.png site/
           # Radar de Clientes: app de celular, mesmo login e mesmo funil
           cp -r radar site/radar && rm -rf site/radar/testes
+          # Simulador CNPJ técnico × Simples (página avulsa)
+          cp -r simulador site/simulador
           sed -i "s/__BUILD__/${GITHUB_SHA}/" site/index.html
           PC=$(gh api repos/${{ github.repository }}/releases/tags/programa-windows --jq .name 2>/dev/null | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' || echo 1.0.0)
           AND=$(gh api repos/${{ github.repository }}/releases/tags/app-android --jq .name 2>/dev/null | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' || echo 0.0.0)

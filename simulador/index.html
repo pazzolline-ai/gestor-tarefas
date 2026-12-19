@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulador CNPJ técnico × Simples</title>
+<meta name="claude:search" content="Simulador tributário da reforma tributária que compara atuar como pessoa física com CNPJ técnico (IBS/CBS, INSS, IR carnê-leão e ISS) com abrir empresa no Simples Nacional (Anexo III, IV ou V com fator R). O usuário escolhe a profissão, digita o faturamento e vê o custo e o líquido de cada caminho, o gráfico do ponto de virada e quem pode aderir a cada um. Tema escuro, calculadora de impostos para autônomos e profissionais liberais.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a2540;--bg2:#0f2f52;--bg3:#143a63;--line:#1d4672;--ink:#fff;--mute:#a9c3dc;--sky:#8fd3ff;--pink:#ff5c8a;--ok:#5be3a6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+::selection{background:var(--sky);color:var(--bg)}
+.w{max-width:1240px;margin:0 auto;padding:0 18px}
+h1,h2,h3{line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:clamp(26px,4vw,36px);font-weight:800}
+.mute{color:var(--mute)}.small{font-size:13px;color:var(--mute)}
+input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-height:44px;caret-color:var(--sky)}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+label{display:block;font-size:14px;color:var(--mute);margin-bottom:6px}
+button{font:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:26px 0 6px}
+header h1{font-size:clamp(32px,6vw,52px);font-weight:300}
+header h1 b{font-weight:800;color:var(--sky)}
+header p{margin:10px 0 0;max-width:62ch}
+</style>
+<header class="w">
+<h1>CNPJ técnico <b>ou</b> Simples Nacional?</h1>
+<p class="mute">Escolha a profissão, digite o faturamento e veja quanto sobra no bolso em cada caminho a partir de 2027.</p>
+</header>
+
+<style>
+.prof{display:flex;gap:8px;overflow-x:auto;padding:14px 0 4px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.prof button{flex:none;min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:var(--bg2);color:var(--mute);font-size:15px;transition:background .2s,color .2s}
+.prof button:hover{color:var(--ink)}
+.prof button[aria-pressed=true]{background:var(--sky);border-color:var(--sky);color:var(--bg);font-weight:600}
+</style>
+<nav class="w prof" id="prof" aria-label="Profissão"></nav>
+
+<style>
+.sim{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:22px;padding-block:14px 34px}
+@media(max-width:860px){.sim{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:18px;align-self:start}
+@media(min-width:861px){.panel{position:sticky;top:14px}}
+.f{margin-bottom:14px}
+.money{position:relative}.money span{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--mute)}
+.money input{padding-left:40px;font-size:22px;font-weight:600}
+input[type=range]{padding:0;min-height:32px;accent-color:var(--sky);border:0;background:none}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seg button{font-size:15px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--sky);color:var(--bg);border-color:var(--sky);font-weight:600}
+details summary{cursor:pointer;color:var(--sky);min-height:44px;display:flex;align-items:center}
+.res{display:flex;flex-direction:column;gap:16px}
+.verdict{font-size:clamp(24px,3.6vw,34px);font-weight:800;line-height:1.1;margin:0}
+.verdict em{font-style:normal;color:var(--ok)}
+.duel{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:baseline}
+.dl b{font-size:clamp(20px,3vw,26px)}
+.dl .bar{grid-column:1/-1;height:14px;border-radius:7px;background:var(--bg);overflow:hidden}
+.dl .bar i{display:block;height:100%;border-radius:7px;background:var(--mute);transition:width .5s cubic-bezier(.16,1,.3,1)}
+.dl.win .bar i{background:var(--ok)}.dl.win b{color:var(--ok)}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:540px){.cards{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:16px}
+.card.win{border-color:var(--ok)}
+.card h3{font-size:16px;font-weight:600;color:var(--mute)}
+.big{font-size:clamp(28px,4.6vw,38px);font-weight:800;margin:4px 0 0}
+.pct{font-weight:600;color:var(--sky)}.card.win .pct{color:var(--ok)}
+.rows{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;font-size:15px}
+.r .bar{grid-column:1/-1;height:5px;border-radius:3px;background:var(--bg);overflow:hidden}
+.r .bar i{display:block;height:100%;background:var(--sky)}.card.win .r .bar i{background:var(--ok)}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--pink);color:var(--bg);margin-top:8px}
+.chart{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:16px}
+.chart h3{font-size:19px;font-weight:800}
+.chart svg{display:block;width:100%;height:240px;margin-top:10px}
+.leg{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--mute);margin-top:6px}
+.leg i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.act{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--sky);color:var(--bg);font-weight:600}
+.btn:hover{background:#b5e3ff}
+</style>
+<section class="w sim">
+<div class="panel" id="form">
+<div class="f"><label for="fat">Faturamento mensal</label>
+<div class="money"><span>R$</span><input id="fat" type="number" inputmode="decimal" min="0" step="100" value="10000"></div>
+<input id="fatR" type="range" min="1000" max="60000" step="500" value="10000" aria-label="Ajustar faturamento"></div>
+<div class="f"><label for="cat">Categoria no IBS/CBS</label>
+<select id="cat">
+<option value="reg">Profissão regulamentada · redução de 30%</option>
+<option value="sau">Saúde · redução de 60%</option>
+<option value="ger">Outros serviços · alíquota cheia</option>
+</select></div>
+<div class="f"><label for="anx">Atividade no Simples</label>
+<select id="anx">
+<option value="r">Sujeita ao fator R (Anexo III ou V)</option>
+<option value="3">Anexo III direto</option>
+<option value="4">Anexo IV (advocacia, obras)</option>
+</select></div>
+<div class="f"><label>Ano da simulação</label>
+<div class="seg" id="ano"><button type="button" data-v="2027" aria-pressed="true">2027</button><button type="button" data-v="2033" aria-pressed="false">2033 (regra final)</button></div></div>
+<div class="f"><label for="desp">Despesas mensais da atividade (R$)</label><input id="desp" type="number" inputmode="decimal" min="0" step="50" value="1000"></div>
+<details>
+<summary>Ajustes avançados</summary>
+<div class="f"><label for="ref">Alíquota de referência IBS+CBS (%)</label><input id="ref" type="number" step="0.1" value="10.5"></div>
+<div class="f"><label for="iss">ISS da PF (% do faturamento)</label><input id="iss" type="number" step="0.5" value="5"></div>
+<div class="f"><label for="issf">ISS fixo mensal da PF, uniprofissional (R$, substitui o %)</label><input id="issf" type="number" step="10" value="0"></div>
+<div class="f"><label for="pl">Pró-labore no Simples (% do faturamento)</label><input id="pl" type="number" step="1" value="28"></div>
+<div class="f"><label for="hon">Honorário contábil mensal (R$)</label><input id="hon" type="number" step="50" value="500"></div>
+<div class="f"><label for="teto">Teto do INSS (R$)</label><input id="teto" type="number" step="0.01" value="8157.41"></div>
+</details>
+</div>
+
+<div class="res">
+<p class="verdict" id="verdict"></p>
+<div class="duel" id="duel"></div>
+<div class="cards">
+<div class="card" id="cPF"><h3>Pessoa física · CNPJ técnico</h3><p class="big" id="tPF"></p><div class="pct" id="pPF"></div><div id="nano"></div><div class="rows" id="rPF"></div></div>
+<div class="card" id="cSN"><h3 id="hSN">Empresa · Simples Nacional</h3><p class="big" id="tSN"></p><div class="pct" id="pSN"></div><div class="rows" id="rSN"></div></div>
+</div>
+<div class="chart">
+<h3 id="virada"></h3>
+<svg id="svg" role="img" aria-label="Custo mensal da PF e do Simples por faturamento"></svg>
+<div class="leg"><span><i style="background:var(--pink)"></i>PF · CNPJ técnico</span><span><i style="background:var(--ok)"></i>Simples Nacional</span><span><i style="background:var(--sky)"></i>Seu faturamento</span></div>
+</div>
+<div class="act"><button class="btn" id="copy" type="button">Copiar resumo para o WhatsApp</button><span class="small" id="copied" aria-live="polite"></span></div>
+<p class="small">Valores estimados para orientar a conversa, não substituem o cálculo do contador. O IR da PF usa a tabela mensal de 2026 com o redutor de até R$ 5 mil e desconta o livro-caixa. O lucro distribuído pela empresa é isento até R$ 50 mil/mês; acima disso, retém 10%. Em 2033, o ISS já foi substituído pelo IBS.</p>
+</div>
+</section>
+
+<style>
+.who{background:var(--bg2);border-top:1px solid var(--line);padding:34px 0 40px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:20px}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+.col{border-top:4px solid var(--sky);padding-top:12px}
+.col.p{border-color:var(--pink)}.col.o{border-color:var(--ok)}
+.col h3{font-size:20px;font-weight:800;margin-bottom:8px}
+.col ul{margin:0;padding-left:18px}.col li{margin-bottom:8px}
+</style>
+<section class="who">
+<div class="w">
+<h2>Quem vai para cada lado</h2>
+<div class="cols">
+<div class="col"><h3>Precisa do CNPJ técnico</h3><ul>
+<li>Pessoa física com atividade econômica recorrente no CPF que vira contribuinte de IBS/CBS a partir de 1º/1/2027.</li>
+<li>Profissionais regulamentados (médico, advogado, engenheiro, dentista, arquiteto…), que nunca podem ser nanoempreendedores.</li>
+<li>Locador PF com mais de 3 imóveis e aluguel acima de R$ 240 mil/ano (confirmar na LC 214).</li>
+<li>Não cria empresa: é só o cadastro para emitir NFS-e com IBS/CBS.</li>
+</ul></div>
+<div class="col p"><h3>Fica dispensado</h3><ul>
+<li>Nanoempreendedor: até R$ 55 mil/ano (a partir de 2027), sem ser MEI e com atividade permitida ao MEI. Dispensa até 31/12/2028.</li>
+<li>Motorista e entregador de aplicativo até R$ 162 mil/ano.</li>
+<li>Produtor rural até R$ 3,6 milhões/ano e transportador autônomo de carga fora do regime regular.</li>
+<li>Bico eventual, sem habitualidade.</li>
+<li>Quem já atua por empresa: MEI, LTDA ou empresário individual.</li>
+</ul></div>
+<div class="col o"><h3>Fica ou vai para o Simples</h3><ul>
+<li>ME/EPP com faturamento de até R$ 4,8 milhões/ano.</li>
+<li>Profissionais liberais no Anexo III, IV ou V. Com fator R de 28% ou mais, sai do Anexo V e vai para o III.</li>
+<li>MEI segue igual, com o mesmo CNPJ.</li>
+<li>Paga tudo no DAS. Pode optar pelo regime híbrido de IBS/CBS para dar crédito a clientes empresa.</li>
+</ul></div>
+</div>
+<p class="small" style="margin-top:26px">Londe &amp; Rodrigues · Assessoria Contábil · Anápolis-GO</p>
+</div>
+</section>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const brl0=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
+const pc=v=>(v*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%';
+const num=i=>Math.max(0,parseFloat($(i).value)||0);
+const PROF=[['Médico','sau','r'],['Dentista','sau','r'],['Psicólogo','sau','r'],['Fisioterapeuta','sau','3'],['Advogado','reg','4'],['Contador','reg','3'],['Engenheiro','reg','r'],['Arquiteto','reg','r'],['TI / Dev','ger','r'],['Consultor','ger','r'],['Designer','ger','r'],['Personal trainer','ger','3']];
+const T={
+ 3:[[180e3,.06,0],[360e3,.112,9360],[720e3,.135,17640],[18e5,.16,35640],[36e5,.21,125640],[48e5,.33,648e3]],
+ 4:[[180e3,.045,0],[360e3,.09,8100],[720e3,.102,12420],[18e5,.14,39780],[36e5,.22,183780],[48e5,.33,828e3]],
+ 5:[[180e3,.155,0],[360e3,.18,4500],[720e3,.195,9900],[18e5,.205,17100],[36e5,.23,62100],[48e5,.305,540e3]]
+};
+const efet=(an,rbt)=>{if(rbt<=0)return T[an][0][1];const f=T[an].find(x=>rbt<=x[0])||T[an][5];return Math.max(0,(rbt*f[1]-f[2])/rbt)};
+const irMes=b=>{
+ let t=0;
+ if(b>4664.68)t=b*.275-908.73;else if(b>3751.05)t=b*.225-675.49;else if(b>2826.65)t=b*.15-394.16;else if(b>2428.8)t=b*.075-182.16;
+ if(b<=5000)t=0;else if(b<=7350)t=Math.max(0,t-(978.62-.133145*b));
+ return Math.max(0,t);
+};
+const red={reg:.3,sau:.6,ger:0};
+let ano='2027',prof=0;
+const P=()=>({cat:$('cat').value,an:$('anx').value,desp:num('desp'),ref:num('ref')/100,iss:num('iss')/100,issf:num('issf'),plp:num('pl')/100,hon:num('hon'),teto:num('teto')||8157.41});
+function sim(fat,p){
+ const nano=p.cat==='ger'&&fat*12<=55000&&ano==='2027';
+ const iva=nano?0:fat*p.ref*(1-red[p.cat]);
+ const iss=ano==='2033'?0:(p.issf>0?p.issf:fat*p.iss);
+ const inss=Math.min(fat,p.teto)*.2;
+ const ir=irMes(Math.max(0,fat-inss-p.desp-iss));
+ const pf=iva+iss+inss+ir;
+ const rbt=fat*12,anx=p.an==='r'?(p.plp>=.28?3:5):+p.an;
+ const das=fat*efet(anx,rbt),pl=fat*p.plp,inssS=Math.min(pl,p.teto)*.11,cpp=anx===4?pl*.2:0,irPl=irMes(Math.max(0,pl-inssS));
+ const lucro=Math.max(0,fat-das-pl-cpp-p.hon-p.desp),irLuc=lucro>50000?lucro*.1:0;
+ const sn=das+inssS+cpp+irPl+irLuc+p.hon;
+ return {nano,iva,iss,inss,ir,pf,anx,das,inssS,cpp,irPl,irLuc,hon:p.hon,sn,rbt};
+}
+const rows=(el,list,tot)=>{el.innerHTML=list.filter(x=>x[1]>0.004).map(([n,v])=>`<div class="r"><span>${n}</span><span>${brl(v)}</span><span class="bar"><i style="width:${tot?Math.min(100,v/tot*100):0}%"></i></span></div>`).join('')||'<div class="small">Sem tributos</div>'};
+let last={};
+function calc(){
+ const fat=num('fat'),p=P(),s=sim(fat,p),d=s.pf-s.sn,winSN=d>=0;
+ const desp=p.desp,liqPF=fat-desp-s.pf,liqSN=fat-desp-s.sn,mx=Math.max(liqPF,liqSN,1);
+ $('fatR').value=Math.min(60000,Math.max(1000,fat));
+ $('duel').innerHTML=[['Líquido no bolso como PF',liqPF,!winSN],['Líquido no bolso com empresa no Simples',liqSN,winSN]].map(([n,v,w])=>`<div class="dl${w?' win':''}"><span class="mute">${n}</span><b>${brl0(v)}</b><span class="bar"><i style="width:${Math.max(0,v/mx*100)}%"></i></span></div>`).join('')+'<span class="small">Faturamento menos despesas e tributos, por mês.</span>';
+ $('tPF').textContent=brl(s.pf);$('pPF').textContent=pc(fat?s.pf/fat:0)+' do faturamento';
+ $('tSN').textContent=brl(s.sn);$('pSN').textContent=pc(fat?s.sn/fat:0)+' do faturamento';
+ $('hSN').textContent='Empresa · Simples Anexo '+['','','','III','IV','V'][s.anx];
+ $('nano').innerHTML=s.nano?'<span class="tag">Nanoempreendedor: dispensado de IBS/CBS até 2028</span>':'';
+ rows($('rPF'),[['IBS/CBS',s.iva],['ISS',s.iss],['INSS autônomo 20%',s.inss],['IR carnê-leão',s.ir]],s.pf);
+ rows($('rSN'),[['DAS',s.das],['INSS sócio 11%',s.inssS],['INSS patronal 20% (Anexo IV)',s.cpp],['IR sobre pró-labore',s.irPl],['IR sobre lucro acima de R$ 50 mil',s.irLuc],['Honorário contábil',s.hon]],s.sn);
+ $('cPF').classList.toggle('win',!winSN);$('cSN').classList.toggle('win',winSN);
+ const win=winSN?'Simples':'CNPJ técnico';
+ $('verdict').innerHTML=!fat?'Digite o faturamento mensal.':s.rbt>48e5?'Acima de R$ 4,8 mi/ano não cabe no Simples: compare com o Lucro Presumido.':`O <em>${win}</em> deixa ${brl0(Math.abs(d))} a mais por mês, ${brl0(Math.abs(d)*12)} por ano.`;
+ last={fat,s,d,win,liqPF,liqSN};
+ draw(p,fat);
+}
+function draw(p,fat){
+ const svg=$('svg'),W=svg.clientWidth||600,H=240,pl=56,pr=12,pt=12,pb=28,mx=60000;
+ const pts=[];for(let f=500;f<=mx;f+=500){const s=sim(f,p);pts.push([f,s.pf,s.sn])}
+ const ym=Math.max(...pts.map(x=>Math.max(x[1],x[2])))*1.05;
+ const X=f=>pl+(f/mx)*(W-pl-pr),Y=v=>pt+(1-v/ym)*(H-pt-pb);
+ const line=(k,c)=>`<polyline fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" points="${pts.map(x=>X(x[0]).toFixed(1)+','+Y(x[k]).toFixed(1)).join(' ')}"/>`;
+ let be=null;for(let i=1;i<pts.length;i++){if(pts[i][1]>=pts[i][2]&&pts[i-1][1]<pts[i-1][2]){be=pts[i][0];break}}
+ if(be===null&&pts[0][1]>=pts[0][2])be=0;
+ let g='';for(let i=0;i<=4;i++){const v=ym*i/4;g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="#1d4672"/><text x="${pl-6}" y="${Y(v)+4}" fill="#a9c3dc" font-size="11" text-anchor="end">${(v/1000).toFixed(0)} mil</text>`}
+ for(const f of[0,15000,30000,45000,60000])g+=`<text x="${X(f)}" y="${H-8}" fill="#a9c3dc" font-size="11" text-anchor="middle">${f/1000} mil</text>`;
+ const fx=X(Math.min(fat,mx));
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ svg.innerHTML=g+line(1,'#ff5c8a')+line(2,'#5be3a6')+`<line x1="${fx}" x2="${fx}" y1="${pt}" y2="${H-pb}" stroke="#8fd3ff" stroke-dasharray="4 4"/>`;
+ $('virada').textContent=be===null?'Nesta faixa, a PF sai mais barata em todo o gráfico.':be===0?'O Simples compensa em qualquer faturamento do gráfico.':`O Simples passa a compensar a partir de ${brl0(be)} por mês.`;
+}
+function setProf(i){prof=i;const[,c,a]=PROF[i];$('cat').value=c;$('anx').value=a;
+ for(const b of $('prof').children)b.setAttribute('aria-pressed',+b.dataset.i===i);calc()}
+$('prof').innerHTML=PROF.map((x,i)=>`<button type="button" data-i="${i}" aria-pressed="false">${x[0]}</button>`).join('');
+$('prof').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setProf(+b.dataset.i)});
+$('ano').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ano=b.dataset.v;
+ for(const x of $('ano').children)x.setAttribute('aria-pressed',x===b);
+ $('ref').value=ano==='2027'?10.5:26.5;calc()});
+$('fatR').addEventListener('input',()=>{$('fat').value=$('fatR').value;calc()});
+for(const id of['fat','cat','anx','desp','ref','iss','issf','pl','hon','teto'])$(id).addEventListener('input',calc);
+$('cat').addEventListener('change',()=>{for(const b of $('prof').children)b.setAttribute('aria-pressed','false')});
+$('copy').addEventListener('click',async()=>{
+ const{fat,s,d,win,liqPF,liqSN}=last,n=PROF[prof]?.[0];
+ const t=`*Simulação ${ano}: CNPJ técnico × Simples*\nFaturamento: ${brl0(fat)}/mês\n\nPessoa física (CNPJ técnico): ${brl0(s.pf)} de tributos, sobra ${brl0(liqPF)}\nSimples Nacional (Anexo ${['','','','III','IV','V'][s.anx]}): ${brl0(s.sn)} de tributos, sobra ${brl0(liqSN)}\n\n✅ ${win} economiza ${brl0(Math.abs(d))}/mês (${brl0(Math.abs(d)*12)}/ano)\n\nEstimativa. Londe & Rodrigues Assessoria Contábil`;
+ try{await navigator.clipboard.writeText(t);$('copied').textContent='Resumo copiado.'}catch{$('copied').textContent='Não deu para copiar neste navegador.'}
+});
+new ResizeObserver(()=>draw(P(),num('fat'))).observe($('svg'));
+setProf(0);
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
