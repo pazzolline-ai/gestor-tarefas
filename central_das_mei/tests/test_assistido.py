@@ -27,9 +27,10 @@ def abrir(pw):
     return pw.chromium.launch(headless=SEM_TELA, **({"executable_path": EXE} if Path(EXE).exists() else {}))
 
 
+# Espera o CNPJ ser preenchido, como a pessoa faria: no Windows, a primeira abertura do navegador é lenta.
 IDENT = """<html><body><h1>PGMEI (falso)</h1><input id="cnpj" name="cnpj"><div id="captcha">captcha</div>
-<script>setTimeout(()=>{const v=document.getElementById('cnpj').value.replace(/\\D/g,'');
- if(v.length===14) location.href='/emitir?cnpj='+v},600)</script></body></html>"""
+<script>const t=setInterval(()=>{const v=document.getElementById('cnpj').value.replace(/\\D/g,'');
+ if(v.length===14){clearInterval(t);location.href='/emitir?cnpj='+v}},600)</script></body></html>"""
 
 
 # como o PGMEI falso entrega o DAS depois de "emitir" (CNPJ é trocado pelo do cliente)
@@ -87,7 +88,6 @@ class _Site:
                 u = urlparse(self.path)
                 q = {k: v[0] for k, v in parse_qs(formulario or u.query).items()}
                 site.pedidos.append((self.command, u.path))
-                import time; print("PEDIDO", round(time.monotonic(), 2), self.command, self.path, flush=True)
                 if u.path == "/ir":
                     self.send_response(302)
                     self.send_header("Location", "/das.pdf?cnpj=" + q["cnpj"])
@@ -145,7 +145,6 @@ def sessao(cfg, banco, gestor, pgmei, modo, **kw):
 def test_sessao_captura_pdf_visualizado_e_baixado(cfg, banco, gestor, pgmei):
     cfg.serpro_ambiente = "nenhum"
     r = sessao(cfg, banco, gestor, pgmei, {CNPJ_A: "inline", CNPJ_B: "download"}).executar()
-    print("RESUMO", r)
     assert r["estado"] == "concluida" and r["processados"] == 2 and r["pdfs_baixados"] == 2
     for c in (CNPJ_A, CNPJ_B):
         g = banco.guias(c, "202610")
