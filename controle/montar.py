@@ -28,6 +28,7 @@ trocas = [
     ("canalOk=st==='SUBSCRIBED'", "canalOk=false", 1),
     ("sb.channel('presenca'", "sb.channel('presenca-controle'", 1),
     ("GT.fn=async(acao,body)=>{", "GT.fn=async(acao,body)=>{body=Object.assign({app:'controle'},body||{});", 1),
+    ("GT.iaApp=()=>'gestor';", "GT.iaApp=()=>'controle';", 1),
     ("GT.linkAgenda=async(novo)=>{", "GT.linkAgenda=async(novo)=>{throw new Error('O link da agenda fica no Gestor de Tarefas.');", 1),
     # app de celular próprio do Controle
     ("releases/latest/download/Gestor-de-Tarefas-Instalador.exe", "releases/download/programa-windows-controle/Controle-Lucas-Instalador.exe", 1),
