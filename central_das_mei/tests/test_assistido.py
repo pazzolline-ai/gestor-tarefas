@@ -14,6 +14,7 @@ from tests.conftest import HOJE
 
 pytest.importorskip("playwright")
 EXE = os.environ.get("DASMEI_TEST_CHROMIUM", "/opt/pw-browsers/chromium")
+CANAL = os.environ.get("DASMEI_TEST_CANAL")     # "chrome" ou "msedge": usa o navegador instalado no computador
 
 
 SEM_TELA = sys.platform.startswith("linux") and not os.environ.get("DISPLAY")
@@ -21,6 +22,8 @@ SEM_TELA = sys.platform.startswith("linux") and not os.environ.get("DISPLAY")
 
 def abrir(pw):
     """Com janela, como no PC do escritório (no Linux, use xvfb-run); sem tela disponível, roda sem janela."""
+    if CANAL:
+        return pw.chromium.launch(headless=SEM_TELA, channel=CANAL)
     return pw.chromium.launch(headless=SEM_TELA, **({"executable_path": EXE} if Path(EXE).exists() else {}))
 
 

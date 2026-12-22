@@ -1,0 +1,28 @@
+name: Testar robô no Windows
+# Só testa, não publica nada: roda o robô no Windows com o Chrome e o Edge instalados, contra um site simulado.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['central_das_mei/**', '.github/workflows/teste-robo.yml']
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        navegador: [chrome, msedge]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Testes
+        working-directory: central_das_mei
+        env:
+          DASMEI_TEST_CANAL: ${{ matrix.navegador }}
+          PYTHONUTF8: '1'
+        run: |
+          pip install -q -r requirements.txt pytest
+          python -m pytest -q -rs
