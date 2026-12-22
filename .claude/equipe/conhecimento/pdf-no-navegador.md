@@ -15,4 +15,4 @@ Com janela, o Chrome entrega o HTML do visualizador no lugar do PDF. Comparaçã
 - Toda resposta pausada tem de ser liberada, senão a página trava.
 - `Fetch.continueResponse` é experimental ([Fetch.pdl](https://raw.githubusercontent.com/ChromeDevTools/devtools-protocol/master/pdl/domains/Fetch.pdl)).
 - A política [RemoteDebuggingAllowed](https://learn.microsoft.com/en-ie/deployedge/microsoft-edge-browser-policies/remotedebuggingallowed), se desligada na máquina, deve impedir a sessão inteira.
-- Não testado: Windows, Edge, Chrome instalado e o PGMEI real.
+- Testado também no Windows com Chrome e Edge instalados, contra site simulado (`.github/workflows/teste-robo.yml`). Não testado: o PGMEI real.
