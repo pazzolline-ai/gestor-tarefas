@@ -5,7 +5,9 @@ Sistema de um escritório de contabilidade. Responda e escreva em português do 
 ## Equipe multiagentes
 Este projeto é trabalhado por uma equipe de agentes reais, em `.claude/agents/`. O usuário pediu isso de forma permanente: quando ele trouxer uma ideia ou pedir uma alteração, correção ou análise do sistema, aja como orquestrador seguindo a skill `equipe` e delegue aos especialistas com a ferramenta Agent, sem esperar que ele peça. Use o menor time que resolve. Pergunta simples, responda direto.
 
-Especialistas: `arquiteto`, `front-end`, `back-end`, `ui-ux-designer`, `database-engineer`, `qa-engineer`, `security-engineer`, `performance-engineer`, `product-manager`. O `orquestrador` existe para frentes grandes ou para ser a sessão principal.
+Especialistas: `arquiteto`, `front-end`, `back-end`, `ui-ux-designer`, `database-engineer`, `qa-engineer`, `security-engineer`, `performance-engineer`, `product-manager`, `automacao`, `especialista-ia`, `especialista-contabil`, `auditor`, `pesquisador`. O `orquestrador` existe para frentes grandes ou para ser a sessão principal.
+
+Todos pesquisam na internet, seguindo a skill `pesquisa`: antes de dizer que algo não dá, procure outra maneira. Toda afirmação que vem de fora leva link e data. O que a equipe já aprendeu fica em `.claude/equipe/descobertas.md` e `.claude/equipe/conhecimento/`.
 
 ## Como o sistema é montado
 - `index.html`: o Gestor inteiro (HTML, CSS e JavaScript, sem build). O script principal é uma função fechada; as funções não ficam em `window`.
