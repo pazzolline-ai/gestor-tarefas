@@ -87,6 +87,7 @@ class _Site:
                 u = urlparse(self.path)
                 q = {k: v[0] for k, v in parse_qs(formulario or u.query).items()}
                 site.pedidos.append((self.command, u.path))
+                import time; print("PEDIDO", round(time.monotonic(), 2), self.command, self.path, flush=True)
                 if u.path == "/ir":
                     self.send_response(302)
                     self.send_header("Location", "/das.pdf?cnpj=" + q["cnpj"])
@@ -144,6 +145,7 @@ def sessao(cfg, banco, gestor, pgmei, modo, **kw):
 def test_sessao_captura_pdf_visualizado_e_baixado(cfg, banco, gestor, pgmei):
     cfg.serpro_ambiente = "nenhum"
     r = sessao(cfg, banco, gestor, pgmei, {CNPJ_A: "inline", CNPJ_B: "download"}).executar()
+    print("RESUMO", r)
     assert r["estado"] == "concluida" and r["processados"] == 2 and r["pdfs_baixados"] == 2
     for c in (CNPJ_A, CNPJ_B):
         g = banco.guias(c, "202610")

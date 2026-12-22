@@ -24,4 +24,5 @@ jobs:
           DASMEI_TEST_CANAL: ${{ matrix.navegador }}
         run: |
           pip install -q -r requirements.txt pytest
-          python -m pytest -q -rs
+          python -m pytest -q -s tests/test_assistido.py -k "visualizado_e_baixado or sem_texto"
+          python -m pytest -q -s tests/test_assistido.py -k "visualizado_e_baixado or sem_texto"

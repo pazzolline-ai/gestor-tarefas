@@ -246,6 +246,7 @@ class SessaoAssistida:
     def _ao_pausar(self, cdp, ev):
         """Toda resposta pausada TEM de ser liberada, senão a página fica carregando para sempre."""
         rid = {"requestId": ev["requestId"]}
+        print("PAUSA", round(time.monotonic(), 2), ev.get("responseStatusCode"), ev["request"]["url"], flush=True)
         try:
             novos = self._cabecalhos_de_download(ev)
             if novos:
@@ -277,9 +278,11 @@ class SessaoAssistida:
 
     def _ao_baixar(self, dl):
         try:
+            print("DOWNLOAD", round(time.monotonic(), 2), dl.url, flush=True)
             p = dl.path()
             if p:
                 self._guardar(Path(p).read_bytes())
+                print("GRAVADO", round(time.monotonic(), 2), flush=True)
         except Exception as e:  # noqa: BLE001
             log.warning("Download não capturado: %s", e)
 
@@ -364,6 +367,7 @@ class SessaoAssistida:
             if page.is_closed():
                 return "interrompida"
             self._acao, self._capturas = None, []
+            print("CLIENTE", round(time.monotonic(), 2), item["cnpj"], flush=True)
             alvo = ", ".join(k.texto for k in item["alvo"]) or "o mês que precisar"
             self._ui = {"titulo": f"cliente {i + 1} de {total}", "nome": item.get("nome"), "cnpj": formatar(item["cnpj"]),
                         "instrucao": f"1) Clique em Continuar (se o PGMEI pedir o desafio de imagens do hCaptcha, resolva). 2) Emitir Guia de Pagamento (DAS) "
