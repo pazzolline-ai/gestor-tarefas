@@ -2496,7 +2496,7 @@ function kpiGestao(){const h=hoje(),ab=tarefas().filter(t=>t.status!=='concluida
   const and=ab.filter(t=>t.status==='andamento').length,atr=ab.filter(t=>info(t).atraso>0).length;
   const fis=ab.filter(t=>modDe(t)==='fiscal'&&t.prazo&&t.prazo>=h&&dias(h,t.prazo)<=7).length;
   const st=(l,v,sub,attr,cor)=>`<button class="pd-st" ${attr}><small>${l}</small><b style="${cor?'color:'+cor:''}">${v}</b><em>${sub}</em></button>`;
-  let fin='';if(finVisivel()){const m=h.slice(0,7),ln=finLinhas(m),rec=ln.filter(x=>!x.pago).reduce((a,x)=>a+(+x.valor||0),0),pg=ln.filter(x=>x.pago).reduce((a,x)=>a+(+x.valor||0),0),at=finAtrasados(),va=at.reduce((a,x)=>a+(+x.valor||0),0);
+  let fin='';if(finVisivel()){const m=h.slice(0,7),ln=finLinhas(m),rec=ln.filter(x=>!x.pago).reduce((a,x)=>a+(+x.valor||0),0),pg=ln.filter(x=>x.pago).reduce((a,x)=>a+(+(x.p.valorPago!=null?x.p.valorPago:x.valor)||0),0),at=finAtrasados(),va=at.reduce((a,x)=>a+(+x.valor||0),0);
     fin=st('Honorários a receber',brlF(rec),'no mês · '+brlF(pg)+' já recebido','data-go="financeiro"')+st('Honorários atrasados',brlF(va),at.length?plural(new Set(at.map(x=>x.id)).size,'cliente','clientes')+' em atraso':'ninguém em atraso','data-go="'+(priVe('inadimp')?'inadimp':'financeiro')+'"',at.length?'var(--red)':'')}
   return `<section class="kpi-row" aria-label="Indicadores de gestão">${st('Empresas ativas',ativas,plural(D.empresas.size-ativas,'inativa','inativas'),'data-go="empresas"')}${st('Em andamento',and,plural(atr,'tarefa atrasada','tarefas atrasadas'),'data-go-list="andamento"')}${st('Prazos fiscais',fis,'nos próximos 7 dias','data-pri-mod="fiscal"',fis?'var(--amb)':'')}${fin}</section>`}
 /* ---------- Cartões vivos (15/12/2026): só no espaço Lucas e no Painel Lucas ---------- */
@@ -2538,9 +2538,9 @@ function vvMontar(){
   const i0=addD(seg,-21);
   c.push(`<button class="vv-c" data-go-list="concluidas"><span class="vv-l">Dias concluindo</span><span class="vv-u">${vvNum('seq',sq)} ${sq===1?'dia':'seguidos'}</span><span class="vv-pts" aria-hidden="true">${Array.from({length:28},(_,k)=>{const d=addD(i0,k),n=dc.get(d)||0;return `<i class="${d===h?'h ':''}${n?'on':d>h?'fut':''}" style="--i:${k}${n?';--o:'+Math.min(1,.5+n*.17).toFixed(2):''}"></i>`}).join('')}</span></button>`);
   // 6. Honorários do mês na curva
-  const ln=finLinhas(h.slice(0,7)),vT=ln.reduce((a,x)=>a+(+x.valor||0),0),vP=ln.filter(x=>x.pago).reduce((a,x)=>a+(+x.valor||0),0),fech=FIN.oculto||!finLiberado(),p=vT?vP/vT:0,din=v=>String(brlF(Math.round(v))).replace(/,00$/,'');
+  const ln=finLinhas(h.slice(0,7)),vT=ln.reduce((a,x)=>a+(+x.valor||0),0),vP=ln.filter(x=>x.pago).reduce((a,x)=>a+(+(x.p.valorPago!=null?x.p.valorPago:x.valor)||0),0),fech=FIN.oculto||!finLiberado(),p=vT?Math.min(1,vP/vT):0,din=v=>String(brlF(Math.round(v))).replace(/,00$/,'');
   const bz=t=>{const u=1-t,f=(a,b,d,e)=>u*u*u*a+3*u*u*t*b+3*u*t*t*d+t*t*t*e;return [f(4,40,60,116),f(40,40,6,6)]},[cx,cy]=bz(p);
-  c.push(`<button class="vv-c" data-go="financeiro"><span class="vv-l">Recebido no mês</span>${fech?'<span class="vv-n m">R$ ••••</span>':vvNum('hon',din(vP)).replace('class="vv-n"','class="vv-n m"')}<small>${fech?'Abra o Financeiro para ver':vT?'de '+esc(din(vT)):'Nenhum honorário neste mês'}</small><svg class="vv-cv" viewBox="0 0 120 46" aria-hidden="true"><path d="M4 40C40 40 60 6 116 6"/>${fech||!vT?'':`<path class="f" pathLength="100" d="M4 40C40 40 60 6 116 6" stroke-dasharray="${vvArco(bz,p)} 200"/><circle class="hl" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="4.5"/><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="4.5"/>`}</svg></button>`);
+  c.push(`<button class="vv-c" data-go="financeiro"><span class="vv-l">Honorários recebidos</span>${fech?'<span class="vv-n m">R$ ••••</span>':vvNum('hon',din(vP)).replace('class="vv-n"','class="vv-n m"')}<small>${fech?'Abra o Financeiro para ver':vT?'de '+esc(din(vT))+' do mês':'Nenhum honorário neste mês'}</small><svg class="vv-cv" viewBox="0 0 120 46" aria-hidden="true"><path d="M4 40C40 40 60 6 116 6"/>${fech||!vT?'':`<path class="f" pathLength="100" d="M4 40C40 40 60 6 116 6" stroke-dasharray="${vvArco(bz,p)} 200"/><circle class="hl" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="4.5"/><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="4.5"/>`}</svg></button>`);
   // 7. Água do dia
   if(agua){const n=sdDia(h).agua||0,mt=8;c.push(`<div class="vv-c vv-ag" style="--a:${Math.min(100,n*100/mt)}%"><span class="vv-l">Água hoje</span><span class="vv-u">${vvNum('agua',n)} ${n===1?'copo':'copos'}</span><span class="vv-gt" aria-hidden="true">${Array.from({length:mt},(_,k)=>`<i class="${k<n?'on':''}"></i>`).join('')}</span><span class="vv-bs"><button class="vv-b pri" data-sdagua="1">+ 1 copo</button>${n?'<button class="vv-b" data-sdagua="-1" aria-label="Tirar um copo">−</button>':''}</span></div>`)}
   requestAnimationFrame(vvLigar);
@@ -3910,7 +3910,7 @@ let PPCFG=null;
 function ppCfg(){return Object.assign({},PP_PAD,PPCFG||{})}
 function ppLigar(){if(ppLigar.on)return;ppLigar.on=true;
   if(mode==='db'&&db){try{db.doc('config/propostas').onSnapshot(s=>{PPCFG=s.exists?s.data():{};if(UI.view==='propostas')render()},()=>{PPCFG={}})}catch(e){PPCFG={}}}else PPCFG=lsGet('gt.prop.cfg',{})}
-const ppNum=v=>{const n=parseFloat(String(v==null?'':v).replace(/[^\d,.-]/g,'').replace(/\./g,'').replace(',','.'));return isNaN(n)?0:Math.round(n*100)/100};
+const ppNum=v=>rcVal(v)||0;
 const ppVal=v=>v?(+v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}):'';
 const ppSoma=l=>(l||[]).reduce((s,i)=>s+(+i.valor||0),0);
 const ppValidade=p=>addD(p.data||hoje(),+p.validadeDias||15);
@@ -4695,7 +4695,7 @@ const SN_AN={
  IV:{n:'Anexo IV · Serviços (obras, limpeza, advocacia…)',al:[4.5,9,10.2,14,22,33],pd:[0,8100,12420,39780,183780,828000],tr:'ISS',sh:[44.5,40,40,40,40,0]},
  V:{n:'Anexo V · Serviços intelectuais',al:[15.5,18,19.5,20.5,23,30.5],pd:[0,4500,9900,17100,62100,540000],tr:'ISS',sh:[14,17,19,21,23.5,0]}};
 const UISN={eid:'',anexo:'III',rbt:'',folha:'',meses:'',nota:'',fr:true,lista:''};
-const nBR=v=>{v=String(v||'').trim();if(!v)return 0;v=v.replace(/[R$\s]/g,'');if(/,\d{1,2}$/.test(v)||v.includes(','))v=v.replace(/\./g,'').replace(',','.');return +v||0};
+const nBR=v=>rcVal(v)||0;
 const pct=(v,d)=>(+v||0).toLocaleString('pt-BR',{minimumFractionDigits:d==null?2:d,maximumFractionDigits:d==null?4:d})+'%';
 function snCalc(an,rbt){const t=SN_AN[an];if(!t||rbt<=0)return null;let f=SN_LIM.findIndex(x=>rbt<=x);if(f<0)f=5;
   const ef=f===0?t.al[0]:((rbt*t.al[f]/100)-t.pd[f])/rbt*100;let tr=ef*t.sh[f]/100,obs='';
@@ -4950,7 +4950,7 @@ function dmPagModal(id){const e=D.empresas.get(id);if(!e)return;const c0=new Dat
     <div class="fd"><label for="dmPo">Observação</label><input class="inp" id="dmPo" placeholder="Ex.: comprovante enviado no WhatsApp"></div>
   </div></div><div class="mf"><button type="button" class="btn ghost" data-close>Cancelar</button><button class="btn pri">Confirmar pagamento</button></div></form>`);
   $('#dmPagF').onsubmit=async ev=>{ev.preventDefault();const comp=val('dmPc'),data=val('dmPd');if(!data){toast('Informe a data.');return}
-    const v=parseFloat(val('dmPv').replace(/\./g,'').replace(',','.'));
+    const v=rcVal(val('dmPv'));
     try{await db.collection('dasmei_pagamentos').doc(id+'_'+comp).set({empresaId:id,comp,data,valor:isFinite(v)?v:null,obs:val('dmPo'),por:meuNome(),em:agora()});closeModal();toast('Pagamento informado. Aparece como pago na próxima rotina do robô.')}catch(e){toast('Não foi possível salvar: '+(e.message||e))}}}
 function dmRel(id){const r=DM.exec.get(id);if(!r)return;const lst=(t,a)=>a&&a.length?`<h4 style="margin:14px 0 6px">${t} (${a.length})</h4>${a.map(x=>`<div class="dm-al"><div><b>${esc(x.nome||'Geral')}</b> ${x.comp?`<span class="flag">${esc(compTxt(x.comp))}</span>`:''}<small>${esc(x.mensagem||'')}</small></div></div>`).join('')}`:'';
   const k=[['Clientes na fila',r.total_clientes],['Processados',r.processados],['Consultas com sucesso',r.consultas_ok],['Guias emitidas',r.guias_emitidas],['PDFs baixados',r.pdfs_baixados],['Pendências',r.competencias_pendentes],['DAS vencidos',r.das_vencidos],['Pagamentos confirmados',r.pagamentos_confirmados],['Aguardando autenticação',r.aguardando_autenticacao_n],['Erros',r.erros_n],['Para revisar',r.revisao_n]];
@@ -5259,6 +5259,7 @@ document.addEventListener('click',e=>{const pop=document.getElementById('agPop')
 
 /* ---------- Novidades (o que mudou em cada atualização) ---------- */
 const NOVIDADES=[
+ {id:'2026-12-22v',data:'22/12/2026',itens:['💰 Campos de valor aceitam ponto ou vírgula nos centavos: 1500.50 e 1.500,50 valem a mesma coisa. Antes, 1500.50 virava R$ 150.050,00. Se você já digitou valores com ponto, confira honorários e pagamentos.','No Início, o cartão "Recebido no mês" virou "Honorários recebidos": mostra quanto dos honorários deste mês já entrou, somando o valor que o cliente realmente pagou.','Simulador da reforma atualizado com o teto do INSS de 2026: R$ 8.475,55.']},
  {id:'2026-12-19s',data:'19/12/2026',itens:['🧮 Novo Simulador da reforma tributária: compara CNPJ técnico (pessoa física, a partir de 2027) com empresa no Simples, por profissão e faturamento, com líquido no bolso, gráfico do ponto de virada e resumo para o WhatsApp do cliente. Abra em Calculadora do Simples, botão Abrir o simulador.']},
  {id:'2026-12-18fx',data:'18/12/2026',itens:['🧭 Etapas automáticas de entrada: ao cadastrar uma empresa nova, escolha "Abertura de empresa" ou "Vinda de outra contabilidade". A primeira etapa vira tarefa na hora e cada etapa concluída libera a próxima sozinha (uso de solo → CNAEs → Junta → CNPJ → inscrições → taxas → alvarás). O andamento aparece na página da empresa, e dá para iniciar as etapas em empresas já cadastradas.']},
  {id:'2026-12-15r',data:'15/12/2026',itens:['📡 Novo Radar de Clientes (só Lucas), feito para o celular: mostra as empresas em volta de você, de 300 m a 5 km, com ramo, distância e telefone. Toque em Coletar e chamar: o contato entra no funil e o WhatsApp abre com a mensagem pronta. Abra em Gerador de leads, botão Abrir o Radar.']},
@@ -5595,7 +5596,7 @@ function empForm(id){
     const govTxt=document.getElementById('e_gov')?val('e_gov'):'';
     if(govTxt&&!COFRE.key){cofreInline($('#e_govBox'),()=>{$('#e_govBox').innerHTML='';$('#ef').requestSubmit()},'Para guardar a senha, digite a senha do espaço Lucas.');return}
     const n=Object.assign({},e,{razao:val('e_rz'),fantasia:val('e_fn'),cnpj:maskCNPJ(val('e_cnpj')),responsavel:val('e_resp'),regime:val('e_reg'),telefone:val('e_tel'),whatsapp:val('e_wa'),email:val('e_em'),obs:val('e_obs'),ie:val('e_ie'),im:val('e_im'),cpf:(soNum(val('e_cpf')).length===11?maskCPF(val('e_cpf')):val('e_cpf')),municipio:val('e_mun'),endereco:val('e_end'),ramo:val('e_ramo'),respInterno:val('e_ri'),grupoWa:val('e_gw'),envioGuias:val('e_eg'),guiaMensal:document.getElementById('e_das').checked,servicos:[...document.querySelectorAll('.e_srv:checked')].map(c=>c.value),servicoOutro:val('e_srvO'),donos:[...document.querySelectorAll('.e_dono:checked')].map(c=>c.value)});
-    if(document.getElementById('e_hon')){const v=parseFloat(val('e_hon').replace(/\./g,'').replace(',','.'));n.honorario=isNaN(v)?null:v;const d=parseInt(val('e_dia'),10);n.diaPagamento=d>=1&&d<=31?d:null;n.formaPagamento=val('e_forma');n.inicioCobranca=val('e_ini')||hoje().slice(0,7);n.dataAbertura=val('e_abert');n.contratoBase=val('e_base');const fm=parseFloat(val('e_fatmei').replace(/\./g,'').replace(',','.'));n.faturMEI=isNaN(fm)?null:fm}
+    if(document.getElementById('e_hon')){const v=rcVal(val('e_hon'));n.honorario=isNaN(v)?null:v;const d=parseInt(val('e_dia'),10);n.diaPagamento=d>=1&&d<=31?d:null;n.formaPagamento=val('e_forma');n.inicioCobranca=val('e_ini')||hoje().slice(0,7);n.dataAbertura=val('e_abert');n.contratoBase=val('e_base');const fm=rcVal(val('e_fatmei'));n.faturMEI=isNaN(fm)?null:fm}
     if(!id){n.criadoEm=agora();n.criadoPor=ME;const fx=WS!=='pessoal'?fluxoLerCampos():null;if(fx)n.fluxo=fx}
     if(APP_PAINEL){const sg=document.getElementById('e_sg');if(sg)n.senhaGov=sg.value}
     if(WS==='pessoal'){if(govDel)n.govEnc=null;if(govTxt){try{n.govEnc=await cofreEnc(govTxt)}catch(x){toast('Não foi possível criptografar a senha.');return}}}else delete n.govEnc;
@@ -6367,7 +6368,7 @@ function finPagoForm(eid,comp){
     <div class="fd"><label for="fp_f">Forma</label><select class="sel" id="fp_f">${['Pix','Boleto','Transferência','Dinheiro'].map(f=>`<option ${x.forma===f?'selected':''}>${f}</option>`).join('')}</select></div>
     <div class="fd"><label for="fp_o">Observação</label><input class="inp" id="fp_o"></div></div></div>
     <div class="mf"><button type="button" class="btn" data-close>Cancelar</button><button class="btn pri" type="submit">Confirmar pagamento</button></div></form>`);
-  $('#fpf').addEventListener('submit',ev=>{ev.preventDefault();const v=parseFloat(val('fp_v').replace(/\./g,'').replace(',','.'));
+  $('#fpf').addEventListener('submit',ev=>{ev.preventDefault();const v=rcVal(val('fp_v'));
     if(x.av)put('receber',x.rid,Object.assign({},x.r,{valorPago:isNaN(v)?x.valor:v,forma:val('fp_f'),pagoEm:val('fp_d')||hoje(),obsPag:val('fp_o'),atualizadoEm:agora(),por:meuNome()}));else put('pagamentos',eid+'_'+comp,{empresaId:eid,comp,valor:x.valor,valorPago:isNaN(v)?x.valor:v,forma:val('fp_f'),pagoEm:val('fp_d')||hoje(),obs:val('fp_o'),venc:x.venc});closeModal();toast('Pagamento registrado')});
 }
 function pixForm(){
@@ -6377,7 +6378,9 @@ function pixForm(){
 }
 
 /* ---------- Contas a receber avulsas da PJ (lançamento manual e importação) ---------- */
-function rcNum(t){let s=String(t==null?'':t).replace(/R\$|\s/gi,'');if(!s)return NaN;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^-?\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');return parseFloat(s)}
+function rcNum(t){let s=String(t==null?'':t).replace(/R\$|\s/gi,'');if(!s)return NaN;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^-?\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');else if(/^-?\d{1,3}(\.\d{3})+\.\d{1,2}$/.test(s))s=s.replace(/\.(?=.*\.)/g,'');return parseFloat(s)}
+// Valor em reais digitado: aceita 1500.50, 1.500,50 e 1.500; arredonda a centavos; vazio continua NaN
+function rcVal(t){const n=rcNum(String(t==null?'':t).replace(/[^\d,.-]/g,''));return isNaN(n)?NaN:r2(n)}
 function rcData(t){const s=String(t||'').trim();let m;if((m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})$/))){let y=+m[3];if(y<100)y+=2000;if(+m[2]<1||+m[2]>12||+m[1]<1||+m[1]>31)return '';return `${y}-${pad(+m[2])}-${pad(+m[1])}`}if((m=s.match(/^(\d{4})-(\d{2})-(\d{2})/)))return m[1]+'-'+m[2]+'-'+m[3];return ''}
 function rcClass(t){t=String(t==null?'':t).trim();if(!t)return null;const d=rcData(t);if(d)return {k:'d',v:d};
   const dg=t.replace(/\D/g,'');if(/^[\d.\/\-\s]+$/.test(t)&&(dg.length===14||dg.length===11))return {k:'j',v:dg};
@@ -6414,7 +6417,7 @@ function rcForm(id){
   $('#rc_bj').addEventListener('click',async()=>{const c=val('rc_j').replace(/\D/g,'');if(c.length!==14){msg('<span style="color:var(--red)">Digite os 14 números do CNPJ.</span>');return}msg('Buscando na Receita…');
     try{const a=await cnpjBuscar(c);if(!a||a.nao){msg('<span style="color:var(--red)">CNPJ não encontrado.</span>');return}if(!val('rc_c'))$('#rc_c').value=a.fantasia||a.razao||'';if(!val('rc_w')&&a.tel)$('#rc_w').value=a.tel;msg(`<span style="color:var(--grn)">${esc(a.razao||'')}${a.situacao?' · '+esc(a.situacao):''}</span>`)}catch(e){msg('<span style="color:var(--red)">Não consegui consultar agora. Preencha à mão.</span>')}});
   const bd=$('#rc_del');if(bd)bd.onclick=()=>confirmBox('Excluir esta conta a receber?','Excluir',()=>{del('receber',id);closeModal();toast('Excluído')});
-  $('#rcf').addEventListener('submit',ev=>{ev.preventDefault();const v=rcNum(val('rc_v'));if(!(v>0)){msg('<span style="color:var(--red)">Informe o valor.</span>');return}const venc=val('rc_d');if(!venc){msg('<span style="color:var(--red)">Informe o vencimento.</span>');return}
+  $('#rcf').addEventListener('submit',ev=>{ev.preventDefault();const v=rcVal(val('rc_v'));if(!(v>0)){msg('<span style="color:var(--red)">Informe o valor.</span>');return}const venc=val('rc_d');if(!venc){msg('<span style="color:var(--red)">Informe o vencimento.</span>');return}
     const base=Object.assign({},r,{cliente:val('rc_c'),cnpj:val('rc_j').replace(/\D/g,''),valor:v,venc,forma:val('rc_f'),desc:val('rc_s'),whatsapp:val('rc_w'),atualizadoEm:agora(),por:meuNome()});
     if(novo){const n=+(val('rc_r')||1);const [y,m,d]=venc.split('-').map(Number);for(let k=0;k<n;k++){const ult=new Date(y,m+k,0).getDate();const vk=k?compAdd(venc.slice(0,7),k)+'-'+pad(Math.min(d,ult)):venc;const x=Object.assign({},base,{venc:vk,origem:'manual',criadoEm:agora()});put('receber',rcId(x),x)}toast(n>1?plural(n,'lançamento criado','lançamentos criados'):'Lançado')}
     else{put('receber',id,base);toast('Salvo')}closeModal()});
@@ -7756,7 +7759,7 @@ function pastaNotaEd(id,k){const p=PASTA[id];const n=k&&p&&p.notas[k];const d=n|
    <label class="chk fd full"><input type="checkbox" id="pn_c" ${d.cancelada?'checked':''}> <span>Nota cancelada (não entra no faturamento)</span></label>
   </div></div><div class="mf">${n?'<button type="button" class="btn danger" id="pnDel">Excluir nota</button><span class="sp"></span>':''}<button type="button" class="btn" data-close>Cancelar</button><button class="btn pri" type="submit">Salvar</button></div></form>`);
   if(n)$('#pnDel').onclick=()=>confirmBox('Excluir esta nota do faturamento? O arquivo continua guardado.','Excluir',async()=>{const q=JSON.parse(JSON.stringify(PASTA[id]));delete q.notas[k];if(n.path)q.arquivos=(q.arquivos||[]).concat([{nome:n.arquivo||'nota',path:n.path,em:n.em||agora(),por:n.por||''}]);await pastaSalvar(id,q);closeModal();render();toast('Nota excluída')});
-  $('#pnF').addEventListener('submit',async ev=>{ev.preventDefault();const q=JSON.parse(JSON.stringify(PASTA[id]));q.notas=q.notas||{};const v=+String(val('pn_v')).replace(/\./g,'').replace(',','.');if(!(v>=0)){toast('Valor inválido');return}
+  $('#pnF').addEventListener('submit',async ev=>{ev.preventDefault();const q=JSON.parse(JSON.stringify(PASTA[id]));q.notas=q.notas||{};const v=val('pn_v')?rcVal(val('pn_v')):0;if(!(v>=0)){toast('Valor inválido');return}
     const novo=Object.assign({},d,{tipo:val('pn_t'),dir:val('pn_d'),numero:val('pn_n'),data:val('pn_dt'),valor:v,outro:val('pn_o'),cancelada:$('#pn_c').checked});if(!n){novo.manual=true;novo.em=agora();novo.por=meuNome()}
     q.notas[k||('man-'+Date.now().toString(36))]=novo;try{await pastaSalvar(id,q);closeModal();render();toast('Nota salva')}catch(x){toast(x.message||'Não foi possível salvar')}})}
 async function pastaAbrir(path){const {data,error}=await GT.sb.storage.from('anexos').createSignedUrl(path,600);if(error||!data){toast('Não foi possível abrir o arquivo.');return}window.open(data.signedUrl,'_blank','noopener')}
@@ -7830,9 +7833,9 @@ function nfForm(id,pre){const e=D.empresas.get(id);if(!e)return;const tms=e.nfTo
   $('#nfTudo').onclick=()=>copiarTexto(['PRESTADOR: '+(e.razao||'')+' · CNPJ '+(e.cnpj||''),'TOMADOR: '+g('tnome')+' · '+g('tdoc'),g('temail')?'E-mail: '+g('temail'):'',g('tmun')?'Município: '+g('tmun'):'','SERVIÇO: '+g('desc'),'VALOR: R$ '+g('valor'),'COMPETÊNCIA: '+g('comp')].filter(Boolean).join('\n'),'Dados da nota copiados');
   const recDe=(v)=>({tdoc:g('tdoc'),tnome:g('tnome'),temail:g('temail'),tmun:g('tmun'),desc:g('desc'),valor:isNaN(v)?0:v});
   const recMerge=(lst,r)=>{const o=(lst||[]).filter(x=>!(soNum(x.tdoc)&&soNum(x.tdoc)===soNum(r.tdoc))&&!(!soNum(r.tdoc)&&x.tnome===r.tnome));o.push(r);return o};
-  $('#nfPrev').onclick=()=>{if(!g('tnome')&&!g('tdoc')){toast('Informe o tomador.');return}const v=parseFloat(String(g('valor')).replace(/[^\d,.-]/g,'').replace(/\./g,'').replace(',','.'));
+  $('#nfPrev').onclick=()=>{if(!g('tnome')&&!g('tdoc')){toast('Informe o tomador.');return}const v=rcVal(g('valor'));
     put('empresas',id,Object.assign({},e,{nfRec:recMerge(e.nfRec,recDe(v)),atualizadoEm:agora()}));closeModal();toast('Nota prevista: entra todo mês na lista de Notas fiscais')};
-  $('#nfSalva').onclick=()=>{if(!g('tnome')&&!g('tdoc')){toast('Informe o tomador.');return}const v=parseFloat(String(g('valor')).replace(/[^\d,.-]/g,'').replace(/\./g,'').replace(',','.'));
+  $('#nfSalva').onclick=()=>{if(!g('tnome')&&!g('tdoc')){toast('Informe o tomador.');return}const v=rcVal(g('valor'));
     const nota={data:hoje(),tdoc:g('tdoc'),tnome:g('tnome'),temail:g('temail'),tmun:g('tmun'),desc:g('desc'),valor:isNaN(v)?0:v,comp:g('comp'),num:g('num'),por:meuNome()};
     const lt=(e.nfTomadores||[]).filter(t=>soNum(t.doc)!==soNum(nota.tdoc)||!nota.tdoc);lt.unshift({doc:nota.tdoc,nome:nota.tnome,email:nota.temail,mun:nota.tmun});
     const chk=document.getElementById('nf_rec');let rec=e.nfRec||[];if(chk&&chk.checked)rec=recMerge(rec,recDe(v));else if(chk&&!chk.checked&&nota.tdoc)rec=rec.filter(x=>soNum(x.tdoc)!==soNum(nota.tdoc));
@@ -7930,7 +7933,7 @@ function irpfPagoForm(id){const r=irpfReg(id);if(!r||!db)return;
     <div class="fd"><label for="irp_o">Observação</label><input class="inp" id="irp_o" value="${esc(r.obsPag||'')}"></div></div>
     <div style="font-size:12px;color:var(--dim);margin-top:8px">Entra no Financeiro como receita da Pessoa Jurídica.</div></div>
     <div class="mf"><button type="button" class="btn" data-close>Cancelar</button><button class="btn pri" type="submit">Confirmar pagamento</button></div></form>`);
-  $('#irPF').addEventListener('submit',ev=>{ev.preventDefault();const v=parseFloat(val('irp_v').replace(/[^\d,.-]/g,'').replace(/\./g,'').replace(',','.'));
+  $('#irPF').addEventListener('submit',ev=>{ev.preventDefault();const v=rcVal(val('irp_v'));
     const up={pago:true,pagoEm:val('irp_d')||hoje(),valorPago:isNaN(v)?(+r.valor||0):v,formaPag:val('irp_f'),obsPag:val('irp_o'),atualizadoEm:agora(),por:meuNome()};
     irpfCol(id).doc(id).update(up).then(()=>{closeModal();toast('Pagamento registrado no Financeiro')}).catch(()=>toast('Não foi possível salvar.'))})}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-irreceber]');if(!t)return;irpfPagoForm(t.dataset.irreceber)});
@@ -8009,7 +8012,7 @@ function irpfForm(id){const r=id?(D.irpf.get(id)||{}):{};const ano=r.ano||irpfAn
   {const c=document.getElementById('ir_cpf'),m=document.getElementById('ir_cpfm');const chk=()=>{const d=soNum(c.value);if(d.length===11)c.value=maskCPF(d);const dup=d.length===11&&[...D.irpf.entries()].find(([k,x])=>k!==id&&soNum(x.cpf)===d&&String(x.ano||'')===String(val('ir_ano')||irpfAno()));m.textContent=!d?'':d.length!==11?'CPF incompleto':!cpfOk(d)?'CPF inválido — confira':dup?'Já cadastrado neste ano: '+(dup[1].nome||''):'✓';m.style.color=m.textContent==='✓'?'var(--grn,#3c3)':'var(--amb,#e9a23b)'};c.addEventListener('input',chk);chk()}
   {const ps=document.getElementById('ir_pago');if(ps)ps.onchange=()=>{document.getElementById('ir_pgbox').hidden=ps.value!=='pago'}}
   $('#irF').addEventListener('submit',ev=>{ev.preventDefault();const nome=val('ir_nome');if(!nome){toast('Informe o nome.');return}
-    const n=Object.assign({},r,{nome,cpf:val('ir_cpf'),senhaGov:document.getElementById('ir_sg').value,telefone:val('ir_tel'),indicacao:val('ir_ind'),ano:val('ir_ano')||irpfAno(),status:val('ir_st'),resultado:val('ir_res'),obs:document.getElementById('ir_obs').value,por:meuNome(),atualizadoEm:agora()});const vv=parseFloat(val('ir_valor').replace(/[^\d,.-]/g,'').replace(/\./g,'').replace(',','.'));n.valor=isNaN(vv)?null:vv;n.pago=val('ir_pago')==='pago';if(n.pago){n.pagoEm=val('ir_pgd')||hoje();const pv=parseFloat(val('ir_pgv').replace(/[^\d,.-]/g,'').replace(/\./g,'').replace(',','.'));n.valorPago=isNaN(pv)?n.valor:pv;n.formaPag=val('ir_pgf');n.obsPag=val('ir_pgo')}else{n.pagoEm='';n.valorPago=null;n.formaPag='';n.obsPag=''}if(!r.criadoEm)n.criadoEm=agora();
+    const n=Object.assign({},r,{nome,cpf:val('ir_cpf'),senhaGov:document.getElementById('ir_sg').value,telefone:val('ir_tel'),indicacao:val('ir_ind'),ano:val('ir_ano')||irpfAno(),status:val('ir_st'),resultado:val('ir_res'),obs:document.getElementById('ir_obs').value,por:meuNome(),atualizadoEm:agora()});const vv=rcVal(val('ir_valor'));n.valor=isNaN(vv)?null:vv;n.pago=val('ir_pago')==='pago';if(n.pago){n.pagoEm=val('ir_pgd')||hoje();const pv=rcVal(val('ir_pgv'));n.valorPago=isNaN(pv)?n.valor:pv;n.formaPag=val('ir_pgf');n.obsPag=val('ir_pgo')}else{n.pagoEm='';n.valorPago=null;n.formaPag='';n.obsPag=''}if(!r.criadoEm)n.criadoEm=agora();
     put('irpf',id||uid(),n);if(!id){UI.irUltI=n.indicacao;UI.irUltV=val('ir_valor')}closeModal();toast(id?'Salvo':'Pessoa adicionada');if(!id&&ev.submitter&&ev.submitter.hasAttribute('data-irmais'))setTimeout(()=>irpfForm(null),80)});
   const bd=document.querySelector('[data-irdel]');if(bd)bd.onclick=()=>{confirmBox('Excluir <b>'+esc(r.nome||'')+'</b> do IRPF?','Excluir',()=>{del('irpf',id);closeModal()})}}
 /* ================= Salário-maternidade (MEI) ================= */
@@ -8093,7 +8096,7 @@ function trkForm(col,id){const ST=col==='abertura'?ABERTURA_ST:BAIXA_ST;const r=
    <div class="fd full"><label for="trk_obs">Observações</label><textarea class="inp" id="trk_obs" style="min-height:60px">${esc(r.obs||'')}</textarea></div>
    <div class="mf">${id?`<button type="button" class="btn ghost" data-trkdel="1">Excluir</button>`:''}<span class="sp"></span><button type="button" class="btn" data-close>Cancelar</button><button class="btn pri" type="submit">Salvar</button></div></form>`,true);
   $('#trkF').addEventListener('submit',ev=>{ev.preventDefault();const nome=val('trk_nome');if(!nome){toast('Informe o nome.');return}
-    const n=Object.assign({},r,{nome,cnpj:val('trk_cnpj'),responsavel:val('trk_resp'),telefone:val('trk_tel'),status:val('trk_st'),obs:document.getElementById('trk_obs').value,por:meuNome(),atualizadoEm:agora()});if(!r.criadoEm)n.criadoEm=agora();{const v=parseFloat(val('trk_val').replace(/[^\d,.-]/g,'').replace(/\./g,'').replace(',','.'));n.valor=isNaN(v)?null:v;n.pago=val('trk_pg')==='pago';n.pagoEm=n.pago?(val('trk_pgd')||hoje()):'';if(n.pago&&n.valorPago==null)n.valorPago=n.valor}
+    const n=Object.assign({},r,{nome,cnpj:val('trk_cnpj'),responsavel:val('trk_resp'),telefone:val('trk_tel'),status:val('trk_st'),obs:document.getElementById('trk_obs').value,por:meuNome(),atualizadoEm:agora()});if(!r.criadoEm)n.criadoEm=agora();{const v=rcVal(val('trk_val'));n.valor=isNaN(v)?null:v;n.pago=val('trk_pg')==='pago';n.pagoEm=n.pago?(val('trk_pgd')||hoje()):'';if(n.pago&&n.valorPago==null)n.valorPago=n.valor}
     put(col,id||uid(),n);closeModal();toast(id?'Salvo':'Adicionado')});
   const bd=document.querySelector('[data-trkdel]');if(bd)bd.onclick=()=>{confirmBox('Excluir <b>'+esc(r.nome||'')+'</b>?','Excluir',()=>{del(col,id);closeModal()})}}
 /* ================= Receitas: comparativo por tipo ================= */
@@ -8269,14 +8272,14 @@ function flEditar(id){const ges=GT.gestor();const isNew=!id;const p=Object.assig
     <div class="fd full"><label class="chk"><input type="checkbox" id="fl_at" ${p.ativo!==false?'checked':''}> Ativo (entra nos recibos do mês)</label></div>
     <div class="fd full" id="fl_prev" style="background:var(--panel2);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px"></div>
   </div></fieldset></div><div class="mf">${!isNew&&ges?'<button type="button" class="btn warn" id="fl_del">Excluir</button><span style="flex:1"></span>':''}<button type="button" class="btn" data-close>${ges?'Cancelar':'Fechar'}</button>${ges?'<button class="btn pri" type="submit">Salvar</button>':''}</div></form>`);
-  const prev=()=>{const v=flParse($('#fl_v').value);const el=$('#fl_prev');if(!(v>0)){el.innerHTML='<span style="color:var(--mut)">Informe o valor para ver o cálculo.</span>';return}const c=flCalc({tipo,valor:v,dep:+$('#fl_dep').value||0},FL.ym);
+  const prev=()=>{const v=rcVal($('#fl_v').value);const el=$('#fl_prev');if(!(v>0)){el.innerHTML='<span style="color:var(--mut)">Informe o valor para ver o cálculo.</span>';return}const c=flCalc({tipo,valor:v,dep:+$('#fl_dep').value||0},FL.ym);
     el.innerHTML=`<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px"><div><small style="color:var(--mut)">INSS</small><div><b>${brl(c.inss)}</b></div></div><div><small style="color:var(--mut)">IRRF</small><div><b>${brl(c.irrf)}</b></div></div><div><small style="color:var(--mut)">Líquido</small><div><b style="color:var(--grn)">${brl(c.liq)}</b></div></div><div><small style="color:var(--mut)">FGTS</small><div><b>${c.fgts?brl(c.fgts):'—'}</b></div></div></div>
      <div style="font-size:.75rem;color:var(--mut);margin-top:6px">Base IRRF ${brl(c.base)} (${c.usouSimpl?'desconto simplificado':'INSS + dependentes'}) · alíquota ${flPct(c.irAl)} · IR pela tabela ${brl(c.irTab)}${c.red?' · redutor '+brl(c.red):''}</div>`};
   prev();$('#fl_v').addEventListener('input',prev);$('#fl_dep').addEventListener('input',prev);
   document.querySelectorAll('[data-flt]').forEach(b=>b.addEventListener('click',()=>{tipo=b.dataset.flt;document.querySelectorAll('[data-flt]').forEach(x=>{x.classList.toggle('pri',x===b);x.classList.toggle('ghost',x!==b)});$('#fl_vl').textContent=(tipo==='pl'?'Valor do pró-labore':'Salário base')+' (R$)';prev()}));
   const pk=$('#fl_pick');if(pk)pk.addEventListener('change',e=>{const x=emps.find(z=>flDig(z.c)===e.target.value);if(x){$('#fl_emp').value=x.n||'';$('#fl_cnpj').value=x.c||'';if(x.e)$('#fl_end').value=x.e}});
   if(!ges)return;
-  $('#flForm').addEventListener('submit',ev=>{ev.preventDefault();const v=flParse($('#fl_v').value);if(!(v>0)){toast('Informe o valor');return}
+  $('#flForm').addEventListener('submit',ev=>{ev.preventDefault();const v=rcVal($('#fl_v').value);if(!(v>0)){toast('Informe o valor');return}
     const body=Object.assign({},p,{tipo,empresa:val('fl_emp').toUpperCase(),cnpj:flCNPJ(val('fl_cnpj')),endereco:val('fl_end'),nome:val('fl_nome').toUpperCase(),funcao:val('fl_fun').toUpperCase(),cbo:val('fl_cbo'),valor:v,dep:+val('fl_dep')||0,ativo:$('#fl_at').checked});delete body.id;
     if(!isNew&&+p.valor!==v)body.hist=(p.hist||[]).slice(-30).concat([{em:agora(),de:+p.valor||0,para:v,por:ME}]);
     put('folha',id||uid(),body);closeModal();toast('Salvo')});
@@ -8397,7 +8400,7 @@ function ctReajModal(id){const e=D.empresas.get(id);if(!e)return;const atual=e.h
    <div class="fd"><label for="cr_v">Ou novo valor (R$)</label><input class="inp mono" id="cr_v" inputmode="decimal" placeholder="opcional"></div></div>
    <div id="cr_prev" style="font-size:13px;margin-top:8px"></div></div>
    <div class="mf"><button type="button" class="btn" data-close>Cancelar</button><button class="btn pri" type="submit">Aplicar</button></div></form>`);
-  const calc=()=>{const p=parseFloat(val('cr_p').replace(',','.'));const nv=parseFloat(val('cr_v').replace(/\./g,'').replace(',','.'));let novo=isFinite(nv)&&nv>0?nv:(isFinite(p)?atual*(1+p/100):NaN);if(isFinite(novo)){novo=Math.round(novo*100)/100;document.getElementById('cr_prev').innerHTML=`Novo honorário: <b>${brl(novo)}</b>${atual?' (+'+brl(novo-atual)+')':''}`}else document.getElementById('cr_prev').innerHTML='';return novo};
+  const calc=()=>{const p=parseFloat(val('cr_p').replace(',','.'));const nv=rcVal(val('cr_v'));let novo=isFinite(nv)&&nv>0?nv:(isFinite(p)?atual*(1+p/100):NaN);if(isFinite(novo)){novo=Math.round(novo*100)/100;document.getElementById('cr_prev').innerHTML=`Novo honorário: <b>${brl(novo)}</b>${atual?' (+'+brl(novo-atual)+')':''}`}else document.getElementById('cr_prev').innerHTML='';return novo};
   $('#cr_p').addEventListener('input',calc);$('#cr_v').addEventListener('input',calc);
   $('#crf').addEventListener('submit',ev=>{ev.preventDefault();const novo=calc();if(!isFinite(novo)||novo<=0){toast('Informe o % ou o novo valor.');return}
     const hist=(e.contratoHist||[]).concat([{em:agora(),de:atual,para:novo,por:meuNome()}]);
@@ -8979,7 +8982,7 @@ const mesTxt=c=>MESES[+c.slice(5)-1]+' de '+c.slice(0,4),mesCurto=c=>c?c.slice(5
 const dia=s=>{if(!s)return '';if(/^\d{4}-\d\d-\d\d$/.test(s))return s.split('-').reverse().join('/');const d=new Date(s);return isNaN(d)?'':d.toLocaleDateString('pt-BR')};
 const diaHora=s=>{const d=new Date(s);return d.toLocaleDateString('pt-BR')+' às '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
 const din=v=>(+v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
-const valor=s=>{s=String(s||'').replace(/[^\d,.]/g,'');if(!s)return null;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');const v=parseFloat(s);return isNaN(v)?null:v};
+const valor=s=>{s=String(s||'').replace(/[^\d,.]/g,'');if(!s)return null;if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');const v=parseFloat(s);return isNaN(v)?null:Math.round(v*100)/100};
 const cnpjF=c=>{c=num(c);return c.length===14?c.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/,'$1.$2.$3/$4-$5'):c};
 const venc20=c=>{const [y,m]=c.split('-').map(Number),d=new Date(y,m,20);while(d.getDay()===0||d.getDay()===6)d.setDate(d.getDate()+1);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const TIPOS={'DAS-MEI':['DAS-MEI','https://www8.receita.fazenda.gov.br/SimplesNacional/Aplicacoes/ATSPO/pgmei.app/Identificacao','Abrir o PGMEI'],'DAS':['DAS do Simples Nacional','https://www8.receita.fazenda.gov.br/SimplesNacional/','Abrir o Simples Nacional'],'DARF':['DARF','https://sicalc.receita.fazenda.gov.br/sicalc/principal','Abrir o Sicalc'],'ISS':['ISS','https://anapolis.giss.com.br/','Abrir o ISS de Anápolis'],'ICMS':['ICMS','',''],'OUTRA':['Outra guia','','']};
