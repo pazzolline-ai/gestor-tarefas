@@ -144,6 +144,7 @@ textarea.inp{min-height:80px;resize:vertical;width:100%}
 
 /* tabela */
 .tw{overflow-x:auto}
+@media (min-width:761px){.so-m{display:none}}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--dim);font-weight:600;padding:8px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
 td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
@@ -167,6 +168,13 @@ td .cat{font-size:12px;color:var(--mut)}
 .seg button:focus-visible{outline:2px solid var(--acc)}
 .search{position:relative;flex:1;min-width:180px;max-width:340px}
 .search input{width:100%;padding-left:32px}
+.search.tq{flex:none;max-width:none}
+.search.tq .inp{height:44px;font-size:14px;border-radius:12px;padding-left:38px;padding-right:44px}
+.search.tq>svg{left:13px;width:17px;height:17px}
+.tq-x{all:unset;box-sizing:border-box;position:absolute;right:4px;top:4px;width:36px;height:36px;display:grid;place-items:center;border-radius:9px;color:var(--mut);cursor:pointer}
+.tq-x:hover{color:var(--fg)}.tq-x:focus-visible{outline:2px solid var(--acc)}
+.tq-x svg{position:static;transform:none;color:inherit}
+.tq-n{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:-6px 2px 0;font-size:12.5px;color:var(--mut)}
 .search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--dim)}
 .chk{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);cursor:pointer}
 
@@ -759,7 +767,8 @@ td .tt{font-weight:500;letter-spacing:-.005em}
   .tlist td:nth-child(2){grid-column:1;grid-row:2;font-size:12.5px;color:var(--mut)}
   .tlist td:nth-child(4){grid-column:1;grid-row:3;font-size:12px}
   .tlist td:nth-child(5){grid-column:2;grid-row:2;justify-self:end}
-  .tlist td:nth-child(7){grid-column:2;grid-row:3;justify-self:end;display:flex;gap:4px;align-items:center}
+  .tlist td:nth-child(7){grid-column:1/-1;grid-row:4;font-size:12px}
+  .tlist td:nth-child(8){grid-column:2;grid-row:3;justify-self:end;display:flex;gap:4px;align-items:center}
 }
 /* Assistente + financeiro protegido */
 .as-panel{position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);z-index:60;background:var(--panel);border-left:1px solid var(--line);box-shadow:-12px 0 32px rgba(16,24,40,.10);display:flex;flex-direction:column;animation:asIn .18s ease-out}
@@ -2406,6 +2415,14 @@ function prazoTxt(t,i){
   if(i.ate===0)return `<span class="date" style="color:var(--amb)">vence hoje</span>`;
   return `<span class="date">${fmt(t.prazo)}</span>`;
 }
+/* Baixa: quando a tarefa foi concluída e quem concluiu (do histórico) */
+function baixaPor(t){const x=(t.hist||[]).filter(e=>e.tipo==='status'&&e.txt===statusTxt('concluida')).pop();return x&&x.por||''}
+function baixaTxt(t){
+  if(t.status!=='concluida')return '<span class="hide-m">—</span>';
+  if(!t.concluidoEm)return '<span class="date"><span class="so-m">Baixa: </span>sem data</span>';
+  const hr=t.concluidoEm.slice(11,16),por=baixaPor(t);
+  return `<span class="date"><span class="so-m">Baixa: </span>${fmt(t.concluidoEm)}${hr?' '+hr:''}</span>${por?`<div class="cat">por ${esc(por)}</div>`:''}`;
+}
 function cbItem(t){
   const i=t._i||info(t);
   const motivo=[];
@@ -2650,9 +2667,24 @@ function vDashboard(){
 
 /* Arquivo: concluídas há mais de 30 dias saem das listas (continuam no banco, nos relatórios e na ficha da empresa) */
 const ARQ_DIAS=30;function arquivada(t){return t.status==='concluida'&&!!t.concluidoEm&&dias(t.concluidoEm.slice(0,10),hoje())>ARQ_DIAS}
+/* Pesquisa de tarefas: todas as palavras, sem ligar para acento; aceita CNPJ só com números e data (prazo ou baixa) */
+const qTar=()=>norm(UI.q.trim());
+function tarHit(t,q){
+  const e=empresa(t.empresaId)||{};
+  const txt=norm([t.titulo,t.categoria,e.fantasia,e.razao,e.cnpj,t.descricao,t.obs,t.solicitante,t.departamento,t.responsavel,baixaPor(t),...(t.protocolos||[]).map(p=>p.orgao+' '+(p.numero||''))].join(' '));
+  const num=[e.cnpj,...(t.protocolos||[]).map(p=>p.numero)].map(x=>String(x||'').replace(/\D/g,''));
+  return q.split(/\s+/).every(w=>{
+    const d=w.match(/^(\d{1,2})\/(\d{1,2})(?:\/(\d{4}|\d{2}))?$/);
+    if(d){const md=d[2].padStart(2,'0')+'-'+d[1].padStart(2,'0'),a=d[3]?(d[3].length===2?'20':'')+d[3]:'';
+      return [t.prazo,t.status==='concluida'?t.concluidoEm:''].some(x=>x&&x.slice(5,10)===md&&(!a||x.slice(0,4)===a))}
+    if(txt.includes(w))return true;
+    const n=/^[\d.\/-]+$/.test(w)?w.replace(/\D/g,''):'';
+    return n.length>=4&&num.some(x=>x.includes(n));
+  });
+}
 function filtrar(list){
   const h=hoje();let a=list;
-  if(UI.q){const q=UI.q.toLowerCase();a=a.filter(t=>[t.titulo,t.categoria,empNome(t.empresaId),(empresa(t.empresaId)||{}).razao,(empresa(t.empresaId)||{}).cnpj,t.descricao,t.solicitante,t.departamento,t.responsavel].join(' ').toLowerCase().includes(q))}
+  const q=qTar();if(q)a=a.filter(t=>tarHit(t,q));
   if(UI.fStatus)a=a.filter(t=>t.status===UI.fStatus);
   if(UI.fCat)a=a.filter(t=>t.categoria===UI.fCat);
   if(UI.fPri)a=a.filter(t=>t.prioridade===UI.fPri);
@@ -2661,36 +2693,40 @@ function filtrar(list){
   if(UI.fPrazo==='atrasadas')a=a.filter(t=>t.status!=='concluida'&&atrT(t,h));
   if(UI.fPrazo==='proximas')a=a.filter(t=>t.status!=='concluida'&&t.prazo&&t.prazo>h&&dias(h,t.prazo)<=PROX);
   if(UI.fPrazo==='mes')a=a.filter(t=>t.status==='concluida'&&(t.concluidoEm||'').slice(0,7)===h.slice(0,7));
+  if(q)return a; /* pesquisando: concluídas e arquivadas também aparecem */
   if(!UI.concl&&!UI.fStatus&&UI.fPrazo!=='mes'&&UI.modo!=='kanban')a=a.filter(t=>t.status!=='concluida');
   a=UI.arq?a.filter(arquivada):a.filter(t=>!arquivada(t));
   return a;
 }
 function vTarefas(){
-  const list=filtrar(tarefas());
+  const list=filtrar(tarefas()),q=qTar();
+  const comFiltro=!!(UI.resp||UI.mod||UI.fCat||UI.fPri||UI.fDep||UI.fPrazo||(UI.fStatus&&UI.modo!=='kanban'));
+  const semRes=q?empty(`Nenhuma tarefa encontrada para “${esc(UI.q.trim())}”.`):'';
   const opt=(o,v,ph)=>`<option value="">${ph}</option>`+o.map(([k,l])=>`<option value="${esc(k)}" ${v===k?'selected':''}>${esc(l)}</option>`).join('');
   const prazoLbl={hoje:'Vencem hoje',atrasadas:'Atrasadas',proximas:'Próximas do prazo',mes:'Concluídas no mês'};
   let body='';
   if(UI.modo==='lista'){
-    const rows=list.sort((a,b)=>{const ia=info(a),ib=info(b);return (ib.atraso-ia.atraso)||byPrazo(a,b)});
-    body=`<section class="panel"><div class="tw"><table class="tlist"><thead><tr><th>Tarefa</th><th>Empresa</th><th class="hide-m">Responsável / Solicitante</th><th>Prazo</th><th>Status</th><th class="hide-m">Atualizada</th><th></th></tr></thead><tbody>
-      ${rows.map(t=>{const i=info(t);return `<tr class="click" data-open="${t.id}"><td><div class="tt">${arquivada(t)?'<span class="flag" title="Concluída há mais de 30 dias">Arquivada</span> ':''}${t.status!=='concluida'?`<button class="qd" data-qdone="${t.id}" title="Concluir" aria-label="Concluir tarefa">${svg('ok',2.6)}</button> `:''}${esc(t.titulo)} ${prio(t.prioridade)}${UI.mod?'':' '+modTag(t)}</div>${t.categoria&&norm(t.categoria)!==norm(t.titulo)?`<div class="cat">${esc(t.categoria)}</div>`:''}${protAbertos(t).map(p=>`<div class="pmini" style="color:${protCor(p)}">${esc(orgCurto(p.orgao))}${p.numero?' '+esc(p.numero):''} · ${protDias(p)}d</div>`).join('')}</td><td>${esc(empNome(t.empresaId))}${donoTagId(t.empresaId)?'<div>'+donoTagId(t.empresaId)+'</div>':''}</td><td class="hide-m">${esc(t.responsavel||'—')}${solTxt(t)?`<div class="cat">Solic.: ${esc(solTxt(t))}</div>`:''}</td><td>${prazoTxt(t,i)}</td><td>${pill(t.status)}</td><td class="num hide-m" style="${i.parado?'color:var(--amb)':''}">${i.aberta?(i.semUpd===0?'hoje':plural(i.semUpd,'dia','dias')):'—'}</td><td style="width:70px;white-space:nowrap">${waBtn(t)} <button class="xbtn" data-del-task="${t.id}" aria-label="Excluir tarefa" title="Excluir tarefa">${svg('x',2.2)}</button></td></tr>`}).join('')}
-      </tbody></table></div>${rows.length?'':empty('Nenhuma tarefa com esses filtros.','<button class="btn pri sm" data-nova>Nova tarefa</button>')}</section>`;
+    const rows=list.sort((a,b)=>{const ia=info(a),ib=info(b);if(q){const ca=a.status==='concluida',cb=b.status==='concluida';if(ca!==cb)return ca-cb;if(ca)return (b.concluidoEm||'').localeCompare(a.concluidoEm||'')}return (ib.atraso-ia.atraso)||byPrazo(a,b)});
+    body=`<section class="panel"><div class="tw"><table class="tlist"><thead><tr><th>Tarefa</th><th>Empresa</th><th class="hide-m">Responsável / Solicitante</th><th>Prazo</th><th>Status</th><th class="hide-m">Atualizada</th><th>Baixa</th><th></th></tr></thead><tbody>
+      ${rows.map(t=>{const i=info(t);return `<tr class="click" data-open="${t.id}"><td><div class="tt">${arquivada(t)?'<span class="flag" title="Concluída há mais de 30 dias">Arquivada</span> ':''}${t.status!=='concluida'?`<button class="qd" data-qdone="${t.id}" title="Concluir" aria-label="Concluir tarefa">${svg('ok',2.6)}</button> `:''}${esc(t.titulo)} ${prio(t.prioridade)}${UI.mod?'':' '+modTag(t)}</div>${t.categoria&&norm(t.categoria)!==norm(t.titulo)?`<div class="cat">${esc(t.categoria)}</div>`:''}${protAbertos(t).map(p=>`<div class="pmini" style="color:${protCor(p)}">${esc(orgCurto(p.orgao))}${p.numero?' '+esc(p.numero):''} · ${protDias(p)}d</div>`).join('')}</td><td>${esc(empNome(t.empresaId))}${donoTagId(t.empresaId)?'<div>'+donoTagId(t.empresaId)+'</div>':''}</td><td class="hide-m">${esc(t.responsavel||'—')}${solTxt(t)?`<div class="cat">Solic.: ${esc(solTxt(t))}</div>`:''}</td><td>${i.aberta?prazoTxt(t,i):`<span class="date">${t.prazo?'<span class="so-m">Prazo: </span>'+fmt(t.prazo):'sem prazo'}</span>`}</td><td>${pill(t.status)}</td><td class="num hide-m" style="${i.parado?'color:var(--amb)':''}">${i.aberta?(i.semUpd===0?'hoje':plural(i.semUpd,'dia','dias')):'—'}</td><td>${baixaTxt(t)}</td><td style="width:70px;white-space:nowrap">${waBtn(t)} <button class="xbtn" data-del-task="${t.id}" aria-label="Excluir tarefa" title="Excluir tarefa">${svg('x',2.2)}</button></td></tr>`}).join('')}
+      </tbody></table></div>${rows.length?'':semRes||empty('Nenhuma tarefa com esses filtros.','<button class="btn pri sm" data-nova>Nova tarefa</button>')}</section>`;
   }else if(UI.modo==='kanban'){
     const h=hoje(),mes=h.slice(0,7);
-    body=`<div class="kb">${STK.map(s=>{let col=list.filter(t=>t.status===s);if(s==='concluida'&&!UI.concl)col=col.filter(t=>(t.concluidoEm||'').slice(0,7)===mes);col.sort(byPrazo);
+    body=`<div class="kb">${STK.map(s=>{let col=list.filter(t=>t.status===s);if(s==='concluida'&&!UI.concl&&!q)col=col.filter(t=>(t.concluidoEm||'').slice(0,7)===mes);col.sort(byPrazo);
       return `<div class="kcol" data-drop="${s}"><div class="khead" style="--c:${ST[s].c}"><span class="d"></span>${ST[s].l}<span class="c">${col.length}</span></div><div class="kbody">${col.map(t=>{const i=info(t);return `<div class="kc ${i.atraso?'late':''}" draggable="true" data-drag="${t.id}" data-open="${t.id}"><div class="t">${esc(t.titulo)}${UI.mod?'':' '+modTag(t)}</div><div class="e">${esc(empNome(t.empresaId))} ${donoTagId(t.empresaId)}${t.departamento?` · ${esc(t.departamento)}`:''}</div><div class="f">${prio(t.prioridade)}<span>${esc(t.responsavel||'')}</span><span class="date ${i.atraso?'late':''}">${t.prazo?fmtC(t.prazo):''}</span>${waBtn(t)}</div></div>`}).join('')||'<div class="empty" style="padding:14px 4px">—</div>'}</div></div>`}).join('')}</div>
-    ${!UI.concl?'<div style="font-size:12px;color:var(--dim)">A coluna Concluída mostra só o mês atual. Marque “Mostrar concluídas” para ver todas.</div>':''}`;
+    ${!UI.concl&&!q?'<div style="font-size:12px;color:var(--dim)">A coluna Concluída mostra só o mês atual. Marque “Mostrar concluídas” para ver todas.</div>':''}`;
   }else{
     body=calendar(list.filter(t=>t.prazo),false);
   }
-  return `${qaBar()}<div class="bar">
+  return `<div class="search tq">${svg('search')}<input class="inp" id="fq" autocomplete="off" enterkeyhint="search" aria-label="Pesquisar tarefas" placeholder="Pesquisar tarefa, empresa, CNPJ, pessoa ou data" value="${esc(UI.q)}">${UI.q?`<button class="tq-x" data-tq-limpa title="Limpar pesquisa" aria-label="Limpar pesquisa">${svg('x',2.2)}</button>`:''}</div>
+  ${q?`<div class="tq-n" role="status"><span><b>${plural(list.length,'tarefa encontrada','tarefas encontradas')}</b>${UI.fStatus||UI.fPrazo?'':', incluindo concluídas e arquivadas'}</span>${comFiltro?'<button class="btn ghost sm" data-tq-semfiltro>Pesquisar sem os filtros</button>':''}</div>`:''}
+  ${qaBar()}<div class="bar">
     <div class="seg">${['lista','kanban','calendario'].map(m=>`<button class="${UI.modo===m?'on':''}" data-modo="${m}">${{lista:'Lista',kanban:'Kanban',calendario:'Calendário'}[m]}</button>`).join('')}</div>
-    <div class="search">${svg('search')}<input class="inp" id="fq" placeholder="Buscar tarefa, empresa ou CNPJ" value="${esc(UI.q)}"></div>
     ${UI.modo!=='kanban'?`<select class="sel" id="fStatus">${opt(STK.map(k=>[k,ST[k].l]),UI.fStatus,'Todos os status')}</select>`:''}
     <select class="sel" id="fCat">${opt(categorias().map(c=>[c,c]),UI.fCat,'Todas as categorias')}</select>
     <select class="sel" id="fPri">${opt(Object.entries(PRI),UI.fPri,'Prioridade')}</select>
     <select class="sel" id="fDep">${opt(departamentos().map(d=>[d,d]),UI.fDep,'Todos os departamentos')}</select>
-    <label class="chk"><input type="checkbox" id="fConcl" ${UI.concl?'checked':''}> Mostrar concluídas</label>${(()=>{const n=tarefas().filter(arquivada).length;return n||UI.arq?`<label class="chk" title="Concluídas há mais de ${ARQ_DIAS} dias"><input type="checkbox" id="fArq" ${UI.arq?'checked':''}> Arquivadas (${n})</label>`:''})()}
+    ${q?'':`<label class="chk"><input type="checkbox" id="fConcl" ${UI.concl?'checked':''}> Mostrar concluídas</label>`}${q?'':(()=>{const n=tarefas().filter(arquivada).length;return n||UI.arq?`<label class="chk" title="Concluídas há mais de ${ARQ_DIAS} dias"><input type="checkbox" id="fArq" ${UI.arq?'checked':''}> Arquivadas (${n})</label>`:''})()}
     ${UI.fPrazo?`<button class="btn sm" data-clear-prazo>${prazoLbl[UI.fPrazo]} ${svg('x',2.4)}</button>`:''}
     <span style="flex:1"></span><button class="btn sm" data-txt-lista>${svg('wa',2)}Texto / WhatsApp</button><button class="btn sm" data-pdf="lista">${svg('pdf')}PDF da lista</button>
   </div>${body}`;
@@ -5259,6 +5295,8 @@ document.addEventListener('click',e=>{const pop=document.getElementById('agPop')
 
 /* ---------- Novidades (o que mudou em cada atualização) ---------- */
 const NOVIDADES=[
+ {id:'2026-12-22pq',data:'22/12/2026',itens:['🔎 Pesquisa de tarefas no topo da tela Tarefas: procure por tarefa, empresa, CNPJ, pessoa, protocolo ou data (ex.: 21/12). Encontra também as concluídas e arquivadas, com ou sem acento.']},
+ {id:'2026-12-22bx',data:'22/12/2026',itens:['✅ A lista de Tarefas agora tem a coluna Baixa: dia, hora e quem concluiu cada tarefa. O prazo original continua aparecendo ao lado. Para ver, marque Mostrar concluídas (as com mais de 30 dias ficam em Arquivadas).']},
  {id:'2026-12-19s',data:'19/12/2026',itens:['🧮 Novo Simulador da reforma tributária: compara CNPJ técnico (pessoa física, a partir de 2027) com empresa no Simples, por profissão e faturamento, com líquido no bolso, gráfico do ponto de virada e resumo para o WhatsApp do cliente. Abra em Calculadora do Simples, botão Abrir o simulador.']},
  {id:'2026-12-18fx',data:'18/12/2026',itens:['🧭 Etapas automáticas de entrada: ao cadastrar uma empresa nova, escolha "Abertura de empresa" ou "Vinda de outra contabilidade". A primeira etapa vira tarefa na hora e cada etapa concluída libera a próxima sozinha (uso de solo → CNAEs → Junta → CNPJ → inscrições → taxas → alvarás). O andamento aparece na página da empresa, e dá para iniciar as etapas em empresas já cadastradas.']},
  {id:'2026-12-15r',data:'15/12/2026',itens:['📡 Novo Radar de Clientes (só Lucas), feito para o celular: mostra as empresas em volta de você, de 300 m a 5 km, com ramo, distância e telefone. Toque em Coletar e chamar: o contato entra no funil e o WhatsApp abre com a mensagem pronta. Abra em Gerador de leads, botão Abrir o Radar.']},
@@ -5923,7 +5961,7 @@ async function gerarPDF(kind){
     nome=`acompanhamento-${hoje()}.pdf`;
   }else if(kind==='lista'){
     const list=filtrar(tarefas()).sort(byPrazo);
-    const f=[UI.resp&&'Responsável: '+UI.resp,UI.fStatus&&'Status: '+ST[UI.fStatus].l,UI.fCat&&'Categoria: '+UI.fCat,UI.fPri&&'Prioridade: '+PRI[UI.fPri],UI.fDep&&'Departamento: '+UI.fDep,UI.q&&'Busca: "'+UI.q+'"',UI.arq?'Somente arquivadas':UI.concl?'Inclui concluídas':'Somente abertas'].filter(Boolean).join('  |  ');
+    const f=[UI.resp&&'Responsável: '+UI.resp,UI.fStatus&&'Status: '+ST[UI.fStatus].l,UI.fCat&&'Categoria: '+UI.fCat,UI.fPri&&'Prioridade: '+PRI[UI.fPri],UI.fDep&&'Departamento: '+UI.fDep,UI.q&&'Busca: "'+UI.q+'"',qTar()?(UI.fStatus||UI.fPrazo?'':'Inclui concluídas e arquivadas'):UI.arq?'Somente arquivadas':UI.concl?'Inclui concluídas':'Somente abertas'].filter(Boolean).join('  |  ');
     c=pdfNovo('Lista de tarefas',`${plural(list.length,'tarefa','tarefas')}  |  ${f}`);
     pdfTab(c,['Tarefa','Categoria','Empresa','Solicitante','Responsável','Prazo','Status','Protocolo'],list.map(t=>[t.titulo+(t.prioridade&&t.prioridade!=='normal'?` [${PRI[t.prioridade]}]`:''),t.categoria||'-',empNome(t.empresaId),solTxt(t)||'-',t.responsavel||'-',t.status==='concluida'?'Concl. '+fmt(t.concluidoEm):prazoPdf(t),stTxt(t),protTxt(t)||'-']));
     nome=`tarefas-${hoje()}.pdf`;
@@ -7156,7 +7194,7 @@ function msgResumo(nome){const h=hoje();const ts=tarefas().filter(t=>norm(t.resp
 /* ---------- Eventos ---------- */
 document.addEventListener('click',ev=>{
   if(ev.target.closest('[data-stop]'))return;
-  const a=ev.target.closest('[data-chat-del],[data-chat-sel],[data-go],[data-go-list],[data-open],[data-cobrar],[data-emp],[data-modo],[data-cal],[data-day],[data-close],[data-ov],[data-nova],[data-nova-emp],[data-edit-emp],[data-edit-task],[data-contato],[data-prox],[data-feito],[data-nova-emp-task],[data-concluir],[data-del-task],[data-del-emp],[data-clear-prazo],[data-limpar-ex],[data-importar],[data-del-ct],[data-pdf],[data-ws],[data-gov],[data-das],[data-copy],[data-fin],[data-fin-pago],[data-fin-desf],[data-pix],[data-bloquear],[data-eq-nova],[data-eq-edit],[data-eq-del],[data-selmode],[data-selall],[data-pick],[data-del-sel],[data-mod],[data-rd],[data-eq-desl],[data-eq-pass],[data-eq-reat],[data-eq-vdl],[data-inativar],[data-emp-inat],[data-av-novo],[data-av-edit],[data-av-del],[data-av-fix],[data-av-todos],[data-festa]');
+  const a=ev.target.closest('[data-tq-limpa],[data-tq-semfiltro],[data-chat-del],[data-chat-sel],[data-go],[data-go-list],[data-open],[data-cobrar],[data-emp],[data-modo],[data-cal],[data-day],[data-close],[data-ov],[data-nova],[data-nova-emp],[data-edit-emp],[data-edit-task],[data-contato],[data-prox],[data-feito],[data-nova-emp-task],[data-concluir],[data-del-task],[data-del-emp],[data-clear-prazo],[data-limpar-ex],[data-importar],[data-del-ct],[data-pdf],[data-ws],[data-gov],[data-das],[data-copy],[data-fin],[data-fin-pago],[data-fin-desf],[data-pix],[data-bloquear],[data-eq-nova],[data-eq-edit],[data-eq-del],[data-selmode],[data-selall],[data-pick],[data-del-sel],[data-mod],[data-rd],[data-eq-desl],[data-eq-pass],[data-eq-reat],[data-eq-vdl],[data-inativar],[data-emp-inat],[data-av-novo],[data-av-edit],[data-av-del],[data-av-fix],[data-av-todos],[data-festa]');
   if(!a)return;const ds=a.dataset;
   if('ov' in ds){if(ev.target===a)closeModal();return}
   if((ds.eqDesl||ds.eqPass||ds.eqEdit||ds.eqDel||ds.eqReat||'eqNova' in ds)&&!podeCadastro()){toast('Só a diretoria pode alterar a equipe.');return}
@@ -7181,6 +7219,8 @@ document.addEventListener('click',ev=>{
   if('contato' in ds){ev.stopPropagation();contatoForm(ds.contato);return}
   if(ds.feito){ev.stopPropagation();const e=empresa(ds.feito);if(e){put('empresas',ds.feito,Object.assign({},e,{proxContato:pc2(e,null)}));closeModal();toast('Lembrete concluído')}return}
   if(ds.go){closeModal();go(ds.go);return}
+  if('tqLimpa' in ds){UI.q='';render();const el=$('#fq');if(el)el.focus();return}
+  if('tqSemfiltro' in ds){UI.resp='';lsSet('cs.resp','');UI.mod='';lsSet('cs.mod','');UI.fStatus='';UI.fCat='';UI.fPri='';UI.fDep='';UI.fPrazo='';render();return}
   if(ds.goList){const f=ds.goList;UI.fStatus='';UI.fPrazo='';UI.modo='lista';UI.q='';UI.fCat='';UI.fPri='';UI.fDep='';
     if(['hoje','atrasadas','proximas'].includes(f))UI.fPrazo=f;else if(f==='concluidas')UI.fPrazo='mes';else UI.fStatus=f;go('tarefas');return}
   if(ds.emp){ev.preventDefault();closeModal();UI.empresaId=ds.emp;go('empresa');return}
