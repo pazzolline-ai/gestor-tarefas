@@ -22,7 +22,6 @@ jobs:
         working-directory: central_das_mei
         env:
           DASMEI_TEST_CANAL: ${{ matrix.navegador }}
-          PYTHONUTF8: '1'
         run: |
           pip install -q -r requirements.txt pytest
           python -m pytest -q -rs
