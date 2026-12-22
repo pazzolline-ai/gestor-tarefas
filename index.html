@@ -144,6 +144,7 @@ textarea.inp{min-height:80px;resize:vertical;width:100%}
 
 /* tabela */
 .tw{overflow-x:auto}
+@media (min-width:761px){.so-m{display:none}}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--dim);font-weight:600;padding:8px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
 td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
@@ -759,7 +760,8 @@ td .tt{font-weight:500;letter-spacing:-.005em}
   .tlist td:nth-child(2){grid-column:1;grid-row:2;font-size:12.5px;color:var(--mut)}
   .tlist td:nth-child(4){grid-column:1;grid-row:3;font-size:12px}
   .tlist td:nth-child(5){grid-column:2;grid-row:2;justify-self:end}
-  .tlist td:nth-child(7){grid-column:2;grid-row:3;justify-self:end;display:flex;gap:4px;align-items:center}
+  .tlist td:nth-child(7){grid-column:1/-1;grid-row:4;font-size:12px}
+  .tlist td:nth-child(8){grid-column:2;grid-row:3;justify-self:end;display:flex;gap:4px;align-items:center}
 }
 /* Assistente + financeiro protegido */
 .as-panel{position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);z-index:60;background:var(--panel);border-left:1px solid var(--line);box-shadow:-12px 0 32px rgba(16,24,40,.10);display:flex;flex-direction:column;animation:asIn .18s ease-out}
@@ -2406,6 +2408,14 @@ function prazoTxt(t,i){
   if(i.ate===0)return `<span class="date" style="color:var(--amb)">vence hoje</span>`;
   return `<span class="date">${fmt(t.prazo)}</span>`;
 }
+/* Baixa: quando a tarefa foi concluída e quem concluiu (do histórico) */
+function baixaPor(t){const x=(t.hist||[]).filter(e=>e.tipo==='status'&&e.txt===statusTxt('concluida')).pop();return x&&x.por||''}
+function baixaTxt(t){
+  if(t.status!=='concluida')return '<span class="hide-m">—</span>';
+  if(!t.concluidoEm)return '<span class="date"><span class="so-m">Baixa: </span>sem data</span>';
+  const hr=t.concluidoEm.slice(11,16),por=baixaPor(t);
+  return `<span class="date"><span class="so-m">Baixa: </span>${fmt(t.concluidoEm)}${hr?' '+hr:''}</span>${por?`<div class="cat">por ${esc(por)}</div>`:''}`;
+}
 function cbItem(t){
   const i=t._i||info(t);
   const motivo=[];
@@ -2672,8 +2682,8 @@ function vTarefas(){
   let body='';
   if(UI.modo==='lista'){
     const rows=list.sort((a,b)=>{const ia=info(a),ib=info(b);return (ib.atraso-ia.atraso)||byPrazo(a,b)});
-    body=`<section class="panel"><div class="tw"><table class="tlist"><thead><tr><th>Tarefa</th><th>Empresa</th><th class="hide-m">Responsável / Solicitante</th><th>Prazo</th><th>Status</th><th class="hide-m">Atualizada</th><th></th></tr></thead><tbody>
-      ${rows.map(t=>{const i=info(t);return `<tr class="click" data-open="${t.id}"><td><div class="tt">${arquivada(t)?'<span class="flag" title="Concluída há mais de 30 dias">Arquivada</span> ':''}${t.status!=='concluida'?`<button class="qd" data-qdone="${t.id}" title="Concluir" aria-label="Concluir tarefa">${svg('ok',2.6)}</button> `:''}${esc(t.titulo)} ${prio(t.prioridade)}${UI.mod?'':' '+modTag(t)}</div>${t.categoria&&norm(t.categoria)!==norm(t.titulo)?`<div class="cat">${esc(t.categoria)}</div>`:''}${protAbertos(t).map(p=>`<div class="pmini" style="color:${protCor(p)}">${esc(orgCurto(p.orgao))}${p.numero?' '+esc(p.numero):''} · ${protDias(p)}d</div>`).join('')}</td><td>${esc(empNome(t.empresaId))}${donoTagId(t.empresaId)?'<div>'+donoTagId(t.empresaId)+'</div>':''}</td><td class="hide-m">${esc(t.responsavel||'—')}${solTxt(t)?`<div class="cat">Solic.: ${esc(solTxt(t))}</div>`:''}</td><td>${prazoTxt(t,i)}</td><td>${pill(t.status)}</td><td class="num hide-m" style="${i.parado?'color:var(--amb)':''}">${i.aberta?(i.semUpd===0?'hoje':plural(i.semUpd,'dia','dias')):'—'}</td><td style="width:70px;white-space:nowrap">${waBtn(t)} <button class="xbtn" data-del-task="${t.id}" aria-label="Excluir tarefa" title="Excluir tarefa">${svg('x',2.2)}</button></td></tr>`}).join('')}
+    body=`<section class="panel"><div class="tw"><table class="tlist"><thead><tr><th>Tarefa</th><th>Empresa</th><th class="hide-m">Responsável / Solicitante</th><th>Prazo</th><th>Status</th><th class="hide-m">Atualizada</th><th>Baixa</th><th></th></tr></thead><tbody>
+      ${rows.map(t=>{const i=info(t);return `<tr class="click" data-open="${t.id}"><td><div class="tt">${arquivada(t)?'<span class="flag" title="Concluída há mais de 30 dias">Arquivada</span> ':''}${t.status!=='concluida'?`<button class="qd" data-qdone="${t.id}" title="Concluir" aria-label="Concluir tarefa">${svg('ok',2.6)}</button> `:''}${esc(t.titulo)} ${prio(t.prioridade)}${UI.mod?'':' '+modTag(t)}</div>${t.categoria&&norm(t.categoria)!==norm(t.titulo)?`<div class="cat">${esc(t.categoria)}</div>`:''}${protAbertos(t).map(p=>`<div class="pmini" style="color:${protCor(p)}">${esc(orgCurto(p.orgao))}${p.numero?' '+esc(p.numero):''} · ${protDias(p)}d</div>`).join('')}</td><td>${esc(empNome(t.empresaId))}${donoTagId(t.empresaId)?'<div>'+donoTagId(t.empresaId)+'</div>':''}</td><td class="hide-m">${esc(t.responsavel||'—')}${solTxt(t)?`<div class="cat">Solic.: ${esc(solTxt(t))}</div>`:''}</td><td>${i.aberta?prazoTxt(t,i):`<span class="date">${t.prazo?'<span class="so-m">Prazo: </span>'+fmt(t.prazo):'sem prazo'}</span>`}</td><td>${pill(t.status)}</td><td class="num hide-m" style="${i.parado?'color:var(--amb)':''}">${i.aberta?(i.semUpd===0?'hoje':plural(i.semUpd,'dia','dias')):'—'}</td><td>${baixaTxt(t)}</td><td style="width:70px;white-space:nowrap">${waBtn(t)} <button class="xbtn" data-del-task="${t.id}" aria-label="Excluir tarefa" title="Excluir tarefa">${svg('x',2.2)}</button></td></tr>`}).join('')}
       </tbody></table></div>${rows.length?'':empty('Nenhuma tarefa com esses filtros.','<button class="btn pri sm" data-nova>Nova tarefa</button>')}</section>`;
   }else if(UI.modo==='kanban'){
     const h=hoje(),mes=h.slice(0,7);
@@ -5259,6 +5269,7 @@ document.addEventListener('click',e=>{const pop=document.getElementById('agPop')
 
 /* ---------- Novidades (o que mudou em cada atualização) ---------- */
 const NOVIDADES=[
+ {id:'2026-12-22bx',data:'22/12/2026',itens:['✅ A lista de Tarefas agora tem a coluna Baixa: dia, hora e quem concluiu cada tarefa. O prazo original continua aparecendo ao lado. Para ver, marque Mostrar concluídas (as com mais de 30 dias ficam em Arquivadas).']},
  {id:'2026-12-19s',data:'19/12/2026',itens:['🧮 Novo Simulador da reforma tributária: compara CNPJ técnico (pessoa física, a partir de 2027) com empresa no Simples, por profissão e faturamento, com líquido no bolso, gráfico do ponto de virada e resumo para o WhatsApp do cliente. Abra em Calculadora do Simples, botão Abrir o simulador.']},
  {id:'2026-12-18fx',data:'18/12/2026',itens:['🧭 Etapas automáticas de entrada: ao cadastrar uma empresa nova, escolha "Abertura de empresa" ou "Vinda de outra contabilidade". A primeira etapa vira tarefa na hora e cada etapa concluída libera a próxima sozinha (uso de solo → CNAEs → Junta → CNPJ → inscrições → taxas → alvarás). O andamento aparece na página da empresa, e dá para iniciar as etapas em empresas já cadastradas.']},
  {id:'2026-12-15r',data:'15/12/2026',itens:['📡 Novo Radar de Clientes (só Lucas), feito para o celular: mostra as empresas em volta de você, de 300 m a 5 km, com ramo, distância e telefone. Toque em Coletar e chamar: o contato entra no funil e o WhatsApp abre com a mensagem pronta. Abra em Gerador de leads, botão Abrir o Radar.']},
