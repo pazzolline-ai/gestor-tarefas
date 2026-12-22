@@ -123,6 +123,30 @@ textarea.inp{min-height:80px;resize:vertical;width:100%}
 .meta b{color:var(--fg);font-weight:500}
 .cb .acts{display:flex;gap:6px;align-items:center}
 .late{color:var(--red);font-weight:600}
+.tagcli{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.05em;line-height:1.5;padding:0 6px;border-radius:4px;margin-left:6px;vertical-align:1px}
+.tagcli.fixo{background:rgba(59,130,246,.16);color:#3B82F6}
+.tagcli.avulso{background:rgba(139,92,246,.16);color:#8B5CF6}
+.tagcli.sem{background:var(--panel2);color:var(--dim)}
+.nr .nr-st{display:flex;align-items:center;gap:8px;margin:16px 0 8px;font-size:14px}.nr .nr-st:first-child{margin-top:0}
+.nr .nr-n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--acc);color:var(--bg,#000);font-size:12px;font-weight:700}
+.nr .nr-chips,.nr .nr-opts{display:flex;flex-wrap:wrap;gap:6px}
+.nr .nr-chip,.nr .nr-opt{font:inherit;font-size:13px;padding:7px 12px;border-radius:99px;border:1px solid var(--line);background:var(--panel2);color:var(--fg);cursor:pointer}
+.nr .nr-opt{border-radius:10px;padding:9px 14px;font-weight:600}
+.nr .nr-chip.on,.nr .nr-opt.on{background:var(--acc);border-color:var(--acc);color:var(--bg,#000)}
+.nr .nr-opt.nr-sem:not(.on){background:transparent;color:var(--mut)}
+.nr .nr-tot{margin-top:6px;font-size:13px;color:var(--mut);min-height:18px}
+.nr .nr-box{margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
+.nr #nr_bq{margin-top:10px;width:100%}
+.nr .nr-res{display:grid;gap:4px;margin-top:6px;max-height:210px;overflow:auto}
+.nr .nr-it{display:flex;align-items:center;gap:4px;text-align:left;font:inherit;font-size:13px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer}
+.nr .nr-it span:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nr .nr-it:hover{border-color:var(--acc)}
+.nr .nr-sel{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border:1px solid var(--acc);border-radius:12px}
+.nr .nr-sel .sub{font-size:12px;color:var(--dim)}
+.md:has(#nrf){max-height:calc(100dvh - 40px)}
+#nrf{display:flex;flex-direction:column;min-height:0;flex:1 1 auto}
+#nrf>.mb{overflow-y:auto;min-height:0;flex:1 1 auto}
+@media (max-width:760px){.nr .nr-opt{flex:1 1 calc(50% - 6px)}.md:has(#nrf){height:100dvh;max-height:100dvh}}
 .flag{font-size:11px;font-weight:600;padding:2px 7px;border-radius:99px;background:var(--panel2);color:var(--mut);border:1px solid var(--line)}
 .flag.red{background:var(--red-soft);color:var(--red);border-color:transparent}
 .flag.amb{background:var(--amb-soft);color:var(--amb);border-color:transparent}
@@ -1578,7 +1602,7 @@ html[data-cad='0'] [data-eq-edit],html[data-cad='0'] [data-eq-desl],html[data-ca
       <select class="sel mod-sel" id="modFilter" aria-label="Módulo"></select>
       <select class="sel" id="respFilter" aria-label="Filtrar por responsável"></select>
       <span class="me-chip" id="meChip"></span><button class="btn icon tema-tg" id="btnTemaTop" aria-label="Alternar tema claro/escuro" title="Tema claro / escuro"><svg class="ic-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="ic-lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4 6.5 6.5 0 0 0 20 14.5z"/></svg></button>
-      <button class="btn" id="btnNav" hidden aria-label="Navegador" title="Navegador"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></button>
+      <button class="btn" id="btnNav" hidden aria-label="Acessar a web" title="Acessar a web"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></button>
       <button class="btn" id="btnMuse" hidden aria-label="Abrir a Muse da Meta" title="Muse da Meta (Ctrl+M)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><span class="hide-m">Muse</span></button>
       <button class="btn" id="btnAs" hidden aria-label="Abrir assistente" title="Assistente (Ctrl+J)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/></svg><span class="hide-m">Assistente</span></button>
       <button class="btn ia" id="btnIA" hidden aria-label="Lançar com IA"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><span class="hide-m">IA</span></button>
@@ -2173,7 +2197,7 @@ async function boot(){
   }else{
     mode='local';
     const s=lsGet('cs.local',{tarefas:{},empresas:{},contatos:{},equipe:{},pagamentos:{},das:{}});
-    ['tarefas','empresas','contatos','equipe','pagamentos','das','avisos','rendimento','chat','alvaras','propostas','compromissos','agcfg','leads','irpf','salmat','abertura','baixa','folha','saude','receber'].forEach(c=>{D[c]=new Map(Object.entries(s[c]||{}));loaded[c]=true});
+    ['tarefas','empresas','contatos','equipe','pagamentos','das','avisos','rendimento','chat','alvaras','propostas','compromissos','agcfg','leads','irpf','salmat','abertura','baixa','folha','saude','receber','clientes'].forEach(c=>{D[c]=new Map(Object.entries(s[c]||{}));loaded[c]=true});
     rbAssinar();
     render();
   }
@@ -2181,9 +2205,9 @@ async function boot(){
 function C(name){return WS==='pessoal'&&UID?db.doc('data/users/'+UID+'/pessoal').collection(name):db.collection(name)}
 function assinar(){
   UNSUB.forEach(f=>{try{f()}catch(e){}});UNSUB=[];
-  ['tarefas','empresas','contatos','equipe','pagamentos','das','avisos','rendimento','chat','alvaras','propostas','compromissos','agcfg','leads','irpf','salmat','abertura','baixa','folha','saude','receber'].forEach(col=>{D[col]=new Map();loaded[col]=false});
+  ['tarefas','empresas','contatos','equipe','pagamentos','das','avisos','rendimento','chat','alvaras','propostas','compromissos','agcfg','leads','irpf','salmat','abertura','baixa','folha','saude','receber','clientes'].forEach(col=>{D[col]=new Map();loaded[col]=false});
   const ws=WS;
-  ['tarefas','empresas','contatos','equipe','pagamentos','das','avisos','rendimento','chat','alvaras','propostas','compromissos','agcfg','leads','irpf','salmat','abertura','baixa','folha','saude','receber'].forEach(col=>{
+  ['tarefas','empresas','contatos','equipe','pagamentos','das','avisos','rendimento','chat','alvaras','propostas','compromissos','agcfg','leads','irpf','salmat','abertura','baixa','folha','saude','receber','clientes'].forEach(col=>{
     UNSUB.push(C(col).onSnapshot(snap=>{
       if(ws!==WS)return;
       const m=new Map();snap.docs.forEach(d=>{if(d.exists)m.set(d.id,d.data())});
@@ -2264,7 +2288,7 @@ function trocarWS(ws,liberado){
   assinar.semeado=false;assinar();if(ws==='pessoal')carregarPix();go('dashboard');
   toast(ws==='pessoal'?'Espaço do Lucas':'Escritório');
 }
-function persistLocal(){const o={};['tarefas','empresas','contatos','equipe','pagamentos','das','avisos','rendimento','chat','alvaras','propostas','compromissos','agcfg','leads','irpf','salmat','abertura','baixa','folha','saude','receber'].forEach(c=>o[c]=Object.fromEntries(D[c]));lsSet('cs.local',o)}
+function persistLocal(){const o={};['tarefas','empresas','contatos','equipe','pagamentos','das','avisos','rendimento','chat','alvaras','propostas','compromissos','agcfg','leads','irpf','salmat','abertura','baixa','folha','saude','receber','clientes'].forEach(c=>o[c]=Object.fromEntries(D[c]));lsSet('cs.local',o)}
 async function put(col,id,data){
   const clean=JSON.parse(JSON.stringify(data));if(col==='tarefas')TN.eu.set(id,Date.now());
   if(col==='tarefas'&&!TALL.has(id)&&!D.tarefas.has(id)&&!clean.criadoPor){clean.criadoPor=meuNome();if(UID)clean.criadoUid=UID}
@@ -3284,7 +3308,7 @@ function chatPos(fq){const b=document.getElementById('chatMsgs');if(b)b.scrollTo
 }
 
 /* ---------- Backup ---------- */
-const BK_COLS=['tarefas','empresas','contatos','equipe','pagamentos','das','avisos','rendimento','chat','alvaras','propostas','compromissos','agcfg','leads','irpf','salmat','abertura','baixa','folha','saude','receber'];
+const BK_COLS=['tarefas','empresas','contatos','equipe','pagamentos','das','avisos','rendimento','chat','alvaras','propostas','compromissos','agcfg','leads','irpf','salmat','abertura','baixa','folha','saude','receber','clientes'];
 function backupDados(){const o={app:'gestor-de-tarefas',versao:2,geradoEm:new Date().toISOString(),por:meuNome(),colecoes:{}};
   BK_COLS.forEach(c=>{o.colecoes[c]=Object.fromEntries(c==='tarefas'?TALL:D[c])});
   try{o.colecoes.viagens=Object.fromEntries(RB.viagens||new Map());o.colecoes.veiculos=Object.fromEntries(RB.veiculos||new Map());o.reembolsoCfg=RB.cfg||null}catch(e){}
@@ -5259,6 +5283,7 @@ document.addEventListener('click',e=>{const pop=document.getElementById('agPop')
 
 /* ---------- Novidades (o que mudou em cada atualização) ---------- */
 const NOVIDADES=[
+ {id:'2026-12-19nr',data:'19/12/2026',itens:['💰 Nova receita (Financeiro › + Nova receita): escolha o serviço (IRPF, Abertura de MEI, Certificado Digital…), o cliente e a forma de pagamento, e responda “Já recebi?”. Sim: nasce pago. Não: escolha quando vai receber, e ela nasce em aberto ou vencida.','👤 Cliente avulso rápido: só nome e WhatsApp, sem CPF nem endereço, e já fica selecionado. Também dá para cadastrar um cliente fixo ali mesmo, ou lançar sem cliente, só com a descrição.','🏷️ Etiqueta FIXO (azul) ou AVULSO (roxo) ao lado do nome no Financeiro e na Inadimplência. Cliente avulso nunca entra na cobrança mensal.','🌐 Botão do globo no topo (Acessar a web): abre qualquer site ou pesquisa, com atalhos para Google, Receita, e-CAC, Portal do Empreendedor e WhatsApp Web. No programa do PC e no app, também abre o Painel no navegador.']},
  {id:'2026-12-19s',data:'19/12/2026',itens:['🧮 Novo Simulador da reforma tributária: compara CNPJ técnico (pessoa física, a partir de 2027) com empresa no Simples, por profissão e faturamento, com líquido no bolso, gráfico do ponto de virada e resumo para o WhatsApp do cliente. Abra em Calculadora do Simples, botão Abrir o simulador.']},
  {id:'2026-12-18fx',data:'18/12/2026',itens:['🧭 Etapas automáticas de entrada: ao cadastrar uma empresa nova, escolha "Abertura de empresa" ou "Vinda de outra contabilidade". A primeira etapa vira tarefa na hora e cada etapa concluída libera a próxima sozinha (uso de solo → CNAEs → Junta → CNPJ → inscrições → taxas → alvarás). O andamento aparece na página da empresa, e dá para iniciar as etapas em empresas já cadastradas.']},
  {id:'2026-12-15r',data:'15/12/2026',itens:['📡 Novo Radar de Clientes (só Lucas), feito para o celular: mostra as empresas em volta de você, de 300 m a 5 km, com ramo, distância e telefone. Toque em Coletar e chamar: o contato entra no funil e o WhatsApp abre com a mensagem pronta. Abra em Gerador de leads, botão Abrir o Radar.']},
@@ -6238,11 +6263,11 @@ function finMsgGrupo(g){if(g.itens.length===1)return finMsg(g.itens[0]);return `
 
 /* ---------- Financeiro · Visão geral: todos os recebimentos e todas as inadimplências ---------- */
 function finGeralRecebidos(ano){const out=[];const pv=x=>x.p&&x.p.valorPago!=null&&x.p.valorPago!==''?+x.p.valorPago:+x.valor||0;
-  for(let m=1;m<=12;m++){const comp=ano+'-'+pad(m);finLinhas(comp).forEach(x=>{if(x.pago)out.push({data:String(x.p.pagoEm).slice(0,10),nome:x.e.fantasia||x.e.razao,tipo:x.av?'Avulso':'Honorário',ref:compTxt(comp),valor:pv(x),forma:x.p.forma||x.forma})})}
+  for(let m=1;m<=12;m++){const comp=ano+'-'+pad(m);finLinhas(comp).forEach(x=>{if(x.pago)out.push({data:String(x.p.pagoEm).slice(0,10),nome:x.e.fantasia||x.e.razao,tag:tagLinha(x),tipo:x.av?(x.r.servico||'Avulso'):'Honorário',ref:compTxt(comp),valor:pv(x),forma:x.p.forma||x.forma})})}
   irpfFinLista().filter(r=>r.pago&&irRec(r)>0&&String(r.pagoEm||'').slice(0,4)===ano).forEach(r=>out.push({data:String(r.pagoEm).slice(0,10),nome:r.nome||'—',tipo:'Imposto de Renda',ref:'IR '+(r.ano||''),valor:irRec(r),forma:r.formaPag||''}));
   [['abertura','Abertura de CNPJ'],['baixa','Baixa / Distrato']].forEach(([c,nm])=>{if(D[c])D[c].forEach(r=>{if(r.pago&&+r.valor>0&&String(r.pagoEm||'').slice(0,4)===ano)out.push({data:String(r.pagoEm).slice(0,10),nome:r.nome||r.razao||r.cliente||'—',tipo:nm,ref:'',valor:r.valorPago!=null&&r.valorPago!==''?+r.valorPago:+r.valor,forma:''})})});
   return out.sort((a,b)=>b.data.localeCompare(a.data))}
-function finGeralAbertos(){const out=[];finAgrupar(finAtrasados()).forEach(g=>out.push({tipo:'Honorários',nome:g.e.fantasia||g.e.razao,det:g.itens.map(x=>MESES[+x.comp.slice(5)-1].slice(0,3)+'/'+x.comp.slice(2,4)).join(' · ')+' · há '+g.max+' dias',total:g.total,dias:g.max,wa:g.e.whatsapp?waLink(g.e.whatsapp,finMsgGrupo(g)):''}));
+function finGeralAbertos(){const out=[];finAgrupar(finAtrasados()).forEach(g=>out.push({tipo:g.itens[0].av?'Avulso':'Honorários',tag:tagLinha(g.itens[0]),nome:g.e.fantasia||g.e.razao,det:g.itens.map(x=>MESES[+x.comp.slice(5)-1].slice(0,3)+'/'+x.comp.slice(2,4)).join(' · ')+' · há '+g.max+' dias',total:g.total,dias:g.max,wa:g.e.whatsapp?waLink(g.e.whatsapp,finMsgGrupo(g)):''}));
   irpfFinLista().filter(r=>!r.pago&&+r.valor>0).forEach(r=>out.push({tipo:'Imposto de Renda',nome:r.nome||'—',det:'IR '+(r.ano||'')+' · '+((IRPF_ST[r.status||'pendente']||['—'])[0]),total:Math.max(0,irCob(r)-irRec(r))||+r.valor,dias:0,irid:r._id||r.id||'',wa:r.telefone?waLink(r.telefone,irMsgs(r).cobrar[1]):''}));
   [['abertura','Abertura de CNPJ'],['baixa','Baixa / Distrato']].forEach(([c,nm])=>{if(D[c])D[c].forEach(r=>{if(!r.pago&&+r.valor>0)out.push({tipo:nm,nome:r.nome||r.razao||r.cliente||'—',det:nm,total:+r.valor,dias:0,wa:''})})});
   return out}
@@ -6256,11 +6281,11 @@ function finGeralHtml(){const ano=String(UI.fgAno||new Date().getFullYear());con
    <div class="irtiles fg6">${[[brlF(tRec),'Recebido em '+ano,'var(--grn)'],[brlF(tMes),'Recebido no mês',''],[brlF(tProxMes),'PJ a receber no mês','var(--acc)'],[brlF(tAb),'Em atraso',tAb?'var(--red)':''],[brlF(por('Honorários')),'Honorários atrasados',por('Honorários')?'var(--red)':''],[brlF(por('Imposto de Renda')),'IR a receber',''],[String(new Set(ab.map(x=>x.nome)).size),'Clientes em atraso','']].map(([v,t,c])=>`<div class="tile"><span class="n" style="font-size:19px${c?';color:'+c:''}">${v}</span><span class="l">${t}</span></div>`).join('')}</div>
    <div class="fgbars">${meses.map(([m,v])=>`<div title="${m}: ${brl(v)}"><i style="height:${v?Math.max(4,v/mx*100):0}%"></i><span>${m}</span></div>`).join('')}</div></section>
   <section class="panel"><div class="ph"><h2 style="margin:0">Pessoa Jurídica · a receber</h2><span class="flag">${prox.length}</span><span class="sp"></span><b class="mono">${brlF(tProx)}</b></div>
-   ${prox.length?`<div class="irlist">${prox.slice(0,UI.fgProx?999:30).map(x=>`<div class="fgrow"><div class="fgc"><div class="irnm">${esc(x.e.fantasia||x.e.razao)}</div><div class="sub">vence ${esc(fmt(x.venc))}${x.hoje?' · hoje':''}${x.forma?' · '+esc(x.forma):''}</div></div><span class="flag ${x.hoje?'amb':''}">${x.av?'A receber':'Honorário'}</span><b class="mono" style="text-align:right">${brlF(+x.valor||0)}</b>${x.e.whatsapp?`<a class="btn sm icon irwa" href="${waLink(x.e.whatsapp,finMsg(x))}" target="_blank" rel="noopener" title="Lembrar no WhatsApp">${svg('wa',2)}</a>`:'<span></span>'}</div>`).join('')}${prox.length>30&&!UI.fgProx?`<div style="padding:10px;text-align:center"><button class="btn sm" data-fgprox>Ver todos (${prox.length})</button></div>`:''}</div>`:`<div style="padding:0 16px 16px">${empty('Nada a receber neste mês e no próximo.')}</div>`}</section>
+   ${prox.length?`<div class="irlist">${prox.slice(0,UI.fgProx?999:30).map(x=>`<div class="fgrow"><div class="fgc"><div class="irnm">${esc(x.e.fantasia||x.e.razao)}${tagLinha(x)}</div><div class="sub">vence ${esc(fmt(x.venc))}${x.hoje?' · hoje':''}${x.forma?' · '+esc(x.forma):''}</div></div><span class="flag ${x.hoje?'amb':''}">${x.av?'A receber':'Honorário'}</span><b class="mono" style="text-align:right">${brlF(+x.valor||0)}</b>${x.e.whatsapp?`<a class="btn sm icon irwa" href="${waLink(x.e.whatsapp,finMsg(x))}" target="_blank" rel="noopener" title="Lembrar no WhatsApp">${svg('wa',2)}</a>`:'<span></span>'}</div>`).join('')}${prox.length>30&&!UI.fgProx?`<div style="padding:10px;text-align:center"><button class="btn sm" data-fgprox>Ver todos (${prox.length})</button></div>`:''}</div>`:`<div style="padding:0 16px 16px">${empty('Nada a receber neste mês e no próximo.')}</div>`}</section>
   <section class="panel fin-alert"><div class="ph"><span class="fa-ic">!</span><h2>Todas as inadimplências</h2><span class="flag red">${ab.length}</span><span class="sp"></span><b class="mono" style="color:var(--red)">${brlF(tAb)}</b></div>
-   ${ab.length?`<div class="irlist">${ab.sort((a,b)=>b.dias-a.dias||b.total-a.total).map(x=>`<div class="fgrow"><div class="fgc"><div class="irnm">${esc(x.nome)}</div><div class="sub">${esc(x.det)}</div></div><span class="flag ${x.tipo==='Honorários'?'red':''}">${esc(x.tipo)}</span><b class="mono" style="text-align:right">${brlF(x.total)}</b>${x.wa?`<a class="btn sm icon irwa" href="${x.wa}" target="_blank" rel="noopener" title="Cobrar no WhatsApp">${svg('wa',2)}</a>`:'<span></span>'}</div>`).join('')}</div>`:`<div style="padding:0 16px 16px">${empty('Ninguém devendo. 🎉')}</div>`}</section>
+   ${ab.length?`<div class="irlist">${ab.sort((a,b)=>b.dias-a.dias||b.total-a.total).map(x=>`<div class="fgrow"><div class="fgc"><div class="irnm">${esc(x.nome)}${x.tag||''}</div><div class="sub">${esc(x.det)}</div></div><span class="flag ${x.tipo==='Honorários'?'red':''}">${esc(x.tipo)}</span><b class="mono" style="text-align:right">${brlF(x.total)}</b>${x.wa?`<a class="btn sm icon irwa" href="${x.wa}" target="_blank" rel="noopener" title="Cobrar no WhatsApp">${svg('wa',2)}</a>`:'<span></span>'}</div>`).join('')}</div>`:`<div style="padding:0 16px 16px">${empty('Ninguém devendo. 🎉')}</div>`}</section>
   <section class="panel"><div class="ph" style="flex-wrap:wrap;gap:6px"><h2 style="margin:0">Todos os recebimentos · ${esc(ano)}</h2><span class="flag grn">${rec.length}</span><span class="sp"></span><button class="btn sm ${!ft?'pri':'ghost'}" data-fgf="">Todos</button>${tipos.map(t=>`<button class="btn sm ${ft===t?'pri':'ghost'}" data-fgf="${esc(t)}">${esc(t)}</button>`).join('')}</div>
-   ${recV.length?`<div class="irlist">${recV.slice(0,UI.fgMais?999:40).map(x=>`<div class="fgrow"><div class="fgc"><div class="irnm">${esc(x.nome)}</div><div class="sub">${esc(fmt(x.data))}${x.ref?' · '+esc(x.ref):''}${x.forma?' · '+esc(x.forma):''}</div></div><span class="flag">${esc(x.tipo)}</span><b class="mono" style="text-align:right;color:var(--grn)">${brlF(x.valor)}</b><span></span></div>`).join('')}${recV.length>40&&!UI.fgMais?`<div style="padding:10px;text-align:center"><button class="btn sm" data-fgmais>Ver todos (${recV.length})</button></div>`:''}</div>`:`<div style="padding:0 16px 16px">${empty('Nenhum recebimento registrado em '+esc(ano)+'.')}</div>`}</section>`}
+   ${recV.length?`<div class="irlist">${recV.slice(0,UI.fgMais?999:40).map(x=>`<div class="fgrow"><div class="fgc"><div class="irnm">${esc(x.nome)}${x.tag||''}</div><div class="sub">${esc(fmt(x.data))}${x.ref?' · '+esc(x.ref):''}${x.forma?' · '+esc(x.forma):''}</div></div><span class="flag">${esc(x.tipo)}</span><b class="mono" style="text-align:right;color:var(--grn)">${brlF(x.valor)}</b><span></span></div>`).join('')}${recV.length>40&&!UI.fgMais?`<div style="padding:10px;text-align:center"><button class="btn sm" data-fgmais>Ver todos (${recV.length})</button></div>`:''}</div>`:`<div style="padding:0 16px 16px">${empty('Nenhum recebimento registrado em '+esc(ano)+'.')}</div>`}</section>`}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-fgano],[data-fgf],[data-fgmais],[data-fgprox]');if(!t)return;e.preventDefault();if(t.hasAttribute('data-fgprox'))UI.fgProx=1;else if(t.dataset.fgano){UI.fgAno=t.dataset.fgano;UI.fgMais=0}else if(t.dataset.fgf!==undefined)UI.fgF=t.dataset.fgf;else UI.fgMais=1;render()});
 function finIRMes(comp){return irpfFinLista().filter(r=>r.pago&&String(r.pagoEm||'').startsWith(comp)&&irRec(r)>0)}
 function finChart(comp){
@@ -6311,13 +6336,13 @@ function vFinanceiro(){
   const semHon=[...D.empresas.values()].filter(e=>!(e.honorario>0)).length;
   const todosAtr=finAtrasados(),totAtr=todosAtr.reduce((s,x)=>s+x.valor,0);
   const tab=UI.finTab||'geral';
-  const tabs=`<div class="bar" style="gap:6px"><button class="btn sm ${tab==='geral'?'pri':'ghost'}" data-fintab="geral">Visão geral</button><button class="btn sm ${tab==='pj'?'pri':'ghost'}" data-fintab="pj">Pessoa Jurídica</button><button class="btn sm ${tab==='pf'?'pri':'ghost'}" data-fintab="pf">Imposto de Renda</button><button class="btn sm ${tab==='rec'?'pri':'ghost'}" data-fintab="rec">Receitas por tipo</button><span style="flex:1"></span><button class="btn sm icon ${FIN.oculto?'on':''}" data-fin-olho aria-label="${FIN.oculto?'Mostrar valores':'Ocultar valores'}" title="${FIN.oculto?'Mostrar valores':'Ocultar valores'}">${FIN.oculto?OLHO_F:OLHO_A}</button>${mode==='db'?'<button class="btn sm" data-fin-lock title="Bloquear o Financeiro">🔒</button>':''}</div>`;
+  const tabs=`<div class="bar" style="gap:6px"><button class="btn sm ${tab==='geral'?'pri':'ghost'}" data-fintab="geral">Visão geral</button><button class="btn sm ${tab==='pj'?'pri':'ghost'}" data-fintab="pj">Pessoa Jurídica</button><button class="btn sm ${tab==='pf'?'pri':'ghost'}" data-fintab="pf">Imposto de Renda</button><button class="btn sm ${tab==='rec'?'pri':'ghost'}" data-fintab="rec">Receitas por tipo</button><span style="flex:1"></span><button class="btn sm pri" data-nr-novo>+ Nova receita</button><button class="btn sm icon ${FIN.oculto?'on':''}" data-fin-olho aria-label="${FIN.oculto?'Mostrar valores':'Ocultar valores'}" title="${FIN.oculto?'Mostrar valores':'Ocultar valores'}">${FIN.oculto?OLHO_F:OLHO_A}</button>${mode==='db'?'<button class="btn sm" data-fin-lock title="Bloquear o Financeiro">🔒</button>':''}</div>`;
   if(tab==='pf')return tabs+finPFHtml();
   if(tab==='rec')return tabs+finReceitasHtml();
   if(tab==='geral')return tabs+finGeralHtml();
   return tabs+finIRResumo()+`${todosAtr.length?`<section class="panel fin-alert"><div class="ph"><span class="fa-ic">!</span><h2>Pagamentos atrasados</h2><span class="flag red">${todosAtr.length}</span><span class="sp"></span><b class="mono" style="color:var(--red)">${brlF(totAtr)}</b></div>
-    <div class="rows">${finAgrupar(todosAtr).map(g=>`<div class="row" style="cursor:default"${finFQ(g.e.fantasia,g.e.razao,g.e.cnpj,g.e.responsavel)}><div class="main-t"><div>${esc(g.e.fantasia||g.e.razao)}</div><div class="sub">${g.itens.map(x=>MESES[+x.comp.slice(5)-1].slice(0,3)+'/'+x.comp.slice(2,4)).join(' · ')} · mais antigo há ${g.max} dias</div></div><span class="flag red">${plural(g.itens.length,'mês','meses')}</span><b class="mono" style="min-width:100px;text-align:right">${brlF(g.total)}</b>${g.e.whatsapp?`<a class="wabtn" href="${waLink(g.e.whatsapp,finMsgGrupo(g))}" target="_blank" rel="noopener" title="Cobrar no WhatsApp" aria-label="Cobrar no WhatsApp">${svg('wa',2)}</a>`:''}<button class="btn sm" data-fin-pago="${g.id}|${g.itens[g.itens.length-1].comp}">Pagar ${MESES[+g.itens[g.itens.length-1].comp.slice(5)-1].slice(0,3)}</button></div>`).join('')}</div></section>`:''}
-  <div class="bar"><button class="btn sm" data-fin="-1" aria-label="Mês anterior">${svg('l',2)}</button><b style="font-size:16px;min-width:170px;text-align:center">${compTxt(comp).replace(/^./,c=>c.toUpperCase())}</b><button class="btn sm" data-fin="1" aria-label="Próximo mês">${svg('r',2)}</button><button class="btn ghost sm" data-fin="0">Mês atual</button><span class="fin-busca" style="position:relative;display:inline-flex;align-items:center;flex:1;min-width:180px;max-width:340px"><input class="inp" id="finBusca" type="search" autocomplete="off" placeholder="Buscar cliente, CNPJ…" value="${esc(UI.finBusca||'')}" style="width:100%;padding-right:70px" aria-label="Buscar cliente"><small id="finBuscaN" class="mono" style="position:absolute;right:30px;color:var(--dim);font-size:11px;pointer-events:none"></small><button type="button" id="finBuscaX" class="btn ghost sm icon" style="position:absolute;right:2px" aria-label="Limpar busca" hidden>✕</button></span><span style="flex:1"></span><button class="btn sm pri" data-rc-novo>+ Lançar</button><button class="btn sm" data-rc-imp>Importar</button><button class="btn sm icon ${FIN.oculto?'on':''}" data-fin-olho aria-label="${FIN.oculto?'Mostrar valores':'Ocultar valores'}" title="${FIN.oculto?'Mostrar valores':'Ocultar valores'}">${FIN.oculto?OLHO_F:OLHO_A}</button>${mode==='db'?'<button class="btn sm" data-fin-lock title="Bloquear o Financeiro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Bloquear</button>':''}<button class="btn sm" data-pix>Chave Pix: ${esc(FIN.pix||'cadastrar')}</button></div>
+    <div class="rows">${finAgrupar(todosAtr).map(g=>`<div class="row" style="cursor:default"${finFQ(g.e.fantasia,g.e.razao,g.e.cnpj,g.e.responsavel)}><div class="main-t"><div>${esc(g.e.fantasia||g.e.razao)}${tagLinha(g.itens[0])}</div><div class="sub">${g.itens.map(x=>MESES[+x.comp.slice(5)-1].slice(0,3)+'/'+x.comp.slice(2,4)).join(' · ')} · mais antigo há ${g.max} dias</div></div><span class="flag red">${plural(g.itens.length,'mês','meses')}</span><b class="mono" style="min-width:100px;text-align:right">${brlF(g.total)}</b>${g.e.whatsapp?`<a class="wabtn" href="${waLink(g.e.whatsapp,finMsgGrupo(g))}" target="_blank" rel="noopener" title="Cobrar no WhatsApp" aria-label="Cobrar no WhatsApp">${svg('wa',2)}</a>`:''}<button class="btn sm" data-fin-pago="${g.id}|${g.itens[g.itens.length-1].comp}">Pagar ${MESES[+g.itens[g.itens.length-1].comp.slice(5)-1].slice(0,3)}</button></div>`).join('')}</div></section>`:''}
+  <div class="bar"><button class="btn sm" data-fin="-1" aria-label="Mês anterior">${svg('l',2)}</button><b style="font-size:16px;min-width:170px;text-align:center">${compTxt(comp).replace(/^./,c=>c.toUpperCase())}</b><button class="btn sm" data-fin="1" aria-label="Próximo mês">${svg('r',2)}</button><button class="btn ghost sm" data-fin="0">Mês atual</button><span class="fin-busca" style="position:relative;display:inline-flex;align-items:center;flex:1;min-width:180px;max-width:340px"><input class="inp" id="finBusca" type="search" autocomplete="off" placeholder="Buscar cliente, CNPJ…" value="${esc(UI.finBusca||'')}" style="width:100%;padding-right:70px" aria-label="Buscar cliente"><small id="finBuscaN" class="mono" style="position:absolute;right:30px;color:var(--dim);font-size:11px;pointer-events:none"></small><button type="button" id="finBuscaX" class="btn ghost sm icon" style="position:absolute;right:2px" aria-label="Limpar busca" hidden>✕</button></span><span style="flex:1"></span><button class="btn sm" data-rc-imp>Importar</button><button class="btn sm icon ${FIN.oculto?'on':''}" data-fin-olho aria-label="${FIN.oculto?'Mostrar valores':'Ocultar valores'}" title="${FIN.oculto?'Mostrar valores':'Ocultar valores'}">${FIN.oculto?OLHO_F:OLHO_A}</button>${mode==='db'?'<button class="btn sm" data-fin-lock title="Bloquear o Financeiro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Bloquear</button>':''}<button class="btn sm" data-pix>Chave Pix: ${esc(FIN.pix||'cadastrar')}</button></div>
   <div class="tiles fin5" style="grid-template-columns:repeat(5,minmax(0,1fr))">
     <div class="tile" style="--c:var(--acc);cursor:default"><span class="n" style="font-size:22px">${brlF(tot)}</span><span class="l">Honorários previstos (${ls.length})</span></div>
     <div class="tile" style="--c:var(--grn);cursor:default"><span class="n" style="font-size:22px;color:var(--grn)">${brlF(rec+irTot)}</span><span class="l">Entrou na PJ no mês</span></div>
@@ -6330,11 +6355,11 @@ function vFinanceiro(){
     <section class="panel"><div class="pb" style="padding-top:14px">${finSituacao(ls)}</div></section>
   </div>
   <section class="panel"><div class="tw"><table class="ftable"><thead><tr><th>Cliente</th><th>Vencimento</th><th>Valor</th><th>Forma</th><th>Situação</th><th></th></tr></thead><tbody>
-  ${ls.map(x=>`<tr${finFQ(x.e.fantasia,x.e.razao,x.e.cnpj,x.e.responsavel,x.r&&x.r.desc,x.r&&x.r.cnpj)}><td>${x.av?`<a href="#" data-rcedit="${x.rid}" class="tt" style="color:var(--fg);text-decoration:none">${esc(x.e.fantasia)}</a> <span class="flag" style="font-size:10px">Avulso</span>${x.r.desc||x.r.cnpj?`<div style="font-size:11px;color:var(--dim)">${esc([x.r.desc,x.r.cnpj?maskCNPJ(x.r.cnpj):''].filter(Boolean).join(' · '))}</div>`:''}`:`<a href="#" data-emp="${x.id}" class="tt" style="color:var(--fg);text-decoration:none">${esc(x.e.fantasia||x.e.razao)}</a>`}</td><td class="num">${fmt(x.venc)}</td><td class="num">${brlF(x.valor)}</td><td><span class="flag">${esc(x.forma)}</span></td>
+  ${ls.map(x=>`<tr${finFQ(x.e.fantasia,x.e.razao,x.e.cnpj,x.e.responsavel,x.r&&x.r.desc,x.r&&x.r.cnpj)}><td>${x.av?`<a href="#" data-rcedit="${x.rid}" class="tt" style="color:var(--fg);text-decoration:none">${esc(x.e.fantasia)}</a>${tagLinha(x)}${(x.r.desc&&x.r.cliente)||x.r.cnpj?`<div style="font-size:11px;color:var(--dim)">${esc([x.r.cliente?x.r.desc:'',x.r.cnpj?maskCNPJ(x.r.cnpj):''].filter(Boolean).join(' · '))}</div>`:''}`:`<a href="#" data-emp="${x.id}" class="tt" style="color:var(--fg);text-decoration:none">${esc(x.e.fantasia||x.e.razao)}</a>${tagLinha(x)}`}</td><td class="num">${fmt(x.venc)}</td><td class="num">${brlF(x.valor)}</td><td><span class="flag">${esc(x.forma)}</span></td>
     <td>${x.pago?`<span class="flag grn">Pago ${fmtC(x.p.pagoEm)}</span>`:x.atraso?`<span class="flag red">Atrasado ${x.atraso}d</span>`:x.hoje?`<span class="flag amb">Vence hoje</span>`:`<span class="flag">A vencer</span>`}</td>
     <td style="white-space:nowrap;text-align:right">${x.pago?`<button class="btn ghost sm" data-fin-desf="${x.id}|${comp}">Desfazer</button>`:`${x.e.whatsapp?`<a class="btn ghost sm" target="_blank" rel="noopener" href="${waLink(x.e.whatsapp,finMsg(x))}">${svg('wa')}Cobrar</a>`:''}<button class="btn sm" data-fin-pago="${x.id}|${comp}">Marcar pago</button>`}</td></tr>`).join('')}
   ${irM.map(r=>`<tr class="fin-ir"${finFQ(r.nome,r.cpf,'IR')}><td>${esc(r.nome||'—')} <span class="flag" style="margin-left:4px">IR ${esc(r.ano||'')}</span></td><td class="num">${fmt(r.pagoEm)}</td><td class="num">${brlF(irRec(r))}</td><td><span class="flag">${esc(r.formaPag||'Pix')}</span></td><td><span class="flag grn">Pago ${fmtC(r.pagoEm)}</span></td><td style="text-align:right"><button class="btn ghost sm" data-fintab="pf">Ver IR</button></td></tr>`).join('')}
-  </tbody></table></div>${ls.length||irM.length?'':empty('Nada a receber neste mês. Use “+ Lançar” ou “Importar”, ou preencha o honorário mensal na ficha da empresa.')}</section>
+  </tbody></table></div>${ls.length||irM.length?'':empty('Nada a receber neste mês. Use “+ Nova receita” ou “Importar”, ou preencha o honorário mensal na ficha da empresa.')}</section>
   ${semHon?`<div style="font-size:12px;color:var(--dim)">${plural(semHon,'empresa','empresas')} sem honorário cadastrado.</div>`:''}<div class="fc-tip" id="fcTip" hidden></div>`;
 }
 function finIRResumo(){const todos=irpfFinLista().filter(r=>irTem(r));if(!todos.length)return '';const ano=todos.map(r=>String(r.ano||'')).sort().pop();const arr=todos.filter(r=>String(r.ano||'')===ano);
@@ -6393,7 +6418,7 @@ function rcParse(rows){const out=[];let cur={};const ok=r=>r.cliente&&r.valor!=n
   if(cur.cliente&&(cur.valor!=null||cur.venc))out.push(Object.assign(cur,{inc:true}));return out}
 function rcId(r){const b=(r.cnpj||norm(r.cliente||'').replace(/[^a-z0-9]+/g,'-')).slice(0,24);return 'rc_'+b+'_'+String(r.venc||'').replace(/-/g,'')+'_'+Math.round((+r.valor||0)*100)}
 function finAvulsos(comp){const h=hoje();return [...(D.receber||new Map()).entries()].filter(([id,r])=>String(r.venc||'').startsWith(comp)).map(([id,r])=>{const pago=!!r.pagoEm;const atraso=!pago&&r.venc<h?dias(r.venc,h):0;
-  return {id:'rc:'+id,rid:id,av:true,r,e:{fantasia:r.cliente||'Sem nome',razao:r.cliente||'',cnpj:r.cnpj||'',whatsapp:r.whatsapp||'',responsavel:''},p:pago?{pagoEm:r.pagoEm,valorPago:r.valorPago}:null,venc:r.venc,valor:+r.valor||0,forma:r.forma||'Pix',pago,atraso,hoje:!pago&&r.venc===h}})}
+  return {id:'rc:'+id,rid:id,av:true,r,e:{fantasia:r.cliente||r.desc||'Sem nome',razao:r.cliente||'',cnpj:r.cnpj||'',whatsapp:r.whatsapp||'',responsavel:''},p:pago?{pagoEm:r.pagoEm,valorPago:r.valorPago}:null,venc:r.venc,valor:+r.valor||0,forma:r.forma||'Pix',pago,atraso,hoje:!pago&&r.venc===h}})}
 function rcEmpresaPorNome(n){const k=norm(n||'');if(!k)return null;for(const e of D.empresas.values())if(norm(e.fantasia||'')===k||norm(e.razao||'')===k)return e;return null}
 function rcForm(id){
   const novo=!id;const r=novo?{venc:(UI.finComp&&UI.finComp!==hoje().slice(0,7)?UI.finComp+'-10':hoje()),forma:'Pix'}:Object.assign({},D.receber.get(id));if(!r)return;
@@ -6448,6 +6473,90 @@ function rcImport(){
     const m=[...new Set(sel.map(x=>x.venc.slice(0,7)))].sort();if(m.length===1)UI.finComp=m[0];UI.finTab='pj';closeModal();toast(plural(sel.length,'conta importada','contas importadas'))};
 }
 document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-rc-novo],[data-rc-imp],[data-rcedit]');if(!b)return;ev.preventDefault();if(b.hasAttribute('data-rc-novo'))rcForm();else if(b.hasAttribute('data-rc-imp'))rcImport();else rcForm(b.dataset.rcedit)});
+/* ---------- Nova Receita: serviço avulso com cliente fixo, cliente avulso ou sem cliente ---------- */
+const SERV_AVULSOS=['IRPF','Abertura de MEI','Baixa de MEI','Abertura de Empresa','Alteração Contratual','Certificado Digital','Declaração de Faturamento','Regularização de CPF/CNPJ','Consultoria Avulsa','Parcelamento de Débitos'];
+const NR={};
+function tipoCliente(e){return e&&e.tipo_cliente==='avulso'?'avulso':'fixo'}
+function tagCli(t){return t==='fixo'?'<span class="tagcli fixo" title="Cliente fixo (mensalista)">FIXO</span>':t==='avulso'?'<span class="tagcli avulso" title="Cliente avulso (serviço pontual)">AVULSO</span>':''}
+function rcTipo(r){if(!r)return '';if(r.clienteTipo)return r.clienteTipo==='sem'?'':r.clienteTipo;if(!r.cliente)return '';return rcEmpresaPorNome(r.cliente)?'fixo':'avulso'}
+function tagLinha(x){return x.av?(tagCli(rcTipo(x.r))||'<span class="tagcli sem" title="Lançamento sem cliente">SEM CLIENTE</span>'):tagCli(tipoCliente(x.e))}
+function nrUltValor(s){let b=null;(D.receber||new Map()).forEach(r=>{if(r.servico===s&&+r.valorUnit>0&&(!b||String(r.criadoEm||'')>String(b.criadoEm||'')))b=r});return b?+b.valorUnit:0}
+function nrClientes(q){const k=norm(q||'').trim(),dg=String(q||'').replace(/\D/g,'');const bate=(t,num)=>!k||t.includes(k)||(dg.length>=3&&num.includes(dg));const out=[];
+  D.empresas.forEach((e,id)=>{if(e.inativa)return;const nome=e.fantasia||e.razao||'';if(!nome)return;const cn=String(e.cnpj||'').replace(/\D/g,'');if(!bate(norm(nome+' '+(e.razao||'')+' '+(e.responsavel||'')),cn))return;out.push({tipo:'fixo',id,nome,wa:e.whatsapp||e.telefone||'',cnpj:cn,resp:e.responsavel||''})});
+  (D.clientes||new Map()).forEach((c,id)=>{const nome=c.nome||'';if(!nome)return;if(!bate(norm(nome),String(c.whatsapp||'').replace(/\D/g,'')))return;out.push({tipo:'avulso',id,nome,wa:c.whatsapp||'',cnpj:'',resp:''})});
+  return out.sort((a,b)=>a.nome.localeCompare(b.nome,'pt'))}
+function nrCliHtml(){
+  if(NR.cli)return `<div class="nr-sel"><div style="flex:1;min-width:0"><b>${esc(NR.cli.nome)}</b>${tagCli(NR.cli.tipo)}<div class="sub">${esc([NR.cli.cnpj?maskCNPJ(NR.cli.cnpj):'',NR.cli.wa].filter(Boolean).join(' · ')||(NR.cli.tipo==='avulso'?'Cliente avulso':'Cliente fixo'))}</div></div><button type="button" class="btn sm ghost" data-nrtroca>Trocar</button></div>`;
+  if(NR.modo==='buscar'){const l=nrClientes(NR.bq);return `<input class="inp" id="nr_bq" type="search" autocomplete="off" placeholder="Digite o nome, CNPJ ou WhatsApp" value="${esc(NR.bq||'')}" aria-label="Buscar cliente"><div class="nr-res">${l.length?l.slice(0,30).map(c=>`<button type="button" class="nr-it" data-nrpick="${c.tipo}|${esc(c.id)}"><span>${esc(c.nome)}</span>${tagCli(c.tipo)}</button>`).join(''):`<div class="gd-msg">Nenhum cliente encontrado. Use “+ Cliente avulso rápido” ou “+ Novo cliente fixo”.</div>`}</div>`}
+  if(NR.modo==='avulso')return `<div class="nr-box"><div class="fg"><div class="fd"><label for="na_n">Nome *</label><input class="inp" id="na_n" placeholder="Nome do cliente" value="${esc(NR.bq||'')}"></div><div class="fd"><label for="na_w">WhatsApp (opcional)</label><input class="inp" id="na_w" inputmode="tel" placeholder="(62) 99999-0000"></div></div><div style="display:flex;justify-content:flex-end;margin-top:8px"><button type="button" class="btn sm pri" data-nrsalvar="avulso">Salvar e selecionar</button></div></div>`;
+  if(NR.modo==='fixo')return `<div class="nr-box"><div class="fg"><div class="fd full"><label for="nf_n">Nome / razão social *</label><input class="inp" id="nf_n" placeholder="Nome do cliente ou da empresa" value="${esc(NR.bq||'')}"></div><div class="fd"><label for="nf_j">CNPJ / CPF</label><div style="display:flex;gap:6px"><input class="inp mono" id="nf_j" placeholder="00.000.000/0000-00"><button type="button" class="btn sm" data-nrbj>Buscar</button></div></div><div class="fd"><label for="nf_w">WhatsApp</label><input class="inp" id="nf_w" inputmode="tel" placeholder="(62) 99999-0000"></div><div class="fd"><label for="nf_h">Honorário mensal (R$)</label><input class="inp mono" id="nf_h" inputmode="decimal" placeholder="0,00"></div><div class="fd"><label for="nf_dia">Dia do vencimento</label><input class="inp mono" id="nf_dia" type="number" min="1" max="31" value="10"></div></div><div style="display:flex;justify-content:flex-end;margin-top:8px"><button type="button" class="btn sm pri" data-nrsalvar="fixo">Salvar e selecionar</button></div></div>`;
+  return `<div class="nr-box gd-msg">Lançamento sem cliente: a receita fica só com a <b>descrição</b> do passo 1 (ex.: “Declaração IRPF - João da Silva”).</div>`}
+function nrRecHtml(){if(NR.recebi==null)return '';const h=hoje();
+  if(NR.recebi)return `<div class="fg nr-box"><div class="fd"><label for="nr_pg">Recebido em</label><input class="inp" type="date" id="nr_pg" value="${esc(NR.pg||h)}"></div><div class="fd" style="align-self:end"><span class="flag grn">Nasce PAGO</span></div></div>`;
+  const d=NR.venc||'';const st=!d?'':d<h?'<span class="flag red">Nasce VENCIDO</span>':'<span class="flag amb">Nasce EM ABERTO</span>';
+  return `<div class="fg nr-box"><div class="fd"><label for="nr_vc">Quando vai receber?</label><input class="inp" type="date" id="nr_vc" value="${esc(d)}"></div><div class="fd" style="align-self:end" id="nrSt">${st}</div></div>`}
+function nrPinta(){const m=$('#nrf');if(!m)return;
+  m.querySelectorAll('[data-nrserv]').forEach(b=>b.classList.toggle('on',NR.servOn&&b.dataset.nrserv===NR.serv));
+  m.querySelectorAll('[data-nrmodo]').forEach(b=>b.classList.toggle('on',b.dataset.nrmodo===NR.modo));
+  m.querySelectorAll('[data-nrforma]').forEach(b=>b.classList.toggle('on',b.dataset.nrforma===NR.forma));
+  m.querySelectorAll('[data-nrrec]').forEach(b=>b.classList.toggle('on',NR.recebi!=null&&+b.dataset.nrrec===+NR.recebi));
+  const q=Math.max(1,parseInt(val('nr_q'))||1),u=rcNum(val('nr_u'));const t=$('#nrTot');if(t)t.innerHTML=u>0?`${q}x ${esc(NR.serv||'serviço')} · <b>${brl(q*u)}</b>`:''}
+function nrCli(){const b=$('#nrCli');if(!b)return;b.innerHTML=nrCliHtml();nrPinta();const i=b.querySelector('#nr_bq,#na_n,#nf_n');if(i&&window.innerWidth>760)i.focus()}
+function nrMsg(t){const m=$('#nrMsg');if(m)m.innerHTML=t?`<span style="color:var(--red)">${t}</span>`:''}
+function novaReceita(){
+  Object.keys(NR).forEach(k=>delete NR[k]);Object.assign(NR,{serv:'',servOn:false,cli:null,modo:'buscar',bq:'',forma:'Pix',recebi:null,venc:'',pg:''});
+  openModal(`${mh('Nova receita')}<form id="nrf" novalidate><div class="mb nr">
+   <div class="nr-st"><span class="nr-n">1</span><b>Serviço</b></div>
+   <div class="nr-chips">${SERV_AVULSOS.map(s=>`<button type="button" class="nr-chip" data-nrserv="${esc(s)}">${esc(s)}</button>`).join('')}<button type="button" class="nr-chip" data-nrserv="">Outro</button></div>
+   <div class="fg" style="margin-top:10px"><div class="fd"><label for="nr_q">Quantidade</label><input class="inp mono" id="nr_q" type="number" min="1" step="1" value="1"></div><div class="fd"><label for="nr_u">Valor (R$)</label><input class="inp mono" id="nr_u" inputmode="decimal" placeholder="0,00"></div>
+   <div class="fd full"><label for="nr_d">Descrição</label><input class="inp" id="nr_d" placeholder="Ex.: Declaração IRPF - João da Silva"></div></div>
+   <div class="nr-tot" id="nrTot"></div>
+   <div class="nr-st"><span class="nr-n">2</span><b>Cliente</b></div>
+   <div class="nr-opts"><button type="button" class="nr-opt" data-nrmodo="buscar">Buscar cliente cadastrado</button><button type="button" class="nr-opt" data-nrmodo="fixo">+ Novo cliente fixo</button><button type="button" class="nr-opt" data-nrmodo="avulso">+ Cliente avulso rápido</button><button type="button" class="nr-opt nr-sem" data-nrmodo="sem">Sem cliente</button></div>
+   <div id="nrCli"></div>
+   <div class="nr-st"><span class="nr-n">3</span><b>Forma de pagamento</b></div>
+   <div class="nr-chips">${['Pix','Dinheiro','Transferência','Boleto','Cartão'].map(f=>`<button type="button" class="nr-chip" data-nrforma="${f}">${f}</button>`).join('')}</div>
+   <div class="nr-st"><span class="nr-n">4</span><b>Já recebi?</b></div>
+   <div class="nr-opts"><button type="button" class="nr-opt" data-nrrec="1">Sim</button><button type="button" class="nr-opt" data-nrrec="0">Não</button></div>
+   <div id="nrRec"></div><div id="nrMsg" style="font-size:12.5px;margin-top:8px"></div>
+  </div><div class="mf"><button type="button" class="btn" data-close>Cancelar</button><button class="btn pri" type="submit">Lançar receita</button></div></form>`,true);
+  const f=$('#nrf');nrCli();
+  f.addEventListener('input',ev=>{const id=ev.target.id;if(id==='nr_bq'){NR.bq=ev.target.value;const r=f.querySelector('.nr-res');if(r){const tmp=document.createElement('div');tmp.innerHTML=nrCliHtml();r.replaceWith(tmp.querySelector('.nr-res'))}}
+    else if(id==='nr_vc'){NR.venc=ev.target.value;const s=$('#nrSt');if(s)s.innerHTML=!NR.venc?'':NR.venc<hoje()?'<span class="flag red">Nasce VENCIDO</span>':'<span class="flag amb">Nasce EM ABERTO</span>'}
+    else if(id==='nr_pg')NR.pg=ev.target.value;nrPinta()});
+  f.addEventListener('click',async ev=>{const b=ev.target.closest('button');if(!b||!f.contains(b))return;const ds=b.dataset;
+    if('nrserv' in ds){NR.serv=ds.nrserv;NR.servOn=true;const u=$('#nr_u');const v=NR.serv&&nrUltValor(NR.serv);if(u&&v&&!u.value)u.value=String(v).replace('.',',');if(!NR.serv){const d=$('#nr_d');if(d)d.focus()}nrPinta();return}
+    if(ds.nrmodo){NR.modo=ds.nrmodo;NR.cli=null;nrCli();return}
+    if('nrtroca' in ds){NR.cli=null;NR.modo='buscar';nrCli();return}
+    if(ds.nrpick){const [t,id]=ds.nrpick.split('|');NR.cli=nrClientes('').find(c=>c.tipo===t&&c.id===id)||null;nrCli();nrMsg('');return}
+    if(ds.nrforma){NR.forma=ds.nrforma;nrPinta();return}
+    if(ds.nrrec!=null){NR.recebi=ds.nrrec==='1';$('#nrRec').innerHTML=nrRecHtml();nrPinta();const i=$('#nr_vc');if(i&&window.innerWidth>760)i.focus();return}
+    if('nrbj' in ds){const c=val('nf_j').replace(/\D/g,'');if(c.length!==14){nrMsg('Para buscar na Receita, digite os 14 números do CNPJ.');return}nrMsg('');b.textContent='…';
+      try{const a=await cnpjBuscar(c);if(!a||a.nao)nrMsg('CNPJ não encontrado na Receita.');else{if(!val('nf_n'))$('#nf_n').value=String(a.razao||a.fantasia||'').toUpperCase();if(!val('nf_w')&&a.tel)$('#nf_w').value=a.tel}}catch(e){nrMsg('Não consegui consultar a Receita agora. Preencha à mão.')}b.textContent='Buscar';return}
+    if(ds.nrsalvar==='avulso'){const nome=val('na_n').trim();if(!nome){nrMsg('Digite o nome do cliente avulso.');$('#na_n').focus();return}const wa=val('na_w').trim();
+      const ja=[...(D.clientes||new Map()).entries()].find(([,c])=>norm(c.nome||'')===norm(nome));let id;
+      if(ja){id=ja[0];if(wa&&!ja[1].whatsapp)put('clientes',id,Object.assign({},ja[1],{whatsapp:wa,atualizadoEm:agora()}))}else{id='cli_'+uid();put('clientes',id,{nome,whatsapp:wa,tipo_cliente:'avulso',criadoEm:agora(),por:meuNome()})}
+      NR.cli={tipo:'avulso',id,nome:ja?ja[1].nome:nome,wa:wa||(ja&&ja[1].whatsapp)||'',cnpj:'',resp:''};nrMsg('');nrCli();toast(ja?'Cliente avulso já existia: selecionado':'Cliente avulso salvo');return}
+    if(ds.nrsalvar==='fixo'){const nome=val('nf_n').trim();if(!nome){nrMsg('Digite o nome do cliente fixo.');$('#nf_n').focus();return}
+      const doc=val('nf_j').replace(/\D/g,''),wa=val('nf_w').trim(),h=rcNum(val('nf_h')),dia=Math.min(31,Math.max(1,parseInt(val('nf_dia'))||10));
+      const id=uid(),e={razao:nome.toUpperCase(),fantasia:'',cnpj:doc.length===14?doc:'',cpf:doc.length===11?doc:'',whatsapp:wa,tipo_cliente:'fixo',honorario:h>0?h:0,diaPagamento:dia,formaPagamento:NR.forma,inicioCobranca:(+hoje().slice(8)>dia?compAdd(hoje().slice(0,7),1):hoje().slice(0,7)),criadoEm:agora(),criadoPor:meuNome()};
+      put('empresas',id,e);NR.cli={tipo:'fixo',id,nome:e.razao,wa,cnpj:e.cnpj,resp:''};nrMsg('');nrCli();toast('Cliente fixo cadastrado');return}
+  });
+  f.addEventListener('submit',ev=>{ev.preventDefault();
+    const q=Math.max(1,parseInt(val('nr_q'))||1),u=rcNum(val('nr_u')),desc0=val('nr_d').trim();
+    if(!NR.serv&&!desc0){nrMsg('Escolha o serviço ou escreva a descrição.');return}
+    if(!(u>0)){nrMsg('Informe o valor.');$('#nr_u').focus();return}
+    if(NR.modo!=='sem'&&!NR.cli){nrMsg(NR.modo==='buscar'?'Escolha o cliente na lista, ou use “Sem cliente”.':'Clique em “Salvar e selecionar” para gravar o cliente.');return}
+    if(NR.modo==='sem'&&!desc0){nrMsg('Sem cliente, a descrição é obrigatória (ex.: Declaração IRPF - João da Silva).');$('#nr_d').focus();return}
+    if(NR.recebi==null){nrMsg('Responda: já recebeu?');return}
+    const data=NR.recebi?(val('nr_pg')||hoje()):val('nr_vc');if(!data){nrMsg('Quando vai receber? Escolha a data.');$('#nr_vc').focus();return}
+    const c=NR.modo==='sem'?null:NR.cli,valor=Math.round(q*u*100)/100;
+    const r={cliente:c?c.nome:'',clienteId:c?c.id:'',clienteTipo:c?c.tipo:'sem',servico:NR.serv||'',qtd:q,valorUnit:u,valor,desc:desc0||((q>1?q+'x ':'')+NR.serv),forma:NR.forma,venc:data,cnpj:c?c.cnpj:'',whatsapp:c?c.wa:'',origem:'nova-receita',criadoEm:agora(),atualizadoEm:agora(),por:meuNome()};
+    if(NR.recebi){r.pagoEm=data;r.valorPago=valor}
+    put('receber','nr_'+uid(),r);UI.finComp=data.slice(0,7);closeModal();
+    toast(NR.recebi?'Receita lançada como PAGA':data<hoje()?'Receita lançada como VENCIDA':'Receita lançada EM ABERTO')});
+}
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-nr-novo]');if(!b)return;ev.preventDefault();novaReceita()});
 
 /* ---------- Senha e privacidade do Financeiro ---------- */
 const brlF=v=>FIN.oculto||!finLiberado()?'R$ ••••':brl(v);
@@ -6513,6 +6622,17 @@ function museMenu(){
   $('#museSo').addEventListener('click',()=>{closeModal();museAbrir()});
   $('#museDia').addEventListener('click',async()=>{await copiarTexto(museResumo(),'Resumo copiado. Cole na Muse (Ctrl+V).');closeModal();museAbrir()});
 }
+/* ---------- Acessar a web (botão do globo no Painel) ---------- */
+function webMenu(){const N=window.GT_NAV,dentro=N&&(N.pc()||N.app());const site=(GT&&GT.siteUrl)||location.href.split('#')[0].split('?')[0];
+  const ir=t=>{t=String(t||'').trim();if(!t){N.abrir('');return}const u=/^https?:\/\//i.test(t)?t:/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(t)?'https://'+t:'https://www.google.com/search?q='+encodeURIComponent(t);N.abrir(u)};
+  const atalhos=[['Google','https://www.google.com/'],['Receita Federal','https://www.gov.br/receitafederal/'],['e-CAC','https://cav.receita.fazenda.gov.br/'],['Portal do Empreendedor','https://www.gov.br/empresas-e-negocios/pt-br/empreendedor'],['WhatsApp Web','https://web.whatsapp.com/']];
+  openModal(`${mh('Acessar a web')}<form id="webf"><div class="mb"><p class="muted" style="margin:0 0 10px">${dentro?'Abre no navegador do sistema, com abas e logins salvos.':'Abre numa aba nova do navegador.'}</p>
+    <div style="display:flex;gap:6px"><input class="inp" id="web_u" style="flex:1" autocomplete="off" placeholder="Endereço do site ou o que pesquisar"><button class="btn pri" type="submit">Abrir</button></div>
+    <div class="bar" style="gap:6px;margin-top:12px;flex-wrap:wrap">${atalhos.map(([n,u])=>`<button type="button" class="btn sm" data-webu="${esc(u)}">${esc(n)}</button>`).join('')}</div>
+    ${dentro?`<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"><button type="button" class="btn sm ghost" id="webSite">Abrir o Painel no navegador do computador/celular</button></div>`:''}</div></form>`);
+  $('#webf').addEventListener('submit',ev=>{ev.preventDefault();ir(val('web_u'));closeModal()});
+  $('#webf').addEventListener('click',ev=>{const b=ev.target.closest('[data-webu]');if(b){ev.preventDefault();N.abrir(b.dataset.webu);closeModal()}});
+  const bs=$('#webSite');if(bs)bs.onclick=()=>{closeModal();const B=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Browser;if(N.app()&&B&&B.open)B.open({url:site}).catch(()=>window.open(site,'_blank'));else window.open(site,'_blank')}}
 /* ---------- Assistente (chat com ações e Google Drive) ---------- */
 const AS={msgs:[],busy:false,ctl:null,sample:null,open:false};
 const AS_TIPOS_CT=['WhatsApp','Ligação','E-mail','Reunião','Solicitação','Observação'];
@@ -7264,7 +7384,7 @@ menuM.addEventListener('click',ev=>{if(ev.target.closest('.btn')){menuM.hidden=t
 $('#btnIA').addEventListener('click',()=>iaModal());
 $('#btnAs').addEventListener('click',()=>{AS.open?asFechar():asAbrir()});
 try{const bm=$('#btnMuse');if(bm&&APP_PAINEL){bm.hidden=false;bm.addEventListener('click',museMenu)}}catch(e){}
-try{const bn=$('#btnNav'),N=window.GT_NAV;if(bn&&N&&(N.pc()||N.app())){bn.hidden=false;bn.addEventListener('click',()=>N.abrir())}}catch(e){}
+try{const bn=$('#btnNav'),N=window.GT_NAV;if(bn&&N&&(APP_PAINEL||N.pc()||N.app())){bn.hidden=false;bn.addEventListener('click',()=>APP_PAINEL?webMenu():N.abrir())}}catch(e){}
 $('#btnWA').addEventListener('click',()=>iaModal('whatsapp'));
 document.addEventListener('click',ev=>{if(ev.target.closest&&ev.target.closest('#gNow'))gcalSync(true)});
 $('#btnImport').addEventListener('click',importModal);
@@ -8105,6 +8225,7 @@ function recCategorias(ano){
     let meses=0,rec=0;for(let m=1;m<=12;m++){const comp=ano+'-'+pad(m);if(finIni(e)&&finIni(e)>comp)continue;meses++;const p=D.pagamentos&&D.pagamentos.get(id+'_'+comp);if(p&&p.pagoEm)rec+=(p.valorPago!=null?+p.valorPago:+(p.valor!=null?p.valor:e.honorario))||0}
     add(reg,'mensal',meses*e.honorario,rec,1)});
   irpfFinLista().filter(r=>irTem(r)&&String(r.ano||'')===ano).forEach(r=>add('Imposto de Renda','ir',irCob(r),irRec(r),1));
+  (D.receber||new Map()).forEach(r=>{if(!r.servico||!(+r.valor>0))return;if(String(r.pagoEm||r.venc||'').slice(0,4)!==ano)return;add('Avulso · '+r.servico,'avulso',+r.valor,r.pagoEm?(r.valorPago!=null&&r.valorPago!==''?+r.valorPago:+r.valor):0,+r.qtd||1)});
   [['abertura','Abertura de CNPJ'],['baixa','Baixa / Distrato']].forEach(([col,nome])=>{if(!D[col])return;D[col].forEach(r=>{if(!(+r.valor>0))return;const ref=String(r.pagoEm||r.criadoEm||'').slice(0,4);if(ref!==ano)return;add(nome,col,+r.valor||0,r.pago?(r.valorPago!=null&&r.valorPago!==''?+r.valorPago:+r.valor):0,1)})});
   return Object.values(cats).sort((a,b)=>b.rec-a.rec||b.cob-a.cob)}
 function finReceitasHtml(){
@@ -8113,7 +8234,7 @@ function finReceitasHtml(){
   const mensal=cats.filter(c=>c.grp==='mensal');const mRec=mensal.reduce((s,c)=>s+c.rec,0),mCob=mensal.reduce((s,c)=>s+c.cob,0);
   const grupos=[['Mensal (todas as empresas)',mRec,mCob],...cats.filter(c=>c.grp!=='mensal').map(c=>[c.k,c.rec,c.cob])].sort((a,b)=>b[1]-a[1]||b[2]-a[2]);
   const top=grupos[0]&&(grupos[0][1]||grupos[0][2])?grupos[0]:null;const pct=v=>totRec?Math.round(v/totRec*100)+'%':'—';
-  const cor={mensal:'var(--acc)',ir:'#C77DFF',abertura:'#2FB57A',baixa:'#E0A030'};
+  const cor={mensal:'var(--acc)',ir:'#C77DFF',abertura:'#2FB57A',baixa:'#E0A030',avulso:'#8B7CF6'};
   return `<div class="bar"><b style="font-size:16px">Receitas por tipo</b><select class="sel" data-recano style="max-width:110px">${anos.map(y=>`<option ${y===ano?'selected':''}>${y}</option>`).join('')}</select><span style="flex:1"></span></div>
    <div class="tiles" style="grid-template-columns:repeat(3,minmax(0,1fr))">
     <div class="tile" style="--c:var(--grn);cursor:default"><span class="n" style="font-size:22px;color:var(--grn)">${brlF(totRec)}</span><span class="l">Recebido em ${esc(ano)}</span></div>
@@ -8126,7 +8247,7 @@ function finReceitasHtml(){
    </div></section>
    <section class="panel"><div class="ph"><h2>Detalhe</h2></div><div class="tw"><table class="ftable"><thead><tr><th>Tipo</th><th>Qtde</th><th>Recebido</th><th>Cobrado/previsto</th><th>A receber</th><th>% do recebido</th></tr></thead><tbody>
    ${cats.map(c=>`<tr><td><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${cor[c.grp]||'var(--acc)'};margin-right:6px"></span>${esc(c.k)}</td><td class="num">${c.n}</td><td class="num">${brlF(c.rec)}</td><td class="num">${brlF(c.cob)}</td><td class="num">${brlF(Math.max(0,c.cob-c.rec))}</td><td class="num">${pct(c.rec)}</td></tr>`).join('')}
-   </tbody></table></div><div style="padding:10px 16px;font-size:12px;color:var(--dim)">Mensal = honorário de cada empresa por regime (previsto = honorário × meses do ano). IR, abertura e baixa entram quando o “Valor cobrado” está preenchido.</div></section>`}
+   </tbody></table></div><div style="padding:10px 16px;font-size:12px;color:var(--dim)">Mensal = honorário de cada empresa por regime (previsto = honorário × meses do ano). IR, abertura e baixa entram quando o “Valor cobrado” está preenchido. Avulso = receitas lançadas em “+ Nova receita”, por serviço.</div></section>`}
 document.addEventListener('change',e=>{if(e.target&&e.target.hasAttribute&&e.target.hasAttribute('data-recano')){UI.recAno=e.target.value;render()}});
 
 /* ================= Dieta e treino (pessoal) ================= */
@@ -8369,7 +8490,7 @@ function vInadimplencia(){
    <div class="tiles" style="grid-template-columns:repeat(4,minmax(0,1fr));padding:0 16px 10px">${k.map(([l,v,red])=>`<div class="tile"><span class="n" style="font-size:20px${red?';color:var(--red)':''}">${v}</span><span class="l">${l}</span></div>`).join('')}</div>
    <div style="padding:0 16px 10px;font-size:12.5px;color:var(--mut)">A régua sobe sozinha pelo atraso: até 15 dias = 1º lembrete, 16–45 = cobrança, acima de 45 = aviso final. O botão do WhatsApp já vem com o texto no tom certo e marca a cobrança.</div>
    <div style="padding:0 16px 6px"><div class="sec-t">Pessoa Jurídica · honorários</div></div>
-   ${vis.length?`<div class="rows">${vis.map(g=>{const est=finReguaEstagio(g.max),e=g.e,ult=e.cobEm;return `<div class="row" style="cursor:default;flex-wrap:wrap;gap:8px"><div class="main-t" style="min-width:200px"><div>${esc(e.fantasia||e.razao)}</div><div class="sub">${g.itens.map(x=>MESES[+x.comp.slice(5)-1].slice(0,3)+'/'+x.comp.slice(2,4)).join(' · ')} · mais antigo há ${g.max} dias${ult?' · cobrado '+quando(ult):''}</div></div>
+   ${vis.length?`<div class="rows">${vis.map(g=>{const est=finReguaEstagio(g.max),e=g.e,ult=e.cobEm;return `<div class="row" style="cursor:default;flex-wrap:wrap;gap:8px"><div class="main-t" style="min-width:200px"><div>${esc(e.fantasia||e.razao)}${tagLinha(g.itens[0])}</div><div class="sub">${g.itens.map(x=>MESES[+x.comp.slice(5)-1].slice(0,3)+'/'+x.comp.slice(2,4)).join(' · ')} · mais antigo há ${g.max} dias${ult?' · cobrado '+quando(ult):''}</div></div>
      <span class="flag ${REGUA_L[est][1]}">${REGUA_L[est][0]}</span><span class="flag red">${plural(g.itens.length,'mês','meses')}</span><b class="mono" style="min-width:95px;text-align:right">${brlF(g.total)}</b>
      ${e.whatsapp?`<a class="wabtn" href="${waLink(e.whatsapp,finMsgRegua(g))}" target="_blank" rel="noopener" title="Cobrar no WhatsApp" data-cobreg="${g.id}">${svg('wa',2)}</a>`:''}
      <button class="btn ghost sm" data-cobreg="${g.id}">Registrar cobrança</button>
