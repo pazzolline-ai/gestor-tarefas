@@ -104,7 +104,7 @@ async function navegador(apps) {
   diz(rd.status === 0 ? 'OK' : 'FALHOU', 'testes do Radar (lógica)', rd.status === 0 ? '' : rd.stdout.slice(-1500));
   const tv = roda(process.execPath, ['--test', '.claude/hooks/trava.test.js']);
   diz(tv.status === 0 ? 'OK' : 'FALHOU', 'testes da trava da equipe', tv.status === 0 ? '' : tv.stdout.slice(-1500));
-  // Mesmo recorte do workflow robo-das.yml: a sessão assistida (test_assistido.py) fica de fora aqui também.
+  // A sessão assistida (test_assistido.py) abre navegador: roda à parte, só na verificação completa. O workflow robo-das.yml não a roda.
   let robo = null;
   if (python) {
     if (roda(python, ['-c', 'import pytest,httpx,cryptography,pypdf,apscheduler,keyring,openpyxl']).status) diz('PULADO', 'testes da Central de DAS MEI', 'Faltam dependências: pip install pytest -r central_das_mei/requirements.txt');
@@ -128,6 +128,17 @@ async function navegador(apps) {
     else await navegador(apps);
   }
   if (robo) { const p = await robo; diz(p.status === 0 ? 'OK' : 'FALHOU', 'testes da Central de DAS MEI (sem a sessão assistida)', p.status === 0 ? p.stdout.trim().split('\n').pop() : p.stdout.slice(-1500)) }
+  if (rapido) diz('PULADO', 'sessão assistida do robô', 'opção --rapido');
+  else if (robo) {
+    const args = ['-m', 'pytest', '-q', '-p', 'no:cacheprovider', 'tests/test_assistido.py'], dir = path.join(RAIZ, 'central_das_mei');
+    // O defeito do PDF aberto na tela só aparece com janela; sem monitor, o xvfb-run faz o papel dele.
+    const xvfb = process.platform === 'linux' && !process.env.DISPLAY && roda('which', ['xvfb-run']).status === 0;
+    if (roda(python, ['-c', 'import playwright']).status) diz('PULADO', 'sessão assistida do robô', 'Falta o Playwright do Python');
+    else {
+      const p = await (xvfb ? rodaJunto('xvfb-run', ['-a', python, ...args], dir) : rodaJunto(python, args, dir));
+      diz(p.status === 0 ? 'OK' : 'FALHOU', 'sessão assistida do robô', p.status === 0 ? p.stdout.trim().split('\n').pop() : p.stdout.slice(-1500));
+    }
+  }
   console.log(`\nResultado: ${res.OK} OK, ${res.FALHOU} falhou, ${res.PULADO} pulado`);
   process.exit(res.FALHOU ? 1 : res.PULADO ? 2 : 0);
 })();

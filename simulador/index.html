@@ -114,7 +114,7 @@ details summary{cursor:pointer;color:var(--sky);min-height:44px;display:flex;ali
 <div class="f"><label for="issf">ISS fixo mensal da PF, uniprofissional (R$, substitui o %)</label><input id="issf" type="number" step="10" value="0"></div>
 <div class="f"><label for="pl">Pró-labore no Simples (% do faturamento)</label><input id="pl" type="number" step="1" value="28"></div>
 <div class="f"><label for="hon">Honorário contábil mensal (R$)</label><input id="hon" type="number" step="50" value="500"></div>
-<div class="f"><label for="teto">Teto do INSS (R$)</label><input id="teto" type="number" step="0.01" value="8157.41"></div>
+<div class="f"><label for="teto">Teto do INSS (R$)</label><input id="teto" type="number" step="0.01" value="8475.55"></div>
 </details>
 </div>
 
@@ -194,7 +194,7 @@ const irMes=b=>{
 };
 const red={reg:.3,sau:.6,ger:0};
 let ano='2027',prof=0;
-const P=()=>({cat:$('cat').value,an:$('anx').value,desp:num('desp'),ref:num('ref')/100,iss:num('iss')/100,issf:num('issf'),plp:num('pl')/100,hon:num('hon'),teto:num('teto')||8157.41});
+const P=()=>({cat:$('cat').value,an:$('anx').value,desp:num('desp'),ref:num('ref')/100,iss:num('iss')/100,issf:num('issf'),plp:num('pl')/100,hon:num('hon'),teto:num('teto')||8475.55});
 function sim(fat,p){
  const nano=p.cat==='ger'&&fat*12<=55000&&ano==='2027';
  const iva=nano?0:fat*p.ref*(1-red[p.cat]);

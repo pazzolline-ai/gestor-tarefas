@@ -9,8 +9,8 @@ const fs = require('fs'), os = require('os'), path = require('path'), crypto = r
 const RAIZ = fs.realpathSync(path.resolve(__dirname, '..', '..'));
 const TRAVAS = path.join(os.tmpdir(), 'equipe-travas-' + crypto.createHash('sha1').update(RAIZ).digest('hex').slice(0, 12));
 const VALIDADE = 60 * 60e3; // agente interrompido não segura o arquivo para sempre
-const EDITA = ['front-end', 'back-end', 'database-engineer', 'qa-engineer', 'orquestrador'];
-const EQUIPE = [...EDITA, 'arquiteto', 'ui-ux-designer', 'security-engineer', 'performance-engineer', 'product-manager'];
+const EDITA = ['front-end', 'back-end', 'database-engineer', 'qa-engineer', 'orquestrador', 'automacao', 'especialista-ia', 'auditor'];
+const EQUIPE = [...EDITA, 'arquiteto', 'ui-ux-designer', 'security-engineer', 'performance-engineer', 'product-manager', 'especialista-contabil', 'pesquisador'];
 
 const nega = motivo => { process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: 'Trava da equipe: ' + motivo } })); process.exit(0) };
 const le = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')) } catch (e) { return null } };
@@ -133,7 +133,7 @@ function antes(d) {
     if (!EDITA.includes(tipo)) nega(`${tipo} só analisa. Descreva a mudança no relatório para quem implementa.`);
     if (rel === 'controle/index.html') nega('controle/index.html é gerado por controle/montar.py. Edite o index.html ou os módulos de controle/.');
     if (/^\.claude\/(hooks|agents|skills)\/|^\.claude\/settings|^CLAUDE\.md$/.test(rel)) nega('a configuração da equipe só muda na sessão principal, a pedido do usuário.');
-    if (tipo === 'qa-engineer' && !/(^|\/)(tests|testes)\/|^\.claude\/equipe\//.test(rel)) nega('o QA só edita testes. Descreva o problema e devolva para quem implementa.');
+    if (/^(qa-engineer|auditor)$/.test(tipo) && !/(^|\/)(tests|testes)\/|^\.claude\/equipe\//.test(rel)) nega(tipo + ' só edita testes. Descreva o problema e devolva para quem implementa.');
     if (tipo === 'orquestrador' && !/^\.claude\/equipe\//.test(rel)) nega('o orquestrador delega; quem edita o código é o especialista.');
     renovar(d.agent_id);
     return reservar(rel, d.agent_id, tipo);

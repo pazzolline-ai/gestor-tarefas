@@ -30,7 +30,18 @@ test('um arquivo por agente, liberado no fim', () => {
   A.equal(nega(ed('back-end', 'b', 'index.html')), false);
   const rel = path.join(raiz, '.claude/equipe/relatorios'); A.ok(fs.readdirSync(rel).some(n => n.endsWith('front-end.md')));
 });
+test('a trava conhece todos os agentes', () => {
+  const pasta = path.join(__dirname, '..', 'agents');
+  for (const f of fs.readdirSync(pasta)) {
+    const s = fs.readFileSync(path.join(pasta, f), 'utf8'), tipo = s.match(/^name: (.+)$/m)[1], ferramentas = s.match(/^tools: (.+)$/m)[1].split(', ');
+    A.equal(nega(sh('git push', tipo)), true, tipo);
+    A.equal(nega(ed(tipo, 'k-' + tipo, 'radar/testes/' + tipo + '.test.js')), !ferramentas.includes('Edit') || tipo === 'orquestrador', tipo);
+    for (const w of ['WebSearch', 'WebFetch']) A.ok(ferramentas.includes(w), tipo + ' sem ' + w);
+    A.match(s, /^skills: .*pesquisa/m);
+  }
+});
 test('cada um no seu papel', () => {
+  A.equal(nega(ed('auditor', 'd', 'index.html')), true);
   A.equal(nega(ed('arquiteto', 'c', 'radar/app.js')), true);
   A.equal(nega(ed('qa-engineer', 'd', 'radar/app.js')), true);
   A.equal(nega(ed('qa-engineer', 'd', 'radar/testes/novo.test.js')), false);
