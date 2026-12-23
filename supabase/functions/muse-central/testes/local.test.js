@@ -47,6 +47,8 @@ test('credor marcado sem fala de pagamento é menção; comprovante esquecido na
   const x = { b_quem_recebe: 'escritorio_de_contabilidade', c_pagamento: 'nenhum', f_mencao: 'fala_com_o_escritorio_e_espera_resposta', a_leitura: 'Ana pediu a folha de pagamento.' };
   const m = ler(x, { eventos: ev('já pedi 2x a folha do pessoal') }).alertas; assert.deepEqual(m.map(a => [a.categoria, a.natureza_pagamento]), [['mencao', 'nao_se_aplica']]);
   assert.deepEqual(ler(x, { eventos: ev('segue comprovante') }).alertas.map(a => a.categoria + ':' + a.assunto), ['honorario:comprovante']);
+  assert.deepEqual(ler({ ...x, h_prioridade: 'baixa', k_providencia: 'Nada a fazer.' }, { eventos: ev('Já paguei a mensalidade') }).alertas.map(a => a.assunto), ['confirmacao_pagamento']);
+  assert.deepEqual(cats({ ...ALVARA, h_prioridade: 'baixa', k_providencia: 'Nada a fazer.' }), []);
 });
 test('marcação avisada pela Meta vira menção mesmo sem texto e mesmo que a IA não veja', () => {
   const eventos = [{ ...ev('')[0], extra: { tipo: 'mencao_story' } }];

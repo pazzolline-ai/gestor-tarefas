@@ -36,10 +36,10 @@ Preencha nesta ordem:
  - outro_servico: escola, academia, sistema, advogado, condomínio.
  - cliente_quer_receber: boleto que o cliente emitiu para os clientes dele.
  Se "anteriores" ou outra mensagem diz de que é o boleto, vale isso. Se paga o escritório E outra coisa, escolha escritorio_de_contabilidade.
-3. c_pagamento: o que a pessoa faz sobre esse pagamento. Perguntar valor ou preço é duvida_valor; pedir boleto, Pix ou segunda via é solicitacao_boleto. Se b_quem_recebe é o escritório ou nao_diz_a_quem, quase nunca é "nenhum".
+3. c_pagamento: o que a pessoa faz sobre esse pagamento. Perguntar valor ou preço é duvida_valor; pedir boleto, Pix ou segunda via é solicitacao_boleto; dizer que já pagou é confirmacao_pagamento; mandar comprovante é comprovante; pedir mais prazo ou desconto é negociacao; dizer que está atrasado ou vai atrasar é atraso. Se b_quem_recebe é o escritório ou nao_diz_a_quem, quase nunca é "nenhum".
 4. d_licenca: "sim_da_empresa_do_cliente" se é alvará, licença, vistoria, fiscal, lacre, multa ou papel da prefeitura, bombeiros, vigilância sanitária ou meio ambiente para a EMPRESA do cliente funcionar, mesmo sem a palavra alvará. Inclui a taxa anual de licença (TLF, TFF, TFE) e o certificado dos bombeiros (CERCON, AVCB, CLCB) ("o papel da parede venceu", "fiscal na porta", "pode abrir loja nessa rua?", "a sala não tem habite-se"). "nao" para: alvará de juiz, licença-maternidade, licença de programa, habilitação ou vistoria de carro e caminhão, obra da casa, IPTU, fiscal do trabalho, fiscal de caixa, notícia encaminhada, história de outra pessoa.
 5. f_mencao: a pessoa fala com o dono, com o escritório ("contabilidade", "vocês") ou deles? Nome com erro de digitação ou apelido conta. Quem tem o mesmo nome mas outro sobrenome, profissão ou é cidade, loja, jogador, santo: outra_pessoa_ou_lugar_com_o_mesmo_nome. Pergunta em comentário do Instagram do escritório: fala_com_o_escritorio_e_espera_resposta. Só "oi" ou "obrigado": so_cumprimento_ou_agradecimento. Elogio, reclamação ou indicação do escritório: fala_bem_ou_mal_do_escritorio. Outra contabilidade: nao_cita. Só o primeiro nome, em grupo, sem mais nada que ajude: nao_da_para_saber_se_e_ele.
-6. g_resolvido_ou_propaganda: true se já se resolveu, ou se é propaganda, corrente, piada, notícia ou resposta automática.
+6. g_resolvido_ou_propaganda: true se já se resolveu ("chegou o alvará novo, obrigada"), ou se é propaganda, corrente, piada, notícia ou resposta automática.
 7. h_prioridade: urgente = risco hoje ou amanhã, fiscal na porta, lacrado; alta = multa, atraso, reclamação, prazo de até 7 dias; normal; baixa = só informa.
 8. i_certeza, j_resumo (quem precisa do quê), k_providencia (próximo passo do escritório, começando com verbo) e l_prazo (AAAA-MM-DD só se foi dito; senão null).
 
@@ -89,11 +89,14 @@ export function fichaParaAlertas(f, { conversa = {}, eventos = [], abertos = [],
   const marcado = eventos.some(e => /^mencao_/.test(e.extra?.tipo)), marcar = () => { if (marcado && !alertas.some(a => a.categoria === 'mencao')) novo('mencao', 'marcacao_instagram', { confianca: 0.9 }); return alertas; };
   // Às vezes o modelo marca o escritório como credor só porque a pessoa falou com ele: sem nenhuma palavra de pagamento, não é honorário
   const falado = simples([f.a_leitura, ...eventos.map(e => e.texto)].join(' ')), dePagamento = /honorari|mensalidade|boleto|\bpix\b|comprovante|cobranca|\bpag(o|a|ar|uei|ou|amos|aram)\b/.test(falado);
-  if (f.b_quem_recebe === CREDORES[1] && f.c_pagamento === 'nenhum') f = dePagamento ? { ...f, c_pagamento: eventos.some(e => /comprovante/.test(simples(e.texto))) ? 'comprovante' : 'nenhum' } : { ...f, b_quem_recebe: CREDORES[0] };
+  if (f.b_quem_recebe === CREDORES[1] && f.c_pagamento === 'nenhum') {
+    const disse = re => eventos.some(e => re.test(simples(e.texto)));
+    f = dePagamento ? { ...f, c_pagamento: disse(/comprovante/) ? 'comprovante' : disse(/(?<!nao )\b(paguei|pagamos|ja pago|foi pago|fiz o pix)\b/) ? 'confirmacao_pagamento' : 'nenhum' } : { ...f, b_quem_recebe: CREDORES[0] };
+  }
   // Resumo e mensagem são os mesmos em todos os alertas da ficha: se falam (ou podem falar) de honorário, todos ficam reservados a quem vê honorário
   const reservado = f.b_quem_recebe === CREDORES[1] || (f.b_quem_recebe === 'nao_diz_a_quem' && f.c_pagamento !== 'nenhum');
   const honorarios = f.b_quem_recebe === CREDORES[1], terceiro = CREDORES.indexOf(f.b_quem_recebe) > 2;
-  if (f.g_resolvido_ou_propaganda === true) {
+  if (f.g_resolvido_ou_propaganda === true || (f.h_prioridade === 'baixa' && /^nada a fazer/i.test(f.k_providencia || ''))) {
     // "Já paguei os honorários" parece resolvido, mas é justamente o que o escritório precisa saber
     if (honorarios && ['confirmacao_pagamento', 'comprovante'].includes(f.c_pagamento)) novo('honorario', f.c_pagamento);
     return marcar();
