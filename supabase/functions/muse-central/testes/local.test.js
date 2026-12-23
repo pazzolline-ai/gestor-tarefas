@@ -56,3 +56,9 @@ test('marcação avisada pela Meta vira menção mesmo sem texto e mesmo que a I
   const eventos = [{ ...ev('')[0], extra: { tipo: 'mencao_story' } }];
   assert.deepEqual(ler({ g_resolvido_ou_propaganda: true }, { eventos }).alertas.map(a => a.assunto), ['marcacao_instagram']);
 });
+test('elogio não some; nome escrito na mensagem e negado pela IA vira dúvida', () => {
+  assert.deepEqual(cats({ f_mencao: 'fala_bem_ou_mal_do_escritorio', h_prioridade: 'baixa', k_providencia: 'Nada a fazer.' }), ['mencao']);
+  const x = { f_mencao: 'nao_cita', k_providencia: 'Ver a nota.' };
+  for (const t of ['Lucas, consegue ver pra mim?', 'a contabilidade consegue ver a nota?']) assert.deepEqual(cats(x, { eventos: ev(t) }), ['duvida:mencao'], t);
+  assert.deepEqual(cats(x, { eventos: ev('bom dia, grupo') }), []); assert.deepEqual(cats({ ...x, f_mencao: 'outra_pessoa_ou_lugar_com_o_mesmo_nome' }, { eventos: ev('Lucas Silva fez gol') }), []);
+});

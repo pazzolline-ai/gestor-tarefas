@@ -32,13 +32,13 @@ Preencha nesta ordem:
  - escritorio_de_contabilidade: boleto, Pix, mensalidade, valor ou honorários da contabilidade, do contador ou "de vocês". "A mensalidade" ou "meu boleto", sem outro nome na conversa, também é o escritório.
  - nao_diz_a_quem: "me manda o boleto", "segue comprovante", "paguei os dois", sem nada na conversa que explique.
  - imposto_ou_guia: DAS, DARF, INSS, FGTS, IPTU, IPVA, Simples, "guia".
- - agua_luz_internet_aluguel; fornecedor_ou_compra; financiamento_ou_cartao.
+ - agua_luz_internet_aluguel; financiamento_ou_cartao; fornecedor_ou_compra: mercadoria, material, peça, matéria-prima, mesmo que mandem o boleto ou o comprovante só para o escritório lançar.
  - outro_servico: escola, academia, sistema, advogado, condomínio.
  - cliente_quer_receber: boleto que o cliente emitiu para os clientes dele.
  Se "anteriores" ou outra mensagem diz de que é o boleto, vale isso. Se paga o escritório E outra coisa, escolha escritorio_de_contabilidade.
 3. c_pagamento: o que a pessoa faz sobre esse pagamento. Perguntar valor ou preço é duvida_valor; pedir boleto, Pix ou segunda via é solicitacao_boleto; dizer que já pagou é confirmacao_pagamento; mandar comprovante é comprovante; pedir mais prazo ou desconto é negociacao; dizer que está atrasado ou vai atrasar é atraso. Se b_quem_recebe é o escritório ou nao_diz_a_quem, quase nunca é "nenhum".
 4. d_licenca: "sim_da_empresa_do_cliente" se é alvará, licença, vistoria, fiscal, lacre, multa ou papel da prefeitura, bombeiros, vigilância sanitária ou meio ambiente para a EMPRESA do cliente funcionar, mesmo sem a palavra alvará. Inclui a taxa anual de licença (TLF, TFF, TFE) e o certificado dos bombeiros (CERCON, AVCB, CLCB) ("o papel da parede venceu", "fiscal na porta", "pode abrir loja nessa rua?", "a sala não tem habite-se"). "nao" para: alvará de juiz, licença-maternidade, licença de programa, habilitação ou vistoria de carro e caminhão, obra da casa, IPTU, fiscal do trabalho, fiscal de caixa, notícia encaminhada, história de outra pessoa.
-5. f_mencao: a pessoa fala com o dono, com o escritório ("contabilidade", "vocês") ou deles? Nome com erro de digitação ou apelido conta. Quem tem o mesmo nome mas outro sobrenome, profissão ou é cidade, loja, jogador, santo: outra_pessoa_ou_lugar_com_o_mesmo_nome. Pergunta em comentário do Instagram do escritório: fala_com_o_escritorio_e_espera_resposta. Só "oi" ou "obrigado": so_cumprimento_ou_agradecimento. Elogio, reclamação ou indicação do escritório: fala_bem_ou_mal_do_escritorio. Outra contabilidade: nao_cita. Só o primeiro nome, em grupo, sem mais nada que ajude: nao_da_para_saber_se_e_ele.
+5. f_mencao: a pessoa fala com o dono, com o escritório ("contabilidade", "vocês") ou deles? Nome com erro de digitação ou apelido conta. Nome dele no começo da frase, seguido de vírgula, é a pessoa chamando ele. Pedido a "a contabilidade" ou "o contador", também em grupo, é fala_com_o_escritorio_e_espera_resposta. Quem tem o mesmo nome mas outro sobrenome, profissão ou é cidade, loja, jogador, santo: outra_pessoa_ou_lugar_com_o_mesmo_nome. Pergunta em comentário do Instagram do escritório: fala_com_o_escritorio_e_espera_resposta. Só "oi" ou "obrigado": so_cumprimento_ou_agradecimento. Elogio, reclamação ou indicação do escritório: fala_bem_ou_mal_do_escritorio. Outra contabilidade: nao_cita. Só o primeiro nome, em grupo, sem mais nada que ajude: nao_da_para_saber_se_e_ele.
 6. g_resolvido_ou_propaganda: true se já se resolveu ("chegou o alvará novo, obrigada"), ou se é propaganda, corrente, piada, notícia ou resposta automática.
 7. h_prioridade: urgente = risco hoje ou amanhã, fiscal na porta, lacrado; alta = multa, atraso, reclamação, prazo de até 7 dias; normal; baixa = só informa.
 8. i_certeza, j_resumo (quem precisa do quê), k_providencia (próximo passo do escritório, começando com verbo) e l_prazo (AAAA-MM-DD só se foi dito; senão null).
@@ -77,6 +77,12 @@ function daCasa(autor, { nomes_mencao = [], escritorio = '' }) {
   return !!a && ((casa.length > 4 && a.includes(casa)) || nomes_mencao.some(n => simples(n).includes(' ') && simples(n) === a));
 }
 
+// A IA disse que ninguém foi citado, mas o nome ou "a contabilidade" está escrito na mensagem: a contradição vai para uma pessoa conferir
+function citaACasa(eventos, { nomes_mencao = [], escritorio = '' }) {
+  const t = ' ' + eventos.map(e => simples(e.texto)).join(' ') + ' ', nomes = [...nomes_mencao, escritorio].map(simples).filter(n => n.length > 2);
+  return nomes.some(n => t.includes(' ' + n + ' ')) || /\b(a|da|na|pra|pela) contabilidade\b/.test(t);
+}
+
 export function fichaParaAlertas(f, { conversa = {}, eventos = [], abertos = [], config = {} } = {}) {
   const ids = eventos.map(e => Number(e.id)), alertas = [];
   if (eventos.length && eventos.every(e => daCasa(e.autor, config))) return [];
@@ -98,7 +104,8 @@ export function fichaParaAlertas(f, { conversa = {}, eventos = [], abertos = [],
   // Resumo e mensagem são os mesmos em todos os alertas da ficha: se falam (ou podem falar) de honorário, todos ficam reservados a quem vê honorário
   const reservado = f.b_quem_recebe === CREDORES[1] || (f.b_quem_recebe === 'nao_diz_a_quem' && f.c_pagamento !== 'nenhum');
   const honorarios = f.b_quem_recebe === CREDORES[1], terceiro = CREDORES.indexOf(f.b_quem_recebe) > 2;
-  if (f.g_resolvido_ou_propaganda === true || (f.h_prioridade === 'baixa' && /^nada a fazer/i.test(f.k_providencia || ''))) {
+  const nadaAFazer = /^nada a fazer/i.test(f.k_providencia || '');
+  if (f.g_resolvido_ou_propaganda === true || (f.h_prioridade === 'baixa' && nadaAFazer && f.f_mencao !== MENCAO[2])) {
     // "Já paguei os honorários" parece resolvido, mas é justamente o que o escritório precisa saber
     if (honorarios && ['confirmacao_pagamento', 'comprovante'].includes(f.c_pagamento)) novo('honorario', f.c_pagamento);
     return marcar();
@@ -116,7 +123,7 @@ export function fichaParaAlertas(f, { conversa = {}, eventos = [], abertos = [],
     if (f.f_mencao === MENCAO[1] || f.f_mencao === MENCAO[2]) {
       // Pagamento a terceiros não vira menção só porque a mensagem é para o escritório
       if (!terceiro || f.f_mencao === MENCAO[2]) novo('mencao', f.f_mencao === MENCAO[2] ? 'citacao' : conversa.tipo === 'publicacao' ? 'comentario_instagram' : 'pedido_direto');
-    } else if (f.f_mencao === MENCAO[5]) novo('duvida', 'possivel_homonimo', { possivel: 'mencao', confianca: 0.5 });
+    } else if (f.f_mencao === MENCAO[5] || (f.f_mencao === MENCAO[0] && !terceiro && !nadaAFazer && citaACasa(eventos, config))) novo('duvida', f.f_mencao === MENCAO[5] ? 'possivel_homonimo' : 'pedido_direto', { possivel: 'mencao', confianca: 0.5 });
   }
   return marcar();
 }
