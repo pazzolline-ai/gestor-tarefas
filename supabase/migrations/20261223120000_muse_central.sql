@@ -865,7 +865,7 @@ end $$;
 create or replace function public.muse_coletor_sinal(p_org uuid, p_estado text, p_desde timestamptz default null) returns void language sql security definer set search_path = '' as $$
   update public.muse_config set coletor_em = now(), coletor_estado = case when p_estado in ('conectado','qr','desligado') then p_estado else 'desconectado' end,
     -- continua do mesmo lado (no ar ou fora): vale a data que já estava; computador que ficou mudo não pode dizer que seguiu conectado
-    coletor_desde = case when coletor_desde is not null and (coletor_estado = 'conectado') = (p_estado = 'conectado') and not (p_estado = 'conectado' and coletor_em < now() - interval '10 minutes') then coletor_desde
+    coletor_desde = case when coletor_desde is not null and (coletor_estado = 'desligado') = (p_estado = 'desligado') and (coletor_estado = 'conectado') = (p_estado = 'conectado') and not (p_estado = 'conectado' and coletor_em < now() - interval '10 minutes') then coletor_desde
       when p_desde between now() - interval '30 days' and now() then p_desde else now() end
    where org_id = p_org
 $$;

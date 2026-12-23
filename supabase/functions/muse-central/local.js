@@ -93,6 +93,8 @@ export function fichaParaAlertas(f, { conversa = {}, eventos = [], abertos = [],
     const disse = re => eventos.some(e => re.test(simples(e.texto)));
     f = dePagamento ? { ...f, c_pagamento: disse(/comprovante/) ? 'comprovante' : disse(/(?<!nao )\b(paguei|pagamos|ja pago|foi pago|fiz o pix)\b/) ? 'confirmacao_pagamento' : 'nenhum' } : { ...f, b_quem_recebe: CREDORES[0] };
   }
+  // A ficha se contradiz (há um pagamento, mas "não fala de pagamento"): vale como "não diz a quem", e uma pessoa confere
+  if (f.b_quem_recebe === CREDORES[0] && f.c_pagamento !== 'nenhum') f = { ...f, b_quem_recebe: 'nao_diz_a_quem' };
   // Resumo e mensagem são os mesmos em todos os alertas da ficha: se falam (ou podem falar) de honorário, todos ficam reservados a quem vê honorário
   const reservado = f.b_quem_recebe === CREDORES[1] || (f.b_quem_recebe === 'nao_diz_a_quem' && f.c_pagamento !== 'nenhum');
   const honorarios = f.b_quem_recebe === CREDORES[1], terceiro = CREDORES.indexOf(f.b_quem_recebe) > 2;
@@ -116,8 +118,6 @@ export function fichaParaAlertas(f, { conversa = {}, eventos = [], abertos = [],
       if (!terceiro || f.f_mencao === MENCAO[2]) novo('mencao', f.f_mencao === MENCAO[2] ? 'citacao' : conversa.tipo === 'publicacao' ? 'comentario_instagram' : 'pedido_direto');
     } else if (f.f_mencao === MENCAO[5]) novo('duvida', 'possivel_homonimo', { possivel: 'mencao', confianca: 0.5 });
   }
-  // A ficha se contradiz (há um pagamento, mas "não fala de pagamento"): uma pessoa confere
-  if (!alertas.length && f.c_pagamento !== 'nenhum' && f.b_quem_recebe === CREDORES[0]) novo('duvida', f.c_pagamento, { possivel: 'honorario', natureza_pagamento: 'indefinido', confianca: 0.5 });
   return marcar();
 }
 

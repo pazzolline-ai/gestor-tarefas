@@ -37,6 +37,8 @@ test('pedido: mascarado, sem título, texto longo cortado e campos em ordem alfa
 test('mensagem com alvará e honorário: os dois alertas ficam reservados, e pagamento contraditório vira dúvida', () => {
   assert.deepEqual(ler({ ...ALVARA, ...HONORARIO }).alertas.map(a => a.natureza_pagamento), ['honorario_contabil', 'honorario_contabil']);
   assert.equal(ler(ALVARA).alertas[0].natureza_pagamento, 'nao_se_aplica'); assert.deepEqual(cats({ c_pagamento: 'comprovante' }), ['duvida:honorario']);
+  assert.deepEqual(cats({ c_pagamento: 'boleto_nao_recebido', f_mencao: 'fala_com_o_escritorio_e_espera_resposta' }), ['duvida:honorario']);
+  assert.deepEqual(ler({ ...ALVARA, c_pagamento: 'comprovante' }).alertas.map(a => a.natureza_pagamento), ['honorario_contabil']);
 });
 test('pagamento confirmado não some, honorário sem pedido claro vira dúvida e conta de terceiro não vira menção', () => {
   assert.deepEqual(cats({ ...HONORARIO, c_pagamento: 'confirmacao_pagamento', g_resolvido_ou_propaganda: true }), ['honorario']);

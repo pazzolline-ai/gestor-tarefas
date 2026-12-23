@@ -467,5 +467,5 @@ select t.ok('computador que ficou mudo não diz que seguiu conectado; data absur
 select t.sinal('desconectado', '-40 days') as x \gset
 select t.ok('computador que ficou mudo não diz que seguiu conectado; data absurda vira agora', t.desde('desconectado', '0'));
 select t.sinal('desligado', '-1 minute') as x \gset
-select t.ok('desligar de propósito não vira queda', (select coletor_estado = 'desligado' from public.muse_config where org_id = t.org('A')));
+select t.ok('desligar de propósito não vira queda e conta a hora em que foi desligado', t.desde('desligado', '-1 minute'));
 select t.como('dir','gestor',$$select public.muse_conversas_salvar('[{"plataforma":"whatsapp","externo_id":"titulo:c1","titulo":"c1","situacao":"ligada"},{"plataforma":"whatsapp","externo_id":"titulo:c2","titulo":"c2","situacao":"ligada"}]')$$) is null as x \gset

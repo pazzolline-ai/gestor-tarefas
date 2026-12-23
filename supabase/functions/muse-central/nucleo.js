@@ -269,6 +269,9 @@ export function interpretar(texto, { eventos = [], abertos = [], confiancaMin = 
     if (vistos.has(chave)) continue;
     vistos.add(chave); saida.push(alerta);
   }
+  // Dividem a mesma mensagem com um assunto de honorário: ficam reservados também
+  const honorario = a => (a.possivel || a.categoria) === 'honorario';
+  for (const a of saida) if (!honorario(a) && saida.some(b => honorario(b) && b.mensagens.some(m => a.mensagens.includes(m)))) a.natureza_pagamento = 'honorario_contabil';
   return { ok: true, alertas: saida, erro: null };
 }
 

@@ -23,19 +23,23 @@ Cada passo mexe em produção e precisa da autorização do dono.
 4. **Telas:** juntar o PR na `main`.
 5. **Programa do PC:** gerar e instalar a versão 1.8.0.
 6. **IA:** instalar o Ollama (https://ollama.com/download) e, em MUSE Central > Configurações > Inteligência, baixar o modelo (Qwen 3.5 de 4B, cerca de 3,3 GB, licença Apache 2.0) e clicar em Testar.
-7. **Ligar:** em Configurações, ler o aviso do WhatsApp e autorizar; em Conversas, escolher quais ler; por fim, ligar o módulo.
+7. **Ligar**, no programa do PC, em MUSE Central:
+   - Configurações > Inteligência: **Ligar neste computador** (a análise vem desligada);
+   - Configurações > Leitura do WhatsApp: ler o aviso, autorizar e **Ligar leitura neste computador**;
+   - Conversas: escolher quais serão lidas;
+   - Configurações: ligar o módulo.
 
 **Desfazer:** `supabase/reverter/20261223120000_muse_central.sql` remove só o que é da MUSE Central, com os alertas junto.
 
 ### Instagram
 
-Exige conta profissional e um app no painel da Meta. Segredos no servidor: `IG_APP_SECRET`, `IG_VERIFY_TOKEN`, `IG_TOKEN` e `MUSE_CONTAS_OFICIAIS`. O endereço do webhook é o da função com `?canal=instagram`. A ligação é feita no servidor; a tela só mostra o resultado. Sem isso, a tela mostra "Nenhuma conta conectada".
+Exige conta profissional e um app no painel da Meta. Segredos no servidor: `IG_APP_SECRET`, `IG_VERIFY_TOKEN`, `IG_TOKEN` e `MUSE_CONTAS_OFICIAIS`. O endereço do webhook é o da função com `?canal=instagram`. A conta também precisa ser cadastrada no banco, em `muse_contas`, por `muse_config_salvar` com `conta_instagram`. Isso é feito por quem cuida do servidor; a tela só mostra o resultado. Sem isso, a tela mostra "Nenhuma conta conectada".
 
 ## Quem vê e por quanto tempo
 
 - Vê a diretoria; os gestores, só se a diretoria liberar. Colaborador não vê.
 - Honorário não vai para o histórico do cliente, e a tarefa criada a partir dele sai sem os detalhes, porque a equipe lê os dois.
-- Mensagens e alertas vencem no prazo escolhido em Configurações. A limpeza roda todo dia às 3h17.
+- Mensagens e alertas vencem no prazo escolhido em Configurações. A limpeza roda todo dia às 3h17, pelo `pg_cron` do Supabase.
 - Dá para excluir um alerta, uma conversa, uma empresa ou tudo. Fica registrado quem excluiu, sem o texto.
 
 ## Testar
@@ -46,7 +50,7 @@ Exige conta profissional e um app no painel da Meta. Segredos no servidor: `IG_A
 | Programa do PC | `cd desktop && node --test testes/*.test.js` |
 | Banco (Postgres temporário) | `bash supabase/testes/muse_central.sh` |
 | Função e banco juntos | `node supabase/testes/integracao.mjs` |
-| Os 20 testes pedidos (IA real, mensagens inventadas) | `node supabase/testes/vinte.mjs` |
+| Os 20 testes pedidos (mensagens inventadas; itens 1 a 14 com a IA real no Ollama, 15 a 20 com resposta pronta) | `node supabase/testes/vinte.mjs` |
 | Acerto do modelo | `node supabase/functions/muse-central/testes/avaliar.mjs --ollama=MODELO` |
 | Telas | `node .claude/equipe/verificar.js` |
 

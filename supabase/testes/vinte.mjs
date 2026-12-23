@@ -193,4 +193,4 @@ if (quer(20)) {
 async function novoColetorEnvia() { const c = novoColetor(); c.captar(BOMBEIROS); await c.enviarAgora(); }
 
 console.log('\n# placar'); for (let n = 1; n <= 20; n++) if (quer(n)) console.log(`${String(n).padStart(2)} ${!placar[n] ? 'NÃO TESTADO' : placar[n].every(Boolean) ? 'PASSOU' : `FALHOU (${placar[n].filter(x => !x).length} de ${placar[n].length})`}`);
-process.exit(Object.values(placar).flat().every(Boolean) ? 0 : 1);
+process.exit(!Object.values(placar).flat().every(Boolean) ? 1 : casos.length && !temIA ? 3 : 0);
