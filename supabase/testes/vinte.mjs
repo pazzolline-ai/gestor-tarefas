@@ -96,6 +96,15 @@ const IA = [
   [13, 'cliente pelo telefone', p('Seu Nilo', FONE, 'os bombeiros marcaram vistoria aqui na tornearia pra semana que vem'), ['alvara'], 'tornearia'],
   [14, 'nomes parecidos: a filial', g('Boa Vista Filial', 'a vigilância sanitária passou aqui no mercado e deixou uma notificação'), ['alvara'], 'bv2'],
   [14, 'telefone de duas empresas: não escolhe, sugere', p('Dona Zuleica', FONE2, 'a prefeitura multou a gente porque o alvará da garagem tava vencido'), ['alvara'], null, ['irmaos1', 'irmaos2']],
+  // Casos da rodada final: escritos depois do último ajuste do prompt e antes de ver qualquer resposta da IA
+  [1, 'NOVO nome no fim da frase', g('Boa Vista Matriz', 'preciso de uma declaração de faturamento pra alugar o galpão novo, o Lucas faz isso?'), ['mencao'], 'bv1'],
+  [1, 'NOVO pede que ele ligue', g(J, 'Lucas me liga quando der, quero tirar uma dúvida sobre as férias da vendedora'), ['mencao'], 'jasmim'],
+  [2, 'NOVO nome do escritório', g('Boa Vista Filial', 'quem da Londe & Rodrigues cuida da folha? preciso incluir um dependente do açougueiro'), ['mencao'], 'bv2'],
+  [2, 'NOVO contabilidade sem confirmar', g(J, 'gente, será que a contabilidade recebeu as notas que mandei semana passada? ninguém confirmou'), ['mencao'], 'jasmim'],
+  [7, 'NOVO perdeu o boleto', p('Seu Nilo', FONE, 'perdi o boleto de vocês, gera outro com vencimento pra sexta?'), ['honorario'], 'tornearia'],
+  [9, 'NOVO comprovante por e-mail', g('Boa Vista Filial', 'mandei no email o comprovante da mensalidade de vocês, confere aí'), ['honorario'], 'bv2'],
+  [11, 'NOVO comprovante de compra', g(J, 'segue o comprovante da compra das embalagens, paguei à vista pro fornecedor'), ['nenhuma'], 'jasmim'],
+  [11, 'NOVO boleto errado do frigorífico', g('Boa Vista Matriz', 'o boleto do frigorífico veio com valor errado, vou pedir pra eles trocarem'), ['nenhuma'], 'bv1'],
 ];
 const placar = {}, anotar = (n, bom, t) => { (placar[n] ??= []).push(bom); console.log(`${bom ? 'ok    ' : 'FALHOU'} ${n}. ${t}`); }, quer = n => !SO || SO.includes(n);
 const casos = IA.filter(c => quer(c[0]));
