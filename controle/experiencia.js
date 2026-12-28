@@ -141,7 +141,7 @@ function ctlInicio(){if(WS==='pessoal')return vDashboard();
   const pt=[];if(hj.length)pt.push(plural(hj.length,'tarefa vence hoje','tarefas vencem hoje'));if(atr.length)pt.push(plural(atr.length,'está atrasada','estão atrasadas'));if(comps.length)pt.push('você tem '+plural(comps.length,'compromisso','compromissos'));
   const frase=pt.length?agCap(pt.length>1?pt.slice(0,-1).join(', ')+' e '+pt[pt.length-1]:pt[0])+'.':'Nada vence hoje e nada está atrasado.';
   // Quatro números, cada um leva à tela onde se resolve
-  const nu=[`<button class="cx-nu" data-go-list="atrasadas"><small>Tarefas atrasadas</small><b class="${atr.length?'r':''}">${atr.length}</b><span>${atr.length?'a mais antiga há '+plural(atr.reduce((m,t)=>Math.max(m,info(t).atraso),0),'dia','dias'):'tudo em dia'}</span></button>`,
+  const nu=[`<button class="cx-nu" ${telaOculta('@')?'disabled':'data-go-list="atrasadas"'}><small>Tarefas atrasadas</small><b class="${atr.length?'r':''}">${atr.length}</b><span>${atr.length?'a mais antiga há '+plural(atr.reduce((m,t)=>Math.max(m,info(t).atraso),0),'dia','dias'):'tudo em dia'}</span></button>`,
    `<button class="cx-nu" ${telaOculta('agenda')?'disabled':'data-go="agenda"'}><small>Vencem em 7 dias</small><b>${sem.length}</b><span>${hj.length?plural(hj.length,'vence hoje','vencem hoje'):'nenhuma hoje'}</span></button>`];
   const g=ctlGuiasN();if(g.tot&&priVe('dasmei'))nu.push(`<button class="cx-nu" data-go="dasmei"><small>Guias do MEI emitidas</small><b>${g.ok}<i> de ${g.tot}</i></b><span>${dias(h,dasVenc())<0?'venceram':'vencem'} em ${fmt(dasVenc()).slice(0,5)}</span></button>`);
   if(finVisivel()&&(priVe('inadimp')||priVe('financeiro'))){const gs=finAgrupar(finAtrasados()),n=gs.length,val=n&&!FIN.oculto&&finLiberado()?brlF(gs.reduce((a,x)=>a+(+x.total||0),0)):'';nu.push(`<button class="cx-nu" data-go="${priVe('inadimp')?'inadimp':'financeiro'}"><small>Clientes com honorário atrasado</small><b class="${n?'r':''}">${n}</b><span>${n?val||'toque para cobrar':'ninguém devendo'}</span></button>`)}
@@ -208,9 +208,9 @@ function ctlDepois(){const v=document.getElementById('view');if(!v||mode==='load
   document.documentElement.toggleAttribute('data-cxpri',!!v.querySelector('.btn.pri'+CX_ATIVO));   // um botão de destaque por tela
   passo('comum',()=>cxComum(v));
   passo('abas',()=>cxAbasTarefas(v));passo('responsável',()=>cxRespLigado(v));
-  if(aberto&&aberto.v===UI.view)passo('menu aberto',()=>{const p=cxQ(v,'.cx-mp').find(x=>x.innerHTML===aberto.h);if(!p)return;p.hidden=false;p.previousElementSibling.setAttribute('aria-expanded','true');cxPos(p,p.previousElementSibling);CX_MENU=aberto})}
+  if(aberto&&aberto.v===UI.view&&!document.getElementById('modalRoot').firstElementChild)passo('menu aberto',()=>{const p=cxQ(v,'.cx-mp').find(x=>x.innerHTML===aberto.h);if(!p)return;p.hidden=false;p.previousElementSibling.setAttribute('aria-expanded','true');cxPos(p,p.previousElementSibling);CX_MENU=aberto})}
 function cxComum(v){
-  const nm=v.querySelector(':scope>.dash-nm'),al=document.getElementById('cxNm');if(nm&&al){const e=nmProx().e;al.replaceWith(nm);cxDobra([nm],'ini_nm','Próxima reunião',{sub:e?esc(cxDia(e.data)+' às '+e.ini):''})}
+  const nm=v.querySelector(':scope>.dash-nm'),al=document.getElementById('cxNm');if(nm&&al){const e=nmProx().e;al.replaceWith(nm);if(telaOculta('agenda'))cxOff(cxQ(nm,'[data-go="agenda"],[data-nmdet]'));cxDobra([nm],'ini_nm','Próxima reunião',{sub:e?esc(cxDia(e.data)+' às '+e.ini):''})}
   // filtro por pessoa nas telas que obedecem a ele (em Tarefas e A cobrar ele fica dentro de "Filtros")
   const rb=v.querySelector('[data-cxresp]');if(rb)rb.append(cxResp());
   if(['agenda','relatorios','prioridades'].includes(UI.view))v.prepend(cxEl('<div class="cx-rb"></div>')),v.firstElementChild.append(cxResp());
@@ -400,7 +400,7 @@ function cxTrk(v){const p=v.querySelector(':scope>.panel');if(!p)return;cxZeros(
 
 /* ================= 5) Formulários ================= */
 // Tarefa e cliente mostram primeiro o essencial. Os campos são os mesmos: só mudam de lugar na janela.
-function ctlModal(){const r=document.getElementById('modalRoot'),h=r.querySelector('.mh h3');if(!h)return;
+function ctlModal(){cxFecha();const r=document.getElementById('modalRoot'),h=r.querySelector('.mh h3');if(!h)return;
   const passo=f=>{try{f()}catch(e){console.warn('Painel, arrumação da janela:',e&&e.message)}};
   const ok=document.getElementById('okBtn');
   if(ok&&cxTxt(h)==='Confirmar'){const l=cxTxt(ok);if(l&&l!=='Confirmar')h.textContent=l+'?';const m=r.querySelector('.mb');if(m){const d=document.createElement('div');d.append(...m.childNodes);m.append(d)}}   // a frase inteira em um bloco só
