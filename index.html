@@ -311,6 +311,7 @@ td .cat{font-size:12px;color:var(--mut)}
 .clock .cd{font-family:"Cormorant Garamond",Georgia,serif;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);text-align:center}
 .gsearch{min-width:220px;justify-content:flex-start;color:var(--mut);font-weight:500}
 .gsearch kbd{margin-left:auto;font-family:var(--f-mono);font-size:10px;border:1px solid var(--line2);border-radius:5px;padding:1px 5px;color:var(--dim)}
+#gsRes .row>svg{width:16px;height:16px;flex:none;color:var(--dim)}
 .gs-in{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
 .gs-in svg{width:18px;height:18px;color:var(--dim);flex:none}
 .gs-in input{all:unset;flex:1;font-size:16px;min-width:0}
@@ -3891,7 +3892,7 @@ function alvAvisos(){if(WS==='pessoal'||!loaded.alvaras)return;const al=alvAlert
   const v=al.filter(a=>alvSit(a)==='venc').length;
   notificar('📄 '+plural(al.length,'alvará vencendo','alvarás vencendo')+(v?' · '+v+' vencido(s)':''),al.slice(0,3).map(a=>alvNome(a)+' — '+(a.tipo||'')+' ('+fmt(a.validade)+')').join('\n')+(al.length>3?'\n+ '+(al.length-3)+' outro(s)':''),()=>{UIALV.f=v?'venc':'vencendo';go('alvaras')})}
 setInterval(alvAvisos,60*60e3);
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-alvf],[data-alvnovo],[data-alved],[data-alvren],[data-alvimp],[data-alvanx],[data-alvenv],[data-alvabrir],[data-alvdel]');if(!t)return;
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-empfalta],[data-alvver],[data-alvf],[data-alvnovo],[data-alved],[data-alvren],[data-alvimp],[data-alvanx],[data-alvenv],[data-alvabrir],[data-alvdel]');if(!t)return;
   if(t.hasAttribute('data-alvanx')){alvAnexos(t.dataset.alvanx);return}if(t.hasAttribute('data-alvenv')){alvEnviar(t.dataset.alvenv);return}if(t.hasAttribute('data-alvabrir')){anexoAbrir(t.dataset.alvabrir);return}if(t.hasAttribute('data-alvdel')){alvAnexoDel(t.dataset.alvdel,+t.dataset.i);return}
   if(t.hasAttribute('data-alvver')){alvVer(t.dataset.alvver);return}if(t.hasAttribute('data-empfalta')){empFalta();return}
   if(t.hasAttribute('data-alvf')){UIALV.f=t.dataset.alvf;render()}else if(t.hasAttribute('data-alvnovo'))alvForm();else if(t.hasAttribute('data-alved'))alvForm(t.dataset.alved);else if(t.hasAttribute('data-alvren'))alvRenovar(t.dataset.alvren);else alvImportar()});
@@ -4154,7 +4155,7 @@ function dashTopo(all,ab,cHoje,cAtr,cAg,cConc){
         <div class="pd-week">${dias5.map((d,k)=>`<button class="pd-day ${d===h?'on':''}" data-agdia="${d}" data-go="agenda" style="all:unset;cursor:pointer;flex:1;display:flex;flex-direction:column;align-items:center;gap:8px" aria-label="${cont[k]} prazos em ${DSEM[toD(d).getDay()]}"><span class="c" style="width:100%;height:84px;border-radius:12px;background:var(--panel2);display:flex;align-items:flex-end;overflow:hidden"><i style="height:${Math.max(6,Math.round(cont[k]*100/mx))}%"></i></span><small>${agCap(DSEM[toD(d).getDay()].slice(0,3))}</small></button>`).join('')}</div>
         ${cont[iMax]?`<p style="margin:0;font-size:12.5px;color:var(--mut);line-height:1.5">${agCap(DSEM[toD(dias5[iMax]).getDay()])} é o dia mais cheio, com ${plural(cont[iMax],'prazo','prazos')}.</p>`:''}</section>
       <section class="pd-card" style="animation-delay:.2s"><div style="display:flex;justify-content:space-between;align-items:baseline"><h3>Agenda</h3><button class="btn ghost sm" data-go="agenda">Abrir</button></div>
-        ${comps.length?comps.slice(0,3).map(c=>`<div class="pd-ev" data-agcomp="${c.id}"><time>${esc(c.ini)}</time><div><b>${esc(c.titulo||c.tipo)}</b><span>${esc(c.empresaId&&empresa(c.empresaId)?empNome(c.empresaId):(c.local||c.tipo||''))}</span></div></div>`).join(''):'<div class="pd-vz">Nenhum compromisso hoje.</div>'}</section>
+        ${comps.length?comps.slice(0,3).map(c=>`<div class="pd-ev" data-agcomp="${esc(c.id)}"><time>${esc(c.ini)}</time><div><b>${esc(c.titulo||c.tipo)}</b><span>${esc(c.empresaId&&empresa(c.empresaId)?empNome(c.empresaId):(c.local||c.tipo||''))}</span></div></div>`).join(''):'<div class="pd-vz">Nenhum compromisso hoje.</div>'}</section>
     </aside>
   </div>
   <div class="pd-mais">Visão do escritório</div>`;
@@ -5123,7 +5124,7 @@ function vAgenda(){const pop=document.getElementById('agPop');if(pop)pop.remove(
   const off=agOff();const blocos=P.blocos.filter(b=>!off.includes(modDe(b.t))),comps=off.includes('comp')?[]:P.comps;
   /* lateral */
   const feitas=[...D.tarefas.entries()].filter(([id,t])=>t.status==='concluida'&&(t.concluidoEm||'').slice(0,10)===UI.agDia&&respHit(t,p)).map(([id,t])=>({a:agMin((t.concluidoEm||'').slice(11,16)||'00:00'),h:`<div class="ag-ev done">${lu('ok')}<span data-open="${id}">${esc(t.titulo)}</span><em>${(t.concluidoEm||'').slice(11,16)}</em></div>`}));
-  const lista=[...feitas,...comps.filter(c=>c.data===UI.agDia).map(c=>({a:agMin(c.ini),h:`<div class="ag-ev" data-agcomp="${c.id}" style="--c:${AG_TIPOS[c.tipo]||'#3689E8'}">${lu('circ','c')}<span>${esc(c.titulo||c.tipo)}</span><em>${c.ini} – ${c.fim}</em></div>`})),
+  const lista=[...feitas,...comps.filter(c=>c.data===UI.agDia).map(c=>({a:agMin(c.ini),h:`<div class="ag-ev" data-agcomp="${esc(c.id)}" style="--c:${AG_TIPOS[c.tipo]||'#3689E8'}">${lu('circ','c')}<span>${esc(c.titulo||c.tipo)}</span><em>${c.ini} – ${c.fim}</em></div>`})),
     ...blocos.filter(b=>b.d===UI.agDia).map(b=>({a:b.a,h:`<div class="ag-ev" style="--c:${agCorT(b.t)}"><button class="ag-ck" data-concluir="${b.t.id}" aria-label="Concluir ${esc(b.t.titulo)}" title="Concluir">${lu('circ','c')}${lu('ok','o')}</button><span data-open="${b.t.id}">${esc(b.t.titulo)}</span><em>${agHH(b.a)} – ${agHH(b.b)}</em></div>`}))].sort((x,y)=>x.a-y.a);
   const tarefasMin=P.blocos.reduce((s,b)=>s+b.b-b.a,0),compMin=P.comps.reduce((s,c)=>s+Math.max(0,(agMin(c.fim)||agMin(c.ini)+60)-agMin(c.ini)),0);
   const porMod={};P.blocos.forEach(b=>{const k=modDe(b.t);porMod[k]=(porMod[k]||0)+b.b-b.a});
@@ -5155,7 +5156,7 @@ function vAgenda(){const pop=document.getElementById('agPop');if(pop)pop.remove(
   const blk=(cls,cor,top,ht,ic,tit,hr,desc,avs,attrs,tag)=>{const sm=ht<44;return `<button class="ag-b ${cls} ${sm?'sm':''}" style="--c:${cor};top:${top}px;height:${Math.max(22,ht)}px" ${attrs}><span class="t">${lu(ic)}<span>${tit}</span></span><span class="h">${hr}</span>${!sm&&ht>=62&&desc?`<span class="d">${desc}</span>`:''}${tag&&!sm?tag:''}${ht>=96?avs:''}</button>`};
   const col=d=>{const its=[];
     comps.filter(c=>c.data===d).forEach(c=>{const a=agMin(c.ini),b=agMin(c.fim)||a+60;const lk=/^https?:\/\//i.test(c.local||'');
-      its.push(blk('',AG_TIPOS[c.tipo]||'#3689E8',(a-h0)*AG_PX+2,(b-a)*AG_PX-4,lk?'video':(AG_TIPO_IC[c.tipo]||'cal'),esc(c.titulo||c.tipo||'Compromisso'),`${c.ini} – ${c.fim||agHH(b)}`,esc(c.empresaId&&empresa(c.empresaId)?empNome(c.empresaId):lk?'Videochamada':(c.local||c.tipo||'')),agAvs(c.participantes),`data-agcomp="${c.id}"`))});
+      its.push(blk('',AG_TIPOS[c.tipo]||'#3689E8',(a-h0)*AG_PX+2,(b-a)*AG_PX-4,lk?'video':(AG_TIPO_IC[c.tipo]||'cal'),esc(c.titulo||c.tipo||'Compromisso'),`${c.ini} – ${c.fim||agHH(b)}`,esc(c.empresaId&&empresa(c.empresaId)?empNome(c.empresaId):lk?'Videochamada':(c.local||c.tipo||'')),agAvs(c.participantes),`data-agcomp="${esc(c.id)}"`))});
     blocos.filter(x=>x.d===d).forEach(x=>{const t=x.t,i=info(t),rk=P.risco.includes(t);
       its.push(blk(`${i.atraso?'atr':''} ${rk?'rk':''}`,agCorT(t),(x.a-h0)*AG_PX+2,(x.b-x.a)*AG_PX-4,x.fixo?'lock':'file',esc(t.titulo),`${agHH(x.a)} – ${agHH(x.b)}`,esc(t.empresaId?empNome(t.empresaId):MODL[modDe(t)]),agAvs([t.responsavel,...apoioDe(t)]),`data-agblk="${t.id}" data-d="${x.d}" data-a="${x.a}" data-b="${x.b}"`,i.atraso?'<em class="ag-tag">atrasada</em>':''))});
     const ut=P.dias.find(x=>x.d===d&&x.util);const aI=agMin(cfg.almIni),aF=agMin(cfg.almFim);
@@ -5191,14 +5192,14 @@ function agBloco(el,id,d,a,b){const t=D.tarefas.get(id);if(!t)return;const e=agE
   $('#agFx').onclick=()=>{const cur=D.tarefas.get(id);put('tarefas',id,Object.assign({},cur,{agendado:fx?null:{data:d,ini:agHH(+a)},atualizadoEm:agora()}));toast(fx?'Horário liberado: o sistema reorganiza':'Horário fixado')};
 }
 function agCompPop(el,id){const c=D.compromissos.get(id);if(!c)return;const lk=/^https?:\/\//i.test(c.local||'');const ps=c.participantes||[];
-  agPop(el,`<div class="ag-ph"><h3>${esc(c.titulo||c.tipo)}</h3><button class="ag-rb ag-gh" data-agced="${id}" aria-label="Editar compromisso">${lu('pencil')}</button><button class="ag-rb ag-gh" data-agced="${id}" aria-label="Mais opções">${lu('more')}</button></div>
+  agPop(el,`<div class="ag-ph"><h3>${esc(c.titulo||c.tipo)}</h3><button class="ag-rb ag-gh" data-agced="${esc(id)}" aria-label="Editar compromisso">${lu('pencil')}</button><button class="ag-rb ag-gh" data-agced="${esc(id)}" aria-label="Mais opções">${lu('more')}</button></div>
     <div class="ag-pr">${lu('cal')}<span>${agDiaLongo(c.data)}</span></div>
     <div class="ag-prt"><span class="ag-ico">${lu('clock')}</span>${agSel2(esc(c.ini))}${agSel2(esc(c.fim))}</div>
     ${c.local?`<div class="ag-pr">${lu(lk?'video':'pin')}${lk?`<a href="${esc(c.local)}" target="_blank" rel="noopener">${esc(c.local.replace(/^https?:\/\//,''))}</a>`:`<span>${esc(c.local)}</span>`}</div>`:''}
     <div class="ag-tags">${lu('tag')}<div class="ag-chips2"><span class="ag-tg" style="--c:${AG_TIPOS[c.tipo]||'#3689E8'}">${esc(c.tipo||'Compromisso')}</span>${c.empresaId&&empresa(c.empresaId)?`<span class="ag-tg lk" style="--c:#39C98A" data-emp="${c.empresaId}">${esc(empNome(c.empresaId))}</span>`:''}</div></div>
     ${c.obs?`<div class="ag-po">${esc(c.obs)}</div>`:''}
     <div class="ag-pp">${agAvs(ps,4)}<span>${ps.length>4?'+'+(ps.length-4)+' participantes':ps.length?esc(ps.map(x=>x.split(' ')[0]).join(', ')):''}</span></div>
-    <button class="ag-go" data-agced="${id}">${lu('plus')}Adicionar observação</button>`);
+    <button class="ag-go" data-agced="${esc(id)}">${lu('plus')}Adicionar observação</button>`);
 }
 function compForm(id,pre){const c=id?D.compromissos.get(id):Object.assign({tipo:'Reunião',data:hoje(),ini:'09:00',fim:'10:00',participantes:[agPessoa()]},pre||{});if(!c)return;
   const eq=equipeLista();
@@ -5259,6 +5260,7 @@ document.addEventListener('click',e=>{const pop=document.getElementById('agPop')
 
 /* ---------- Novidades (o que mudou em cada atualização) ---------- */
 const NOVIDADES=[
+ {id:'2026-12-28',data:'28/12/2026',itens:['Os botões "Dados faltando", em Empresas, e "Ver", em Alvarás, voltaram a abrir.','A pesquisa (Ctrl K) mostra os resultados em linhas pequenas de novo.']},
  {id:'2026-12-19s',data:'19/12/2026',itens:['🧮 Novo Simulador da reforma tributária: compara CNPJ técnico (pessoa física, a partir de 2027) com empresa no Simples, por profissão e faturamento, com líquido no bolso, gráfico do ponto de virada e resumo para o WhatsApp do cliente. Abra em Calculadora do Simples, botão Abrir o simulador.']},
  {id:'2026-12-18fx',data:'18/12/2026',itens:['🧭 Etapas automáticas de entrada: ao cadastrar uma empresa nova, escolha "Abertura de empresa" ou "Vinda de outra contabilidade". A primeira etapa vira tarefa na hora e cada etapa concluída libera a próxima sozinha (uso de solo → CNAEs → Junta → CNPJ → inscrições → taxas → alvarás). O andamento aparece na página da empresa, e dá para iniciar as etapas em empresas já cadastradas.']},
  {id:'2026-12-15r',data:'15/12/2026',itens:['📡 Novo Radar de Clientes (só Lucas), feito para o celular: mostra as empresas em volta de você, de 300 m a 5 km, com ramo, distância e telefone. Toque em Coletar e chamar: o contato entra no funil e o WhatsApp abre com a mensagem pronta. Abra em Gerador de leads, botão Abrir o Radar.']},
