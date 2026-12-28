@@ -3,3 +3,6 @@ desktop/dist/
 .venv/
 __pycache__/
 .pytest_cache/
+.claude/equipe/relatorios/
+.claude/settings.local.json
+.claude/worktrees/
