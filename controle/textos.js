@@ -82,7 +82,7 @@ const CX_GLOSS={
  "Contrato social":"Documento de criação da empresa, com sócios, atividade e regras.",
  "Alteração contratual":"Mudança no contrato da empresa, como endereço, sócios ou atividade.",
  "Distrato":"Documento em que os sócios combinam o fim da empresa.",
- "Baixa":"Encerramento oficial da empresa nos órgãos do governo.",
+ "Baixa":"Numa tarefa, é quando ela foi concluída. Numa empresa, é o encerramento oficial nos órgãos do governo.",
  "Alvará":"Autorização para a empresa funcionar. Pode ter prazo de validade.",
  "Inscrição estadual":"Cadastro da empresa no estado, usado por quem paga ICMS.",
  "Inscrição municipal":"Cadastro da empresa na prefeitura.",
