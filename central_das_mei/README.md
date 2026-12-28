@@ -77,6 +77,8 @@ Segurança da versão separada:
    - **Próximo cliente**;
    - **Encerrar sessão**.
 
+Durante a sessão, o PDF que abriria na tela é **baixado** direto pelo robô, então é normal ele não aparecer no navegador. A guia continua sendo pedida uma vez só à Receita. Se a barra avisar "Se o PDF abrir na tela, clique no botão de baixar", o navegador não aceitou essa captura: use o botão de baixar do visualizador.
+
 Se você gerar o PDF de outro CNPJ por engano, o robô recusa e não salva nada. Só entram na fila os clientes que ainda não têm guia válida do mês e não têm pagamento informado.
 
 Para **informar pagamento**: abra o cliente na Central, clique em **Informar pagamento**, escolha competência, data e valor (opcional). Use depois de conferir o comprovante ou o "Pago" que o próprio PGMEI mostra. Dá para desfazer. O robô aplica na rotina seguinte.
@@ -162,11 +164,11 @@ E-mail e WhatsApp do relatório estão **preparados, mas desligados** (`dasmei/n
 pip install pytest
 python -m pytest -q
 ```
-São 92 testes com dados fictícios. Cobrem:
+São 104 testes com dados fictícios. No Linux, rode com `xvfb-run -a` para abrir o navegador com janela, como no PC do escritório. Cobrem:
 - regras de CNPJ, vencimentos e status;
 - PDFs e pastas;
 - formato exato dos pedidos à API SERPRO e erros, lote completo, idempotência e retomada;
-- **sessão assistida** num navegador real contra um PGMEI simulado: PDF visualizado e baixado, PDF de outro CNPJ recusado, barra de instruções;
+- **sessão assistida** num navegador real contra um PGMEI simulado: PDF aberto na mesma aba, em nova aba, por formulário (POST) e após redirecionamento, PDF baixado, PDF de outro CNPJ recusado, páginas comuns intactas, barra de instruções;
 - rotina sem SERPRO, pagamento informado e desfeito;
 - agendamento e pedidos vindos da tela;
 - versão separada: cadastro, importação CSV/Excel sem duplicar, chave de acesso da tela, proteção contra CSRF e contra abrir arquivos fora da pasta.
