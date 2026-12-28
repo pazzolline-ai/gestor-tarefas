@@ -80,7 +80,7 @@ function ctlBusca(q){if(!q)return '';const h=t=>norm(t).includes(q);
 // Coisas usadas de vez em quando saem da barra de cima e entram no menu "…" (os mesmos botões)
 (function(){const m=document.getElementById('menuMais');if(!m)return;
   const mk=(id,ic,t)=>cxEl(`<button class="btn" id="${id}" type="button" role="menuitem">${svg(ic)}${t}</button>`);
-  const ini=m.firstChild;['btnNav','btnMuse'].forEach(id=>{const b=document.getElementById(id);if(!b)return;const s=b.querySelector('span');if(s)s.classList.remove('hide-m');if(id==='btnNav'&&!s)b.append('Navegador');if(id==='btnMuse'&&s)s.textContent='Muse da Meta';m.insertBefore(b,ini)});
+  const ini=m.firstChild;['btnNav','btnMuse'].forEach(id=>{const b=document.getElementById(id);if(!b)return;const s=b.querySelector('span');if(s)s.classList.remove('hide-m');if(id==='btnNav'&&!s)b.append('Acessar a web');if(id==='btnMuse'&&s)s.textContent='Muse da Meta';m.insertBefore(b,ini)});
   m.insertBefore(mk('cxDia','cal','Resumo do dia'),ini);m.insertBefore(mk('cxNov','spark','Novidades do sistema'),ini)})();
 let CX_FESTA='',CX_SENHA=false;
 function ctlFesta(html){CX_FESTA=html;if(UI.view==='dashboard')render()}
@@ -312,10 +312,10 @@ const CX_TELA={
  financeiro(v){
   const b=v.querySelector(':scope>.bar');const nm={geral:'Resumo',pj:'Honorários',pf:'Imposto de Renda',rec:'Por tipo'};
   if(b&&b.querySelector('[data-fintab]')){const l=cxQ(b,'[data-fintab]'),t=cxEl('<div class="cx-tabs" role="tablist" aria-label="Financeiro"></div>');
-   const res=[...b.children].filter(x=>!l.includes(x)&&x.tagName==='BUTTON');l.forEach(x=>{const on=x.classList.contains('pri');cxRot(x,nm[x.dataset.fintab]||cxTxt(x));x.className=on?'on':'';x.setAttribute('role','tab');x.setAttribute('aria-selected',on);t.append(x)});
+   const nr=b.querySelector('[data-nr-novo]');const res=[...b.children].filter(x=>!l.includes(x)&&x.tagName==='BUTTON'&&x!==nr);l.forEach(x=>{const on=x.classList.contains('pri');cxRot(x,nm[x.dataset.fintab]||cxTxt(x));x.className=on?'on':'';x.setAttribute('role','tab');x.setAttribute('aria-selected',on);t.append(x)});
    v.prepend(t);t.append(cxEl('<span class="sp" style="flex:1"></span>'));
    const im=res.map(x=>{const d=x.dataset;return cxRot(x,'finOlho' in d?(FIN.oculto?'Mostrar valores':'Esconder valores'):'finLock' in d?'Bloquear o Financeiro':x.title||cxTxt(x)||x.getAttribute('aria-label'))});
-   const m=cxMais(im);if(m)t.append(m);if(![...b.children].some(x=>/^(BUTTON|A|SELECT)$/.test(x.tagName)))b.remove()}
+   if(nr){nr.classList.add('pri');t.append(nr)}const m=cxMais(im);if(m)t.append(m);if(![...b.children].some(x=>/^(BUTTON|A|SELECT)$/.test(x.tagName)))b.remove()}
   const f6=v.querySelector('.irtiles.fg6');if(f6)cxNum(v,'.irtiles.fg6',3,'fin_n');const f5=v.querySelector('.tiles.fin5');if(f5&&f5.children.length===5){const c=[...f5.children];f5.prepend(c[1],c[3],c[4]);cxNum(v,'.tiles.fin5',3,'fin_h')}
   cxQ(v,'.irlist').forEach((l,i)=>cxLimite(cxQ(l,':scope>.fgrow'),5,'fin_l'+i));
   cxQ(v,'[data-fin-pago],[data-irpago],[data-irreceber]').forEach(x=>{if(/Marcar pago|Receber/.test(cxTxt(x)))cxDiz(x,'Registrar pagamento')});
