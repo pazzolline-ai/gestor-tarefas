@@ -120,7 +120,7 @@ trocas = [
     ("telaRow(k,NAV_LBL[k]||l)).join('')", "telaRow(k,CX_NOME[k]||NAV_LBL[k]||l,(CX_GUIA[k]||{}).d)).join('')", 1),
     ("    $('#gsRes').innerHTML=h||'<div class=\"empty\">Nada encontrado.</div>';", "    h+=ctlBusca(q);$('#gsRes').innerHTML=h||'<div class=\"empty\">Nada encontrado. Tente outra palavra, como o nome do cliente ou parte do CNPJ.</div>';", 1),
     ("el.textContent=m;el.classList.toggle('err'", "m=ctlErro(m);el.textContent=m;el.classList.toggle('err'", 1),
-    ("tmr=setTimeout(()=>{el.hidden=true},", "tmr=setTimeout(()=>{el.hidden=true},String(m).length>40?String(m).length*60:", 1),
+    ("tmr=setTimeout(()=>{el.hidden=true},", "tmr=setTimeout(()=>{el.hidden=true},String(m).length>40?Math.max(ms||0,String(m).length*60):", 1),
 ]
 for de, para, n in trocas:
     c = s.count(de)

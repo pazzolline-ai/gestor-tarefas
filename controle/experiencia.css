@@ -239,7 +239,7 @@ header.top h1 small{display:block;white-space:normal;overflow:visible;text-overf
   .cx-et button{font-size:0;gap:0}.cx-et button.on{font-size:12px;gap:7px;flex:2.2}
   #modalRoot #ef .cx-ca{display:none}#modalRoot .mf{background:var(--panel)}
   .cx-ff{max-width:none;flex-basis:44%}
-  #view .btn.sm,#view .cx-it .btn{min-height:38px}
+  #view .btn.sm:not(.mc-app *),#view .cx-it .btn{min-height:38px}
   #view .cx-tar th:first-child,#view .cx-tar td:first-child{min-width:0}
   #view .cx-lst .ec{grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;padding:13px 14px}#view .cx-lst .ec .mono{grid-column:1;grid-row:3}#view .cx-lst .ec .ft{grid-column:1/-1;grid-row:4;justify-content:flex-start}
   .cx-gls{columns:1}

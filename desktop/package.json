@@ -1,11 +1,12 @@
 {
   "name": "gestor-de-tarefas",
   "productName": "Gestor de Tarefas",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "description": "Gestor de Tarefas - Londe & Rodrigues",
   "author": "Londe & Rodrigues",
   "main": "main.js",
   "scripts": {
+    "test": "node --test",
     "dist": "electron-builder --win nsis --publish never"
   },
   "devDependencies": {
@@ -21,6 +22,8 @@
     },
     "files": [
       "main.js",
+      "muse-coletor.js",
+      "muse-motor.js",
       "offline.html",
       "build/icon.png",
       "navegador.html"
