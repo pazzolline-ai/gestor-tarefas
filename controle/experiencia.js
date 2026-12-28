@@ -27,9 +27,9 @@ function cxFiltros(bar,nos,key,n){nos=nos.filter(Boolean);if(!nos.length)return 
   nos.forEach(x=>p.appendChild(x));bar.after(p);return b}
 const cxCampo=(rot,no)=>{if(!no)return null;const l=cxEl(`<label class="cx-ff"><span>${rot}</span></label>`);l.appendChild(no);return l};
 // Filtros de setor e responsável: comandam os mesmos campos que ficavam na barra de cima
-function cxSetor(){const ms=MODS.filter(m=>!telaOculta('@'+m[0]));return cxCampo('Setor',cxEl(`<select class="sel" data-cxvai="modFilter"><option value="">Todos</option>${ms.map(([k,l])=>`<option value="${k}" ${UI.mod===k?'selected':''}>${esc(l)}</option>`).join('')}</select>`))}
+function cxSetor(){const ms=MODS.filter(m=>!telaOculta('@'+m[0]));return cxCampo('Setor',cxEl(`<select class="sel" data-cxvai="modFilter">${telaOculta('@')&&UI.mod?'':'<option value="">Todos</option>'}${ms.map(([k,l])=>`<option value="${k}" ${UI.mod===k?'selected':''}>${esc(l)}</option>`).join('')}</select>`))}
 function cxResp(){return cxCampo('Responsável',cxEl(`<select class="sel" data-cxvai="respFilter"><option value="">Todos</option>${responsaveis().map(r=>`<option ${UI.resp===r?'selected':''}>${esc(r)}</option>`).join('')}</select>`))}
-function cxQuando(iso){const d=dias(String(iso).slice(0,10),hoje());return d<=0?'hoje, '+(String(iso).slice(11,16)||''):d===1?'ontem':'há '+d+' dias'}
+function cxQuando(iso){const d=dias(String(iso).slice(0,10),hoje());return d<=0?'hoje, '+esc(String(iso).slice(11,16)||''):d===1?'ontem':'há '+d+' dias'}
 const cxDia=d=>d===hoje()?'hoje':d===addD(hoje(),1)?'amanhã':DSEM[toD(d).getDay()].toLowerCase()+', '+fmt(d).slice(0,5);
 // Datas do ano corrente sem o ano: "24/12", não "24/12/2026"
 function cxDatas(no){const y='/'+hoje().slice(0,4),w=document.createTreeWalker(no,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())if(n.data.includes(y))n.data=n.data.split(y).join('')}
@@ -54,7 +54,9 @@ function ctlMenu(navHtml){
   const tar=()=>{const soltas=['prioridades','cobrancas'].map(k=>bmap[k]?cxEl(navBtn(k,bmap)):null).filter(Boolean);
     soltas.forEach(e=>{const s=e.querySelector('span:not(.ct)');if(s)s.textContent=CX_NOME[e.dataset.go];if(verTar)e.hidden=true});   // viram abas dentro de Tarefas
     const n=verTar?atr():0;
-    return (verTar?`<button class="${emTar?'on':''}" data-go="tarefas" data-modgo="">${svg('task')}<span>Tarefas</span>${n?`<span class="ct" title="${plural(n,'tarefa atrasada','tarefas atrasadas')}">${n}</span>`:''}</button>`:'')+soltas.map(e=>e.outerHTML).join('')};
+    // Quem não vê "todas as tarefas" continua com a entrada de cada setor liberado
+    const setores=verTar||!bmap.tarefas?'':MODS.map(m=>'@'+m[0]).filter(k=>NAV_LBL[k]&&!telaOculta(k)).map(k=>navBtn(k,bmap)).join('');
+    return (verTar?`<button class="${emTar?'on':''}" data-go="tarefas" data-modgo="">${svg('task')}<span>Tarefas</span>${n?`<span class="ct" title="${plural(n,'tarefa atrasada','tarefas atrasadas')}">${n}</span>`:''}</button>`:setores)+soltas.map(e=>e.outerHTML).join('')};
   const salvo=lsGet('gt.navg',{geral:true})||{},mao=Object.keys(salvo).find(k=>k!=='geral'),cur=cxGrupo(UI.view);
   const grupo=(id,l,ic,html)=>{const op=mao?(mao===id&&salvo[id]):(cur&&cur[0]===id),tem=/class="ct"/.test(html);
     return `<div class="nav-grp cx-g ${op?'open':''}"><button class="nav-gh" data-navg="${id}" aria-expanded="${!!op}">${svg(ic)}<span>${l}</span>${tem?'<i class="cx-pt" title="Tem algo pedindo atenção"></i>':''}<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button><div class="nav-gb">${html}</div></div>`};
@@ -96,7 +98,8 @@ function ctlAvisos(){const l=[],ad=(tx,b)=>l.push(`<div class="cx-av"><span>${tx
     if(eu&&rdVeAlerta(eu.nome,d))ad('<b>Seu rendimento precisa de atenção.</b> '+esc((d.motivos||[]).join(', ')),'<button class="btn sm" data-go="rendimento">Ver</button>');
     else if(n)ad(`<b>${plural(n,'pessoa precisa','pessoas precisam')} de feedback</b> sobre o rendimento`,'<button class="btn sm" data-go="rendimento">Ver</button>')}
   const v=lsGet('gt.novidades',null);if(mode==='db'){if(v===null)lsSet('gt.novidades',NOVIDADES[0].id);else if(v!==NOVIDADES[0].id)ad('<b>O sistema foi atualizado.</b> Veja o que mudou.','<button class="btn sm" data-cxacao="cxNov">Ver</button>')}
-  if(CX_SENHA)ad('<b>Escolha por quanto tempo</b> o sistema lembra a sua senha neste aparelho.','<button class="btn sm" data-cxacao="btnSenhaT">Escolher</button><button class="btn ghost sm" data-cxsenhanao>Agora não</button>');
+  let semTempo=false;try{semTempo=localStorage.getItem('gt.senhaTempo')==null}catch(e){}
+  if(CX_SENHA&&semTempo)ad('<b>Escolha por quanto tempo</b> o sistema lembra a sua senha neste aparelho.','<button class="btn sm" data-cxacao="btnSenhaT">Escolher</button><button class="btn ghost sm" data-cxsenhanao>Agora não</button>');
   return l}
 function cxTermos(txt,max){const o=[];for(const k of Object.keys(CX_GLOSS).sort((a,b)=>b.length-a.length)){if(o.length>=max)break;const re=new RegExp('(^|[^A-Za-zÀ-ú0-9-])'+k.replace(/[.*+?^${}()|[\]\\\/]/g,'\\$&')+'($|[^A-Za-zÀ-ú0-9-])');if(re.test(txt)&&!o.some(x=>x.includes(k)))o.push(k)}return o}
 function cxAjuda(k){const g=CX_GUIA[k];if(!g)return;const tm=cxTermos(document.getElementById('view').textContent,6);
@@ -122,7 +125,7 @@ const CX_PLU={'Honorário atrasado':['clientes com honorário atrasado','Cobrar'
 function cxNomes(m){const n=[...new Set(m.map(x=>x.tit))];return esc(n.slice(0,3).join(', '))+(n.length>3?' e mais '+(n.length-3):'')}
 function cxAgora(x){const tarefa=/^t[aurn]/.test(x.k);
   if(x.itens){const p=CX_PLU[x.tipo]||[x.tipo.toLowerCase(),'Ver'],a=x.acts.find(y=>y[1]==='go');
-    return `<div class="cx-it"><i class="pri-dot pri-${x.nv}"></i><div class="cx-tx"><b>${x.itens.length} ${esc(p[0])}</b><small>${cxNomes(x.itens)}</small></div><button class="btn sm" ${a?`data-pri-go="${esc(a[2])}"`:'data-go="prioridades"'}>${p[1]}</button></div>`}
+    return `<div class="cx-it"><i class="pri-dot pri-${x.nv}"></i><div class="cx-tx"><b>${x.itens.length} ${esc(p[0])}</b><small>${cxNomes(x.itens)}</small></div>${a||!telaOculta('prioridades')?`<button class="btn sm" ${a?`data-pri-go="${esc(a[2])}"`:'data-go="prioridades"'}>${p[1]}</button>`:''}</div>`}
   const a=/^tp/.test(x.k)&&x.acts[1]?x.acts[1]:x.acts[0],id=x.acts[0][2],ab=x.acts[0];
   return `<div class="cx-it">${tarefa?`<button class="pd-ck" data-concluir="${esc(id)}" aria-label="Concluir ${esc(x.tit)}" title="Marcar como concluída">${svg('ok')}</button>`:`<i class="pri-dot pri-${x.nv}"></i>`}<div class="cx-tx" data-pri-${ab[1]}="${esc(ab[2])}"><b>${esc(x.tit)}</b><small>${esc([x.tipo+(x.quando?' '+x.quando:''),String(x.sub||'').split(' · ')[0]].filter(Boolean).join(' · '))}</small></div><button class="btn sm" ${a[1]==='cobrar'?`data-cobrar="${esc(a[2])}"`:`data-pri-${a[1]}="${esc(a[2])}"`}>${esc(a[0])}</button></div>`}
 function cxPrimeiros(){const p=[['Cadastre um cliente','Digite o CNPJ e o sistema preenche o resto.',D.empresas.size>0,'data-nova-emp','Cadastrar',podeCadastro()],['Crie uma tarefa','Diga o que fazer, para quem e até quando.',D.tarefas.size>0,'data-nova','Criar',true],['Conheça o sistema','Um guia curto de cada tela.',!!lsGet('ctl.viuAjuda',false),'data-go="manual"','Abrir',!telaOculta('manual')]].filter(x=>x[5]);
@@ -139,10 +142,10 @@ function ctlInicio(){if(WS==='pessoal')return vDashboard();
   const frase=pt.length?agCap(pt.length>1?pt.slice(0,-1).join(', ')+' e '+pt[pt.length-1]:pt[0])+'.':'Nada vence hoje e nada está atrasado.';
   // Quatro números, cada um leva à tela onde se resolve
   const nu=[`<button class="cx-nu" data-go-list="atrasadas"><small>Tarefas atrasadas</small><b class="${atr.length?'r':''}">${atr.length}</b><span>${atr.length?'a mais antiga há '+plural(atr.reduce((m,t)=>Math.max(m,info(t).atraso),0),'dia','dias'):'tudo em dia'}</span></button>`,
-   `<button class="cx-nu" data-go="agenda"><small>Vencem em 7 dias</small><b>${sem.length}</b><span>${hj.length?plural(hj.length,'vence hoje','vencem hoje'):'nenhuma hoje'}</span></button>`];
+   `<button class="cx-nu" ${telaOculta('agenda')?'disabled':'data-go="agenda"'}><small>Vencem em 7 dias</small><b>${sem.length}</b><span>${hj.length?plural(hj.length,'vence hoje','vencem hoje'):'nenhuma hoje'}</span></button>`];
   const g=ctlGuiasN();if(g.tot&&priVe('dasmei'))nu.push(`<button class="cx-nu" data-go="dasmei"><small>Guias do MEI emitidas</small><b>${g.ok}<i> de ${g.tot}</i></b><span>${dias(h,dasVenc())<0?'venceram':'vencem'} em ${fmt(dasVenc()).slice(0,5)}</span></button>`);
   if(finVisivel()&&(priVe('inadimp')||priVe('financeiro'))){const gs=finAgrupar(finAtrasados()),n=gs.length,val=n&&!FIN.oculto&&finLiberado()?brlF(gs.reduce((a,x)=>a+(+x.total||0),0)):'';nu.push(`<button class="cx-nu" data-go="${priVe('inadimp')?'inadimp':'financeiro'}"><small>Clientes com honorário atrasado</small><b class="${n?'r':''}">${n}</b><span>${n?val||'toque para cobrar':'ninguém devendo'}</span></button>`)}
-  const at=[];D.tarefas.forEach((t,id)=>{if(UI.resp&&!respHit(t,UI.resp))return;(t.hist||[]).slice(-3).forEach(x=>{if(x&&x.em)at.push({id,t,x})})});at.sort((a,b)=>String(b.x.em).localeCompare(String(a.x.em)));
+  const at=[];if(!telaOculta('@')&&!telaOculta('tarefas'))D.tarefas.forEach((t,id)=>{if((UI.resp&&!respHit(t,UI.resp))||telaOculta('@'+modDe(t)))return;(t.hist||[]).slice(-3).forEach(x=>{if(x&&x.em&&!(x.tipo==='cobranca'&&telaOculta('cobrancas')))at.push({id,t,x})})});at.sort((a,b)=>String(b.x.em).localeCompare(String(a.x.em)));
   const pode=k=>!telaOculta(k)&&!!cxTela(k);
   const atalho=[['data-nova','plus','Nova tarefa',true],['data-nova-emp','bld','Novo cliente',podeCadastro()],['data-go="dasmei"','rel','Emitir guias do MEI',pode('dasmei')],['data-go="inadimp"','money','Cobrar honorários',pode('inadimp')&&priVe('inadimp')],['data-go="irpf"','task','Imposto de Renda',pode('irpf')],['data-go="whats"','wa','WhatsApp e funil',pode('whats')]].filter(x=>x[3]);
   const av=ctlAvisos();
@@ -150,42 +153,44 @@ function ctlInicio(){if(WS==='pessoal')return vDashboard();
   ${cxPrimeiros()}
   <section class="cx-nus" aria-label="Resumo">${nu.join('')}</section>
   <div class="cx-2">
-    <section class="cx-card"><div class="cx-ch"><h2>Para fazer agora</h2>${fila.length>top.length&&!telaOculta('prioridades')?`<button class="btn ghost sm" data-go="prioridades">Ver tudo (${fila.length})</button>`:''}</div>${top.length?top.map(cxAgora).join(''):`<div class="cx-vz"><b>Tudo em dia.</b><span>Aproveite para adiantar a semana.</span><button class="btn sm" data-go="agenda">Ver a agenda</button></div>`}</section>
+    <section class="cx-card"><div class="cx-ch"><h2>Para fazer agora</h2>${fila.length>top.length&&!telaOculta('prioridades')?`<button class="btn ghost sm" data-go="prioridades">Ver tudo (${fila.length})</button>`:''}</div>${top.length?top.map(cxAgora).join(''):`<div class="cx-vz"><b>Tudo em dia.</b><span>Aproveite para adiantar a semana.</span>${telaOculta('agenda')?'':'<button class="btn sm" data-go="agenda">Ver a agenda</button>'}</div>`}</section>
     <div class="cx-col">
-      <section class="cx-card"><div class="cx-ch"><h2>Agenda de hoje</h2><button class="btn ghost sm" data-go="agenda">Abrir</button></div><div id="cxNm"></div>${comps.length?comps.slice(0,4).map(c=>`<div class="cx-it" data-agcomp="${c.id}" role="button" tabindex="0"><time>${esc(c.ini)}</time><div class="cx-tx"><b>${esc(c.titulo||c.tipo)}</b><small>${esc(c.empresaId&&empresa(c.empresaId)?empNome(c.empresaId):(c.local||c.tipo||''))}</small></div></div>`).join(''):`<div class="cx-vz"><span>Nenhum compromisso hoje.</span><button class="btn sm" data-agnovo="${h}">Marcar compromisso</button></div>`}</section>
+      <section class="cx-card"><div class="cx-ch"><h2>Agenda de hoje</h2>${telaOculta('agenda')?'':'<button class="btn ghost sm" data-go="agenda">Abrir</button>'}</div><div id="cxNm"></div>${comps.length?comps.slice(0,4).map(c=>`<div class="cx-it" data-agcomp="${esc(c.id)}" role="button" tabindex="0"><time>${esc(c.ini)}</time><div class="cx-tx"><b>${esc(c.titulo||c.tipo)}</b><small>${esc(c.empresaId&&empresa(c.empresaId)?empNome(c.empresaId):(c.local||c.tipo||''))}</small></div></div>`).join(''):`<div class="cx-vz"><span>Nenhum compromisso hoje.</span><button class="btn sm" data-agnovo="${h}">Marcar compromisso</button></div>`}</section>
       ${av.length?`<section class="cx-card"><div class="cx-ch"><h2>Avisos</h2></div>${av.join('')}</section>`:''}
     </div>
   </div>
   <section class="cx-at" aria-label="Acessos rápidos">${atalho.map(([a,ic,l])=>`<button class="btn" ${a}>${svg(ic)}${l}</button>`).join('')}</section>
   ${at.length?`<details class="cx-d" data-cxd="ini_at" ${CX.ab.ini_at!==false?'open':''}><summary><b>Atividades recentes</b>${svg('r',2)}</summary><div class="cx-db"><section class="cx-card">${at.slice(0,5).map(({id,t,x})=>`<div class="cx-it" data-open="${id}"><div class="cx-tx"><b>${esc(t.titulo)}</b><small>${esc(x.txt||'')}${x.por?' · '+esc(x.por):''}</small></div><span class="cx-q0">${cxQuando(x.em)}</span></div>`).join('')}</section></div></details>`:''}
   <button class="cx-vm" data-cxvermais aria-expanded="${!!CX.ab.ini_mais}"><b>${CX.ab.ini_mais?'Esconder gráficos e detalhes':'Ver gráficos e detalhes'}</b><span>Gráficos, setores, protocolos, empresas aguardando e guias uma a uma</span>${svg('r',2)}</button>
-  ${CX.ab.ini_mais?`<div class="cx-antigo">${vDashboard()}</div>`:''}`}
+  ${CX.ab.ini_mais?`<div class="cx-antigo"><div class="cx-rb" data-cxresp></div>${vDashboard()}</div>`:''}`}
 const cxTela=k=>document.querySelector('#nav [data-go="'+k+'"]');
 
 /* ================= 6) Cliques e depois de cada tela ================= */
-function cxFecha(menos){document.querySelectorAll('.cx-m>.cx-mp:not([hidden])').forEach(p=>{if(p===menos)return;p.hidden=true;p.previousElementSibling.setAttribute('aria-expanded','false')});const t=document.getElementById('cxTip');if(t&&t!==menos)t.remove()}
+let CX_MENU=null;   // conteúdo do menu "…" aberto: se a tela se redesenhar sozinha, ele reabre no mesmo item
+function cxFecha(menos){CX_MENU=null;document.querySelectorAll('.cx-m>.cx-mp:not([hidden])').forEach(p=>{if(p===menos)return;p.hidden=true;p.previousElementSibling.setAttribute('aria-expanded','false')});const t=document.getElementById('cxTip');if(t&&t!==menos)t.remove()}
 // Posiciona o menu perto do botão sem sair da tela (a tabela tem rolagem própria e cortaria um menu comum)
 function cxPos(p,b){p.style.left='0px';p.style.top='0px';const o=p.getBoundingClientRect(),r=b.getBoundingClientRect(),W=document.documentElement.clientWidth,H=innerHeight;
   const x=Math.max(8,Math.min(r.right-o.width,W-o.width-8));let y=r.bottom+6;if(y+o.height>H-8)y=Math.max(8,r.top-o.height-6);p.style.left=(x-o.left)+'px';p.style.top=(y-o.top)+'px'}
 window.addEventListener('click',ev=>{const t=ev.target;if(!t||!t.closest)return;
-  const b=t.closest('[data-cxm]');if(b){ev.preventDefault();ev.stopPropagation();const p=b.nextElementSibling,ab=p.hidden;cxFecha();if(ab){p.hidden=false;b.setAttribute('aria-expanded','true');cxPos(p,b);const f=p.querySelector('button,a,input');if(f&&ev.detail===0)f.focus()}return}
+  const b=t.closest('[data-cxm]');if(b){ev.preventDefault();ev.stopPropagation();const p=b.nextElementSibling,ab=p.hidden;cxFecha();if(ab){CX_MENU={v:UI.view,h:p.innerHTML};p.hidden=false;b.setAttribute('aria-expanded','true');cxPos(p,b);const f=p.querySelector('button,a,input');if(f&&ev.detail===0)f.focus()}return}
   const q=t.closest('[data-cxq]');if(q){ev.preventDefault();ev.stopPropagation();const k=q.dataset.cxq,tinha=document.getElementById('cxTip'),igual=tinha&&tinha.dataset.k===k;cxFecha();if(igual)return;const d=cxEl(`<div id="cxTip" class="cx-tip" role="status" data-k="${esc(k)}"><b>${esc(k)}</b>${esc(CX_GLOSS[k]||'')}</div>`);document.body.appendChild(d);cxPos(d,q);return}
   if(!t.closest('.cx-mp'))cxFecha();else if(!t.closest('select,input,label'))setTimeout(cxFecha,0);
   const s=t.closest('.cx-d>summary');if(s&&!t.closest('button')){ev.stopPropagation();return}
   const f=t.closest('[data-cxf]');if(f){ev.preventDefault();ev.stopPropagation();const k=f.dataset.cxf,p=document.querySelector(`[data-cxfp="${k}"]`);CX.ab[k]=!CX.ab[k];if(p)p.hidden=!CX.ab[k];f.setAttribute('aria-expanded',!!CX.ab[k]);return}
-  const a=t.closest('[data-cxajuda],[data-cxacao],[data-cxfesta],[data-cxsenhanao],[data-cxvermais],[data-cxlimparesp],[data-cxtog],[data-cxaba]');if(!a)return;ev.preventDefault();ev.stopPropagation();const ds=a.dataset;
+  const a=t.closest('[data-cxajuda],[data-cxacao],[data-cxfesta],[data-cxsenhanao],[data-cxvermais],[data-cxlimparesp],[data-cxtog],[data-cxaba],[data-cxfer]');if(!a)return;ev.preventDefault();ev.stopPropagation();const ds=a.dataset;
   if(ds.cxajuda)return cxAjuda(ds.cxajuda);
   if(ds.cxacao){closeModal();const x=document.getElementById(ds.cxacao);if(x)setTimeout(()=>x.click(),0);return}
   if('cxfesta' in ds){const h=CX_FESTA;CX_FESTA='';render();festaShow(null,h);return}
   if('cxsenhanao' in ds){CX_SENHA=false;try{localStorage.setItem('gt.senhaTempo.adiado',hoje())}catch(e){}render();return}
+  if('cxfer' in ds){const f=ferSemana(UI.view==='agenda'?(UI.agSem||agSeg(hoje())):agSeg(hoje()))[+ds.cxfer];if(f)ferShow(f);return}
   if('cxvermais' in ds){CX.ab.ini_mais=!CX.ab.ini_mais;const y=scrollY;render();scrollTo(0,y);return}
   if('cxlimparesp' in ds){UI.resp='';lsSet('cs.resp','');render();return}
   if(ds.cxtog){CX.ab[ds.cxtog]=!CX.ab[ds.cxtog];render();return}
   if(ds.cxaba){const [k,v]=ds.cxaba.split(':');CX.ab[k]=v;render()}},true);
 document.addEventListener('toggle',ev=>{const d=ev.target;if(d&&d.dataset&&d.dataset.cxd)CX.ab[d.dataset.cxd]=d.open},true);
 document.addEventListener('change',ev=>{const s=ev.target;if(!s||!s.dataset||!s.dataset.cxvai)return;ev.stopPropagation();const o=document.getElementById(s.dataset.cxvai);if(!o)return;o.value=s.value;o.dispatchEvent(new Event('change',{bubbles:true}))},true);
-document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&(document.querySelector('.cx-mp:not([hidden])')||document.getElementById('cxTip'))){ev.stopPropagation();cxFecha();return}
-  const t=ev.target;if((ev.key==='Enter'||ev.key===' ')&&t&&t.classList&&t.classList.contains('cx-it')&&t.getAttribute('role')==='button'){ev.preventDefault();t.click()}},true);
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&(document.querySelector('.cx-mp:not([hidden])')||document.getElementById('cxTip'))){ev.stopPropagation();const ab=document.querySelector('.cx-mp:not([hidden])');cxFecha();if(ab)ab.previousElementSibling.focus();return}
+  const t=ev.target;if((ev.key==='Enter'||ev.key===' ')&&t&&t.classList&&(t.classList.contains('cx-it')||t.classList.contains('fer-b'))&&t.getAttribute('role')==='button'){ev.preventDefault();t.click()}},true);
 window.addEventListener('scroll',()=>cxFecha(),{passive:true});
 document.getElementById('cxNov').addEventListener('click',()=>{fecharMenu();cxVerNovidades()});
 document.getElementById('cxDia').addEventListener('click',()=>{fecharMenu();cxVerDia()});
@@ -196,15 +201,20 @@ function ctlErro(m){m=String(m==null?'':m);if(!/^(Não foi possível|Não conseg
 
 // Botões que usam a cor de destaque só para dizer qual filtro está ligado
 const CX_ATIVO=['irf','dasf','alvf','obdep','protf','ppf','flf','fgf','irano','sdtab','ga-aba','prfonte','nff','trkf','smf','flt','nftab','irwk','rel-p','pri-go'].map(k=>`:not([data-${k}])`).join('');
-function ctlDepois(){const v=document.getElementById('view');if(!v||mode==='loading')return;cxFecha();
+function ctlDepois(){const v=document.getElementById('view');if(!v||mode==='loading')return;const aberto=CX_MENU;cxFecha();
   const passo=(n,f)=>{try{f()}catch(e){console.warn('Painel, arrumação da tela ('+n+'):',e&&e.message)}};      // se uma tela mudar no Gestor, ela aparece como veio
   passo('cabeçalho',cxCabeca);
   const f=CX_TELA[UI.view];if(f)passo(UI.view,()=>f(v));
   document.documentElement.toggleAttribute('data-cxpri',!!v.querySelector('.btn.pri'+CX_ATIVO));   // um botão de destaque por tela
   passo('comum',()=>cxComum(v));
-  passo('abas',()=>cxAbasTarefas(v));passo('responsável',()=>cxRespLigado(v))}
+  passo('abas',()=>cxAbasTarefas(v));passo('responsável',()=>cxRespLigado(v));
+  if(aberto&&aberto.v===UI.view)passo('menu aberto',()=>{const p=cxQ(v,'.cx-mp').find(x=>x.innerHTML===aberto.h);if(!p)return;p.hidden=false;p.previousElementSibling.setAttribute('aria-expanded','true');cxPos(p,p.previousElementSibling);CX_MENU=aberto})}
 function cxComum(v){
   const nm=v.querySelector(':scope>.dash-nm'),al=document.getElementById('cxNm');if(nm&&al){const e=nmProx().e;al.replaceWith(nm);cxDobra([nm],'ini_nm','Próxima reunião',{sub:e?esc(cxDia(e.data)+' às '+e.ini):''})}
+  // filtro por pessoa nas telas que obedecem a ele (em Tarefas e A cobrar ele fica dentro de "Filtros")
+  const rb=v.querySelector('[data-cxresp]');if(rb)rb.append(cxResp());
+  if(['agenda','relatorios','prioridades'].includes(UI.view))v.prepend(cxEl('<div class="cx-rb"></div>')),v.firstElementChild.append(cxResp());
+  cxQ(v,'.fer-b').forEach((b,i)=>{b.title='Ver a animação do feriado';b.dataset.cxfer=i;b.setAttribute('role','button');b.tabIndex=0});
   // tela com erro: explica e oferece saída
   const er=v.querySelector(':scope>.panel>.ph>h2');if(er&&/^Não foi possível abrir/.test(er.textContent)){const p=er.closest('.panel'),st=p.querySelector('p');p.append(cxEl(`<div class="cx-vz"><span>Tente abrir de novo. Se continuar, recarregue a página.</span><button class="btn pri sm" data-go="${UI.view}">Tentar de novo</button></div>`));if(st)cxDobra([st],'erro','Detalhes técnicos')}
   // explicação ao lado do termo, uma vez por tela
@@ -238,7 +248,8 @@ const CX_TELA={
   const m=cxMais([cxRot(b.querySelector('[data-txt-lista]'),'Copiar ou enviar a lista'),cxRot(b.querySelector('[data-pdf="lista"]'),'Baixar PDF da lista')]);
   if(f)b.append(f);if(m)b.append(m);
   cxQ(v,'.tlist').forEach(t=>{t.classList.add('cx-tar');cxQ(t,'th').forEach(h=>{if(/^Responsável/.test(cxTxt(h)))h.textContent='Responsável';else if(cxTxt(h)==='Status')h.textContent='Situação'});cxQ(t,'tbody tr').forEach(r=>{const tt=cxTxt(r.querySelector('.tt')),c=r.querySelector('td:first-child .cat');if(c&&tt.includes(cxTxt(c)))cxOff(c);
-    cxQ(r,'.date').forEach(cxDatas);const x=r.querySelector('[data-del-task]');if(x){const p=x.parentElement;const w=cxMais([cxPerigo(cxRot(x,'Excluir tarefa'))]);p.append(w)}})})},
+    cxQ(r,'.date').forEach(cxDatas);const at=r.children[5],si=r.children[4];if(at&&si&&/dia/.test(cxTxt(at)))si.append(cxEl(`<div class="cx-up hide-m${at.style.color?' p':''}" title="Última atualização da tarefa">atualizada há ${esc(cxTxt(at))}</div>`));
+    const x=r.querySelector('[data-del-task]');if(x){const p=x.parentElement;const w=cxMais([cxPerigo(cxRot(x,'Excluir tarefa'))]);p.append(w)}})})},
  cobrancas(v){
   const ac=cxPainel(v,/^Acompanhamento/),pc=cxPainel(v,/^Preciso cobrar/),at=cxPainel(v,/precisam de atenção/),hi=cxPainel(v,/^Histórico de cobranças/);
   if(pc){const ph=pc.querySelector('.ph');if(!ph.querySelector('.sp'))ph.append(cxEl('<span class="sp"></span>'));const f=cxFiltros(ph,[cxSetor(),cxResp()],'cob',(UI.mod?1:0)+(UI.resp?1:0));if(f)ph.append(f);
@@ -320,7 +331,7 @@ const CX_TELA={
   cxQ(p,'.sec-t').forEach(s=>{if(/^Pessoa Jurídica/.test(cxTxt(s)))cxDiz(s,'Honorários de empresas');else if(/^Pessoa Física/.test(cxTxt(s)))cxDiz(s,'Imposto de Renda')});
   cxQ(p,'.rows>.row').forEach(r=>{cxQ(r,'.sub').forEach(cxMeses);const pg=r.querySelector('[data-fin-pago],[data-irpago]'),rg=r.querySelector('button[data-cobreg]');
    if(pg){const m=/^Pagar (\S+)/.exec(cxTxt(pg));if(m)pg.title='Registra o pagamento do mês mais antigo ('+m[1]+')';cxDiz(pg,'Registrar pagamento')}
-   if(rg&&!r.querySelector('.wabtn'))rg.before(cxEl(`<button type="button" class="btn sm" data-edit-emp="${esc(rg.dataset.cobreg)}">Cadastrar WhatsApp</button>`));
+   if(rg&&!r.querySelector('.wabtn')&&!telaOculta('empresas'))rg.before(cxEl(`<button type="button" class="btn sm" data-edit-emp="${esc(rg.dataset.cobreg)}">Cadastrar WhatsApp</button>`));
    if(rg)r.append(cxMais([cxDiz(rg,'Anotar que já cobrei')]))})},
  whats(v){
   const he=v.querySelector(':scope>.wa-hero'),b=v.querySelector(':scope>.bar'),k=v.querySelector('.tiles.wa-k');if(!b)return;
@@ -423,7 +434,7 @@ function cxFormCliente(f,h){const mb=f.querySelector('.mb'),g=mb.querySelector('
 const CX_TEL=['q_wa','pp_w','ld_t','e_tel','e_wa','ir_tel','trk_tel','sm_tel','rc_w'],CX_DOC=['pp_c','trk_cnpj','sm_cpf','rc_j','e_cpf','ld_cn','fl_cnpj'],CX_VAL=['e_hon','e_fatmei','fp_v','rc_v','pn_v','irp_v','ir_valor','ir_pgv','trk_val'];
 function cxAviso(e,t){const p=e.closest('.fd')||e.parentElement;let a=p.querySelector('.cx-er');if(!t){if(a)a.remove();e.removeAttribute('aria-invalid');return}if(!a){a=cxEl('<small class="cx-er" role="status"></small>');p.append(a)}a.textContent=t;e.setAttribute('aria-invalid','true')}
 function cxArruma(e){const v=e.value.trim(),d=v.replace(/\D/g,'');if(!v)return cxAviso(e,'');
-  if(CX_TEL.includes(e.id)){if(/[a-z]/i.test(v)||v[0]==='+'||d.length>11)return cxAviso(e,'');
+  if(CX_TEL.includes(e.id)){if(/[a-z]/i.test(v)||v[0]==='+'||d[0]==='0'||d.length>11)return cxAviso(e,'');
     if(d.length===11)e.value=`(${d.slice(0,2)}) ${d[2]} ${d.slice(3,7)}-${d.slice(7)}`;else if(d.length===10)e.value=`(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`;
     return cxAviso(e,d.length<10?'Falta o DDD ou algum número. Ex.: (62) 9 9999-9999':'')}
   if(CX_DOC.includes(e.id)){if(d.length===14){e.value=maskCNPJ(d);return cxAviso(e,cnpjValido(d)?'':'Confira o CNPJ: os números não batem.')}if(d.length===11&&e.id!=='trk_cnpj'){e.value=maskCPF(d);return cxAviso(e,cpfOk(d)?'':'Confira o CPF: os números não batem.')}

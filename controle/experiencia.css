@@ -158,7 +158,10 @@ header.top h1 small{display:block;white-space:normal;overflow:visible;text-overf
 #view .cx-dn{padding:0 16px 12px}#view>.cx-dn{padding:0}
 #view .cx-tar th:first-child,#view .cx-tar td:first-child{min-width:230px}
 #view .cx-tar td,#view .cx-tar th{padding-left:12px;padding-right:12px}#view .cx-tar .date{white-space:nowrap}
-#view .cx-tar th:nth-child(6),#view .cx-tar td:nth-child(6),#view .cx-tar td:nth-child(3) .cat{display:none}
+#view .cx-tar th:nth-child(6),#view .cx-tar td:nth-child(6){display:none}
+#view .cx-tar .cx-up{font-size:12px;color:var(--dim);margin-top:4px;white-space:nowrap}#view .cx-tar .cx-up.p{color:var(--amb)}
+#view .cx-rb{display:flex;justify-content:flex-end}#view .cx-rb .cx-ff{flex-direction:row;align-items:center;gap:10px;margin:0;flex:none;max-width:none}#view .cx-rb select{width:210px!important}
+#view .fer-b{cursor:pointer}
 #view .cx-tar td:last-child{white-space:nowrap}
 #view .cx-ss th:first-child,#view .cx-ss td:first-child{display:none}
 #view .cx-ff select{height:42px}
