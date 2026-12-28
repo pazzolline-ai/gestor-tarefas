@@ -3891,7 +3891,7 @@ function alvAvisos(){if(WS==='pessoal'||!loaded.alvaras)return;const al=alvAlert
   const v=al.filter(a=>alvSit(a)==='venc').length;
   notificar('📄 '+plural(al.length,'alvará vencendo','alvarás vencendo')+(v?' · '+v+' vencido(s)':''),al.slice(0,3).map(a=>alvNome(a)+' — '+(a.tipo||'')+' ('+fmt(a.validade)+')').join('\n')+(al.length>3?'\n+ '+(al.length-3)+' outro(s)':''),()=>{UIALV.f=v?'venc':'vencendo';go('alvaras')})}
 setInterval(alvAvisos,60*60e3);
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-alvf],[data-alvnovo],[data-alved],[data-alvren],[data-alvimp],[data-alvanx],[data-alvenv],[data-alvabrir],[data-alvdel]');if(!t)return;
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-empfalta],[data-alvver],[data-alvf],[data-alvnovo],[data-alved],[data-alvren],[data-alvimp],[data-alvanx],[data-alvenv],[data-alvabrir],[data-alvdel]');if(!t)return;
   if(t.hasAttribute('data-alvanx')){alvAnexos(t.dataset.alvanx);return}if(t.hasAttribute('data-alvenv')){alvEnviar(t.dataset.alvenv);return}if(t.hasAttribute('data-alvabrir')){anexoAbrir(t.dataset.alvabrir);return}if(t.hasAttribute('data-alvdel')){alvAnexoDel(t.dataset.alvdel,+t.dataset.i);return}
   if(t.hasAttribute('data-alvver')){alvVer(t.dataset.alvver);return}if(t.hasAttribute('data-empfalta')){empFalta();return}
   if(t.hasAttribute('data-alvf')){UIALV.f=t.dataset.alvf;render()}else if(t.hasAttribute('data-alvnovo'))alvForm();else if(t.hasAttribute('data-alved'))alvForm(t.dataset.alved);else if(t.hasAttribute('data-alvren'))alvRenovar(t.dataset.alvren);else alvImportar()});
@@ -5259,6 +5259,7 @@ document.addEventListener('click',e=>{const pop=document.getElementById('agPop')
 
 /* ---------- Novidades (o que mudou em cada atualização) ---------- */
 const NOVIDADES=[
+ {id:'2026-12-28',data:'28/12/2026',itens:['Os botões "Dados faltando", em Empresas, e "Ver", em Alvarás, voltaram a abrir.']},
  {id:'2026-12-19s',data:'19/12/2026',itens:['🧮 Novo Simulador da reforma tributária: compara CNPJ técnico (pessoa física, a partir de 2027) com empresa no Simples, por profissão e faturamento, com líquido no bolso, gráfico do ponto de virada e resumo para o WhatsApp do cliente. Abra em Calculadora do Simples, botão Abrir o simulador.']},
  {id:'2026-12-18fx',data:'18/12/2026',itens:['🧭 Etapas automáticas de entrada: ao cadastrar uma empresa nova, escolha "Abertura de empresa" ou "Vinda de outra contabilidade". A primeira etapa vira tarefa na hora e cada etapa concluída libera a próxima sozinha (uso de solo → CNAEs → Junta → CNPJ → inscrições → taxas → alvarás). O andamento aparece na página da empresa, e dá para iniciar as etapas em empresas já cadastradas.']},
  {id:'2026-12-15r',data:'15/12/2026',itens:['📡 Novo Radar de Clientes (só Lucas), feito para o celular: mostra as empresas em volta de você, de 300 m a 5 km, com ramo, distância e telefone. Toque em Coletar e chamar: o contato entra no funil e o WhatsApp abre com a mensagem pronta. Abra em Gerador de leads, botão Abrir o Radar.']},
