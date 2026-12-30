@@ -11,7 +11,7 @@ const CX_GUIA={
  financeiro:{d:"Acompanhe o que entrou, o que falta receber e quem está devendo.",p:["Digite a senha do Financeiro para abrir.", "Em “Honorários”, escolha o mês e veja quem pagou.", "Recebeu? Toque em “Registrar pagamento”."]},
  inadimp:{d:"Cobre os clientes com honorários em atraso.",p:["Veja quem deve e há quanto tempo.", "Toque no WhatsApp: a mensagem já vem pronta.", "Recebeu? Toque em “Registrar pagamento”."]},
  reembolso:{d:"Lance viagens a trabalho e acompanhe o reembolso por km.",p:["Toque em “Nova viagem” e preencha os dados.", "Quem aprova confere e toca em “Assinar”.", "No fim do mês, use “Marcar pago”."]},
- waspeed:{d:"Envie os boletos do mês para os clientes pelo WhatsApp.",p:["No Painel Lucas para Windows, toque em “Abrir o WASPEED”.", "Escolha o mês e arraste os PDFs dos boletos.", "Teste com 1 boleto e depois envie todos."]},
+ waspeed:{d:"Envie os boletos do mês para os clientes pelo WhatsApp.",p:["Abra esta tela no Painel Lucas para Windows.", "Escolha o mês e arraste os PDFs dos boletos.", "Teste com 1 boleto e depois envie todos."]},
  dasmei:{d:"Controle as guias mensais dos clientes MEI, da emissão ao pagamento.",p:["Toque em “Abrir PGMEI” e emita a guia no site.", "Volte aqui e toque em “Marcar emitida”.", "Envie ao cliente e marque “enviada” e, depois, “paga”."]},
  notas:{d:"Copie os dados de acesso do cliente para emitir a nota fiscal.",p:["Busque a empresa pelo nome, CNPJ ou CPF.", "Toque em um dado para copiar.", "Toque em “Abrir Emissor Nacional” e cole os dados no site."]},
  folha:{d:"Calcule pró-labore e salários e gere os recibos do mês.",p:["Escolha o mês nas setas.", "Toque em “Nova pessoa” para cadastrar sócio ou colaborador.", "Toque em “Recibo” para gerar o documento."]},
