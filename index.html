@@ -5260,6 +5260,7 @@ document.addEventListener('click',e=>{const pop=document.getElementById('agPop')
 
 /* ---------- Novidades (o que mudou em cada atualização) ---------- */
 const NOVIDADES=[
+ {id:'2026-12-30b',data:'30/12/2026',itens:['Painel Lucas › Envio de boletos: o programa agora abre dentro do próprio Painel, sem outra janela. Precisa do Painel Lucas para Windows versão 1.8.0 ou mais nova. Trocar de tela não interrompe um envio em andamento.']},
  {id:'2026-12-28',data:'28/12/2026',itens:['Os botões "Dados faltando", em Empresas, e "Ver", em Alvarás, voltaram a abrir.','A pesquisa (Ctrl K) mostra os resultados em linhas pequenas de novo.']},
  {id:'2026-12-19s',data:'19/12/2026',itens:['🧮 Novo Simulador da reforma tributária: compara CNPJ técnico (pessoa física, a partir de 2027) com empresa no Simples, por profissão e faturamento, com líquido no bolso, gráfico do ponto de virada e resumo para o WhatsApp do cliente. Abra em Calculadora do Simples, botão Abrir o simulador.']},
  {id:'2026-12-18fx',data:'18/12/2026',itens:['🧭 Etapas automáticas de entrada: ao cadastrar uma empresa nova, escolha "Abertura de empresa" ou "Vinda de outra contabilidade". A primeira etapa vira tarefa na hora e cada etapa concluída libera a próxima sozinha (uso de solo → CNAEs → Junta → CNPJ → inscrições → taxas → alvarás). O andamento aparece na página da empresa, e dá para iniciar as etapas em empresas já cadastradas.']},
@@ -8144,15 +8145,37 @@ function sdChart(pts){if(pts.length<2)return '<div style="font-size:12.5px;color
   return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto"><polyline fill="none" stroke="var(--acc)" stroke-width="2.5" points="${pts.map((p,i)=>x(i)+','+y(+p.peso)).join(' ')}"/>${pts.map((p,i)=>`<circle cx="${x(i)}" cy="${y(+p.peso)}" r="3.5" fill="var(--acc)"><title>${fmt(p.data)}: ${p.peso} kg</title></circle>`).join('')}<text x="${P}" y="14" font-size="11" fill="currentColor" opacity=".6">${String(mxv-1).replace('.',',')} kg</text><text x="${P}" y="${H-6}" font-size="11" fill="currentColor" opacity=".6">${String(mn+1).replace('.',',')} kg</text></svg>`}
 function vWaspeed(){
   const pc=/Electron/.test(navigator.userAgent);
+  if(window.painelBoletos){setTimeout(bolLigar,0);
+    return `<section class="panel" style="padding:0;overflow:hidden"><style>html:has(#bolArea){overflow:hidden}.toast,#gtFaixa,#verBanner{top:14px!important;bottom:auto!important}</style><div id="bolArea" style="position:relative;height:640px;background:#0b0d0e;color:#e6ebe8;display:grid;place-items:center;text-align:center;padding:20px"><div id="bolMsg">${bolMsg()}</div></div></section>`}
   const passo=(n,t,d)=>`<div style="display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line,#222)"><b style="min-width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#25D36622;color:#25D366">${n}</b><div><b>${t}</b><div style="opacity:.75;font-size:.92em">${d}</div></div></div>`;
-  return `<section class="panel"><div class="ph"><h2>Envio de boletos · WASPEED</h2></div>
+  return `<section class="panel"><div class="ph"><h2>Envio de boletos</h2></div>
     <p style="opacity:.8;margin:0 0 14px">Programa do seu PC que lê os boletos do Cora, encontra o grupo de cada cliente e envia pelo WhatsApp Web automaticamente. Os dados ficam só no seu computador.</p>
-    ${pc?`<button class="btn" data-waspeed style="font-size:1.05em;padding:12px 22px;background:#25D366;color:#06120c;border:none">🚀 Abrir o WASPEED</button>
-      <div style="opacity:.6;font-size:.85em;margin-top:8px">Na primeira vez o Painel procura a pasta do WASPEED (em Downloads). Se não achar, pede para você escolher.</div>`
+    ${pc?`<button class="btn" data-waspeed style="font-size:1.05em;padding:12px 22px;background:#25D366;color:#06120c;border:none">Abrir o Envio de boletos</button>
+      <div style="opacity:.6;font-size:.85em;margin-top:8px">Atualize o programa do PC para a versão 1.8.0 e o envio passa a abrir aqui dentro, nesta tela.</div>`
     :`<div class="flag amb" style="display:inline-block">Disponível no programa do PC (Painel Lucas para Windows).</div>`}
-    <div style="margin-top:18px">${passo(1,'Passo a passo do mês','Escolha o mês e arraste os PDFs dos boletos.')}${passo(2,'Resolver dúvidas','Boletos sem cliente ou cliente sem grupo — o sistema mostra o que falta.')}${passo(3,'Enviar','Faça o teste com 1 boleto e depois “Enviar todos automaticamente”.')}</div>
+    <div style="margin-top:18px">${passo(1,'Passo a passo do mês','Escolha o mês e arraste os PDFs dos boletos.')}${passo(2,'Resolver dúvidas','Boletos sem cliente ou cliente sem grupo: o programa mostra o que falta.')}${passo(3,'Enviar','Faça o teste com 1 boleto e depois “Enviar todos automaticamente”.')}</div>
   </section>`}
-document.addEventListener('click',e=>{if(e.target.closest('[data-waspeed]')){window.open('https://waspeed.painel/','_blank')}});
+/* Envio de boletos dentro do Painel (programa do PC 1.8.0 ou mais novo).
+   O programa é desenhado pelo Windows POR CIMA da página, no lugar do #bolArea. Por isso a área é medida
+   o tempo todo e some quando uma janela, menu ou aviso do Painel precisa aparecer na frente. */
+const BOL={est:'',timer:0,ult:'',novo:true};
+function bolMsg(){const b='<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px"><button class="btn" data-boltentar style="background:#25D366;color:#06120c;border:none">Tentar de novo</button><button class="btn" data-boljanela style="background:transparent;color:#e6ebe8;border:1px solid #3a4442">Abrir em outra janela</button></div>';
+  return BOL.est==='erro'?`<h3>O envio de boletos não abriu</h3><p>Tente de novo. Se continuar, abra pelo INICIAR.bat na pasta do programa para ver o motivo.</p>${b}`
+    :BOL.est==='sem-programa'?`<h3>Não encontrei o programa neste computador</h3><p>Toque em “Tentar de novo” e escolha a pasta que tem o INICIAR.bat.</p>${b}`
+    :BOL.est==='pronto'?'<p>O envio de boletos continua aberto. Feche a janela da frente para voltar a ele.</p>'
+    :'<h3>Abrindo o envio de boletos…</h3><p>Na primeira vez do dia pode levar alguns segundos.</p>'}
+function bolEstado(e){BOL.est=e;BOL.ult='';const m=document.getElementById('bolMsg');if(m)m.innerHTML=bolMsg()}
+function bolLigar(){BOL.ult='';BOL.novo=true;window.painelBoletos.estado(bolEstado);if(!BOL.timer)BOL.timer=setInterval(bolMedir,120);bolMedir()}
+function bolMedir(){const a=document.getElementById('bolArea');let r=null;
+  if(!a){clearInterval(BOL.timer);BOL.timer=0;BOL.ult='';window.painelBoletos.area(null);return}
+  const q=a.getBoundingClientRect(),v=document.getElementById('view'),resto=Math.min(140,Math.max(16,v.getBoundingClientRect().bottom-q.bottom+1)),h=Math.max(200,Math.floor(innerHeight-q.top-scrollY-resto));if(a.offsetHeight!==h)a.style.height=h+'px';
+  const c=a.getBoundingClientRect(),x=Math.max(0,c.left),y=Math.max(0,c.top),d=Math.min(innerWidth,c.right),b=Math.min(innerHeight,c.bottom);
+  let livre=d-x>200&&b-y>150;
+  for(let i=0;livre&&i<=6;i++)for(let j=0;j<=6;j++){const el=document.elementFromPoint(x+6+(d-x-12)*i/6,y+6+(b-y-12)*j/6);if(!el||!a.contains(el)){livre=false;break}}
+  if(livre)r={x,y,width:d-x,height:b-y};
+  const k=JSON.stringify(r)+BOL.est;if(k===BOL.ult)return;BOL.ult=k;
+  if(r&&BOL.novo){r.novo=true;BOL.novo=false}window.painelBoletos.area(r)}
+document.addEventListener('click',e=>{const c=q=>e.target.closest(q);if(c('[data-waspeed]'))window.open('https://waspeed.painel/','_blank');else if(c('[data-boltentar]'))window.painelBoletos.tentar();else if(c('[data-boljanela]'))window.painelBoletos.janela()});
 function vSaude(){
   if(mode!=='db')return `<section class="panel">${empty('Entre com seu usuário para usar Dieta e treino.')}</section>`;
   const tab=UI.sdTab||'hoje';const h=hoje();const dia=sdDia(h);const refs=sdItens('refeicao').sort((a,b)=>(a.hora||'').localeCompare(b.hora||''));

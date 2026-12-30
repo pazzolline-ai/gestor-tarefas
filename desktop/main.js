@@ -1,6 +1,6 @@
 // Gestor de Tarefas — programa para Windows.
 // Abre o sistema hospedado, então toda melhoria publicada chega sozinha.
-const { app, BrowserWindow, shell, Menu, Tray, nativeImage, dialog } = require('electron');
+const { app, BrowserWindow, WebContentsView, ipcMain, shell, Menu, Tray, nativeImage, dialog } = require('electron');
 const fs = require('fs');
 const http = require('http');
 const { spawn } = require('child_process');
@@ -12,13 +12,15 @@ const PERMITIDOS = [HOST, 'nhrbbsgmipkwqeqqkgjj.supabase.co', 'cdn.jsdelivr.net'
 if (!app.requestSingleInstanceLock()) { app.quit(); }
 app.userAgentFallback = app.userAgentFallback + ' GestorPC/' + app.getVersion();
 let win, tray, saindo = false;
+const COM_BOLETOS = URL_SISTEMA.includes('/controle/'); // o envio de boletos é só do Painel Lucas
 const ICONE = () => nativeImage.createFromPath(path.join(__dirname, 'build', 'icon.png'));
 function criar() {
   win = new BrowserWindow({
     width: 1400, height: 900, minWidth: 380, minHeight: 500,
     title: 'Gestor de Tarefas', backgroundColor: '#0e1014', autoHideMenuBar: true,
     icon: path.join(__dirname, 'build', 'icon.png'),
-    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: true }
+    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: true,
+      ...(COM_BOLETOS ? { preload: path.join(__dirname, 'ponte.js') } : {}) }
   });
   Menu.setApplicationMenu(null);
   win.loadURL(URL_SISTEMA);
@@ -36,6 +38,8 @@ function criar() {
     win.setIcon(img); if (tray) tray.setImage(img.resize({ width: 16, height: 16 }));
   });
   win.on('page-title-updated', (_e, t) => { if (tray) tray.setToolTip(t); });
+  // Página recarregada ou trocada: a área dos boletos some até a tela pedir de novo
+  win.webContents.on('did-start-navigation', (d) => { if (d.isMainFrame && !d.isSameDocument) wsEsconder(); });
   win.webContents.on('did-fail-load', (_e, code) => { if (code !== -3) win.loadFile(path.join(__dirname, 'offline.html')); });
   win.webContents.session.setPermissionRequestHandler((wc, perm, cb) => cb(['notifications', 'clipboard-sanitized-write'].includes(perm)));
   win.webContents.on('before-input-event', (e, i) => {
@@ -128,7 +132,7 @@ function criarBandeja() {
     { label: 'WhatsApp', click: abrirWhats },
     ...(URL_SISTEMA.includes('/controle/') ? [{ label: 'Muse', click: abrirMuse }] : []),
     { label: 'Navegador', click: () => abrirNavegador('') },
-    ...(URL_SISTEMA.includes('/controle/') ? [{ label: 'Envio de boletos (WASPEED)', click: abrirWaspeed }] : []),
+    ...(URL_SISTEMA.includes('/controle/') ? [{ label: 'Envio de boletos', click: abrirWaspeed }] : []),
     { label: 'Iniciar junto com o Windows', type: 'checkbox', checked: app.getLoginItemSettings().openAtLogin,
       click: (it) => app.setLoginItemSettings({ openAtLogin: it.checked, args: ['--oculto'] }) },
     { type: 'separator' },
@@ -144,7 +148,8 @@ app.whenReady().then(() => {
 app.on('before-quit', () => { saindo = true; try { if (wsProc && !wsProc.killed) wsProc.kill(); } catch (_) {} });
 app.on('window-all-closed', () => {});
 
-// ---------- WASPEED Boletos (envio de boletos pelo WhatsApp, roda no próprio PC) ----------
+// ---------- Envio de boletos pelo WhatsApp (roda no próprio PC) ----------
+// Nome antigo: WASPEED. A pasta, o banco e a porta continuam com o nome de antes.
 const WS_URL = 'http://127.0.0.1:8601';
 let wsWin = null, wsProc = null;
 const wsCfg = () => path.join(app.getPath('userData'), 'waspeed.json');
@@ -158,11 +163,11 @@ function wsPasta() {
   const temDados = (p) => (fs.existsSync(path.join(p, 'dados', 'waspeed.db')) ? 1 : 0);
   cands = cands.filter(wsValida).sort((a, b) => temDados(b) - temDados(a));
   if (cands[0]) { wsSalvar(cands[0]); return cands[0]; }
-  const r = dialog.showOpenDialogSync(win, { title: 'Onde está o WASPEED? Escolha a pasta que tem o INICIAR.bat', properties: ['openDirectory'] });
+  const r = dialog.showOpenDialogSync(win, { title: 'Onde está o Envio de Boletos? Escolha a pasta que tem o INICIAR.bat', properties: ['openDirectory'] });
   if (r && r[0]) {
     const p = fs.existsSync(path.join(r[0], 'waspeed_boletos', 'app.py')) ? path.join(r[0], 'waspeed_boletos') : r[0];
     if (wsValida(p)) { wsSalvar(p); return p; }
-    dialog.showMessageBoxSync(win, { type: 'warning', message: 'Não encontrei o WASPEED instalado nessa pasta.', detail: 'Escolha a pasta que tem o INICIAR.bat e rode o INSTALAR.bat dele uma vez.' });
+    dialog.showMessageBoxSync(win, { type: 'warning', message: 'Não encontrei o Envio de Boletos nessa pasta.', detail: 'Escolha a pasta que tem o INICIAR.bat e rode o INSTALAR.bat dele uma vez.' });
   }
   return null;
 }
@@ -174,25 +179,113 @@ function wsNoAr() {
 }
 function wsJanela() {
   if (wsWin && !wsWin.isDestroyed()) { if (wsWin.isMinimized()) wsWin.restore(); wsWin.show(); wsWin.focus(); return wsWin; }
-  wsWin = new BrowserWindow({ width: 1300, height: 880, title: 'WASPEED Boletos', backgroundColor: '#0b0d0e', autoHideMenuBar: true,
+  wsWin = new BrowserWindow({ width: 1300, height: 880, title: 'Envio de Boletos', backgroundColor: '#0b0d0e', autoHideMenuBar: true,
     icon: path.join(__dirname, 'build', 'icon.png'), webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true } });
   wsWin.webContents.setWindowOpenHandler(({ url }) => { if (/^(https?:|mailto:)/.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   wsWin.on('closed', () => { wsWin = null; });
   return wsWin;
 }
-async function abrirWaspeed() {
-  const w = wsJanela();
-  if (await wsNoAr()) { w.loadURL(WS_URL); return; }
+// Liga o programa uma vez só, mesmo que a tela e a janela peçam ao mesmo tempo.
+// Devolve 'pronto', 'sem-programa' ou 'erro'.
+let wsLigando = null;
+function wsLigar() {
+  if (!wsLigando) wsLigando = wsLigarAgora().finally(() => { wsLigando = null; });
+  return wsLigando;
+}
+async function wsLigarAgora() {
+  if (await wsNoAr()) return 'pronto';
   const pasta = wsPasta();
-  if (!pasta) { w.close(); return; }
-  w.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent('<body style="background:#0b0d0e;color:#e6ebe8;font-family:Segoe UI,sans-serif;display:grid;place-items:center;height:95vh"><div style="text-align:center"><h2>WASPEED <span style="color:#2ecc8f">BOLETOS</span></h2><p>Abrindo… (pode levar alguns segundos)</p></div></body>'));
-  try {
-    wsProc = spawn(path.join(pasta, '.venv', 'Scripts', 'python.exe'), ['-m', 'streamlit', 'run', 'app.py'], { cwd: pasta, windowsHide: true, stdio: 'ignore' });
-    wsProc.on('exit', () => { wsProc = null; });
-  } catch (e) { dialog.showMessageBoxSync(win, { type: 'error', message: 'Não consegui abrir o WASPEED.', detail: String(e) }); return; }
+  if (!pasta) return 'sem-programa';
+  if (!wsProc) {
+    try {
+      const pr = spawn(path.join(pasta, '.venv', 'Scripts', 'python.exe'), ['-m', 'streamlit', 'run', 'app.py'], { cwd: pasta, windowsHide: true, stdio: 'ignore' });
+      wsProc = pr;
+      const fim = () => { if (wsProc === pr) wsProc = null; if (wsEstado === 'pronto') wsCaiu(); };
+      pr.on('exit', fim); pr.on('error', fim);
+    } catch (_) { return 'erro'; }
+  }
   for (let i = 0; i < 60; i++) {
     await new Promise((r) => setTimeout(r, 1000));
-    if (await wsNoAr()) { if (wsWin && !wsWin.isDestroyed()) wsWin.loadURL(WS_URL); return; }
+    if (await wsNoAr()) return 'pronto';
+    if (!wsProc) return 'erro';
   }
-  dialog.showMessageBoxSync(win, { type: 'warning', message: 'O WASPEED demorou para abrir.', detail: 'Abra pelo INICIAR.bat da pasta do WASPEED para ver a mensagem de erro.' });
+  return 'erro';
 }
+async function abrirWaspeed() {
+  const w = wsJanela();
+  if (w.webContents.getURL().startsWith(WS_URL) && await wsNoAr()) return;
+  w.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent('<body style="background:#0b0d0e;color:#e6ebe8;font-family:Segoe UI,sans-serif;display:grid;place-items:center;height:95vh"><div style="text-align:center"><h2>Envio de Boletos</h2><p>Abrindo… (pode levar alguns segundos)</p></div></body>'));
+  const r = await wsLigar();
+  if (w.isDestroyed()) return;
+  if (r === 'pronto') { w.loadURL(WS_URL); return; }
+  w.close();
+  if (r === 'erro') dialog.showMessageBoxSync(win, { type: 'warning', message: 'O Envio de Boletos não abriu.', detail: 'Abra pelo INICIAR.bat da pasta do programa para ver a mensagem de erro.' });
+}
+
+// O mesmo programa dentro da janela do Painel: a tela "Envio de boletos" diz onde é a área dela
+// e o programa aparece ali. Sair da tela só esconde: o envio em andamento continua.
+let wsArea = null, wsEstado = '', wsTentar = true;
+function wsAvisar(e) { wsEstado = e; if (win && !win.isDestroyed()) win.webContents.send('boletos:estado', e); }
+function wsEsconder() { if (wsArea) { wsArea.visivel = false; wsArea.setVisible(false); } }
+// O programa parou ou a área travou: some a página morta e a tela mostra o botão de tentar de novo
+function wsCaiu() { if (wsArea) wsArea.pronta = false; wsEsconder(); if (!saindo) wsAvisar('erro'); }
+// O programa pode ter sido aberto pelo INICIAR.bat, e aí ninguém avisa quando ele fecha: é preciso perguntar.
+// Três faltas seguidas, para não confundir programa ocupado com programa fechado.
+let wsVendo = false;
+async function wsConferir(espera) {
+  if (wsVendo || wsEstado !== 'pronto') return;
+  wsVendo = true;
+  try {
+    for (let i = 0; i < 3; i++) {
+      if (await wsNoAr()) return;
+      await new Promise((r) => setTimeout(r, espera));
+    }
+    if (wsEstado === 'pronto') wsCaiu();
+  } finally { wsVendo = false; }
+}
+setInterval(() => { if (wsArea && wsArea.pronta && wsArea.visivel) wsConferir(2000); }, 5000);
+function wsDoPainel(e) {
+  try {
+    if (!win || e.sender !== win.webContents || e.senderFrame !== win.webContents.mainFrame) return false;
+    const u = new URL(e.senderFrame.url), b = new URL(URL_SISTEMA);
+    return u.origin === b.origin && u.pathname.startsWith(b.pathname);
+  } catch (_) { return false; }
+}
+function wsCriarArea() {
+  const v = new WebContentsView({ webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false } });
+  v.setBackgroundColor('#0b0d0e'); v.setVisible(false);
+  const wc = v.webContents;
+  wc.setWindowOpenHandler(({ url }) => { if (/^(https?:|mailto:)/.test(url)) shell.openExternal(url); return { action: 'deny' }; });
+  wc.on('will-navigate', (e, url) => { let o = ''; try { o = new URL(url).origin; } catch (_) {} if (o !== WS_URL) e.preventDefault(); });
+  wc.on('before-input-event', (e, i) => { if (i.type === 'keyDown' && ((i.control && i.key.toLowerCase() === 'r') || i.key === 'F5')) { wc.reload(); e.preventDefault(); } });
+  // Programa desligado por fora: volta para o aviso da tela, com o botão de tentar de novo
+  wc.on('did-fail-load', (_e, code, _d, _u, principal) => { if (principal && code !== -3) wsCaiu(); });
+  wc.on('render-process-gone', () => wsCaiu());
+  wc.on('did-finish-load', () => { if (wsEstado === 'abrindo') { wsArea.pronta = true; wsAvisar('pronto'); } });
+  win.contentView.addChildView(v);
+  return v;
+}
+async function wsAbrirArea() {
+  if (wsEstado === 'abrindo') return;
+  wsTentar = false; if (wsArea) wsArea.pronta = false; wsEsconder(); wsAvisar('abrindo');
+  const r = await wsLigar();
+  if (!win || win.isDestroyed()) return;
+  if (r !== 'pronto') { wsAvisar(r); return; }
+  if (!wsArea) wsArea = wsCriarArea();
+  wsArea.webContents.loadURL(WS_URL + '/?painel=1').catch(() => {});
+}
+ipcMain.on('boletos:area', (e, r) => {
+  if (!COM_BOLETOS || !wsDoPainel(e)) return;
+  if (!r) { wsEsconder(); return; }
+  const n = ['x', 'y', 'width', 'height'].map((k) => Number(r[k]));
+  if (n.some((v) => !Number.isFinite(v))) return;
+  if (wsTentar) wsAbrirArea(); else if (r.novo) { wsAvisar(wsEstado); wsConferir(400); }
+  if (!wsArea || !wsArea.pronta) return;
+  const z = win.webContents.getZoomFactor(), [lj, aj] = win.getContentSize();
+  const x = Math.max(0, Math.round(n[0] * z)), y = Math.max(0, Math.round(n[1] * z));
+  const width = Math.min(lj - x, Math.round(n[2] * z)), height = Math.min(aj - y, Math.round(n[3] * z));
+  if (width < 200 || height < 150) { wsEsconder(); return; }
+  wsArea.setBounds({ x, y, width, height }); wsArea.visivel = true; wsArea.setVisible(true);
+});
+ipcMain.on('boletos:tentar', (e) => { if (COM_BOLETOS && wsDoPainel(e)) wsAbrirArea(); });
+ipcMain.on('boletos:janela', (e) => { if (COM_BOLETOS && wsDoPainel(e)) abrirWaspeed(); });
